@@ -14,6 +14,7 @@ export const site = {
     { label: "Projects", href: withBase("/#projects") },
     { label: "Blog", href: withBase("/blog") },
     { label: "Team", href: withBase("/team") },
+    { label: "Careers", href: withBase("/careers") },
     { label: "Merch", href: "https://arize-labs-shop.fourthwall.com/" },
   ],
   social: {

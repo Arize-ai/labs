@@ -2,6 +2,8 @@ import { defineCollection, reference } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { ART_KINDS } from "./components/art/cover-art";
+import { careers } from "./careers.config";
+import { greenhouseLoader, jobSchema } from "./lib/greenhouse";
 
 const team = defineCollection({
   loader: glob({ pattern: "**/*.{md,yaml}", base: "./src/content/team" }),
@@ -73,4 +75,10 @@ const pages = defineCollection({
   }),
 });
 
-export const collections = { team, posts, pages };
+/** The curated Labs roles (src/careers.config.ts), as Greenhouse lists them at build time. */
+const jobs = defineCollection({
+  loader: greenhouseLoader({ board: careers.board, roles: careers.roles }),
+  schema: jobSchema,
+});
+
+export const collections = { team, posts, pages, jobs };
