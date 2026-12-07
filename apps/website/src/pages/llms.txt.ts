@@ -57,6 +57,7 @@ async function getSections(): Promise<Section[]> {
     {
       title: "Optional",
       links: [
+        { title: "Careers", route: withBase("/careers"), notes: "Open roles at Arize Labs, with links to apply on Arize's job board" },
         { title: "Credits", route: withBase("/credits"), notes: "Photography and typefaces this site uses, and their licences" },
         { title: "Blog feed", route: withBase("/rss.xml"), notes: "RSS, every post newest first", raw: true },
       ],

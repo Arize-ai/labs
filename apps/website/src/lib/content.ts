@@ -3,6 +3,7 @@ import { withBase } from "./url";
 
 export type Post = CollectionEntry<"posts">;
 export type Member = CollectionEntry<"team">;
+export type Job = CollectionEntry<"jobs">;
 
 /** Published posts, newest first. Drafts show in `astro dev` only. */
 export async function getPosts(filter: (post: Post) => boolean = () => true): Promise<Post[]> {
@@ -17,6 +18,12 @@ export function getPostsByAuthor(memberId: string): Promise<Post[]> {
 export async function getTeam(): Promise<Member[]> {
   const team = await getCollection("team");
   return team.sort((a, b) => a.data.order - b.data.order || a.data.name.localeCompare(b.data.name));
+}
+
+/** The curated Labs roles that are open, in the order src/careers.config.ts gives. */
+export async function getJobs(): Promise<Job[]> {
+  const jobs = await getCollection("jobs");
+  return jobs.sort((a, b) => a.data.order - b.data.order);
 }
 
 export const tagSlug = (tag: string) =>

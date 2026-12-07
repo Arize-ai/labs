@@ -1,0 +1,119 @@
+---
+import PageLayout from "../layouts/PageLayout.astro";
+import { getJobs } from "../lib/content";
+import { careers } from "../careers.config";
+
+const jobs = await getJobs();
+---
+
+<PageLayout
+  heading="Careers"
+  intro="Research and build ambitious things."
+  markdown
+>
+  <div data-markdown data-careers data-board={careers.board}>
+    <p class="empty" hidden={jobs.length > 0}>No Labs roles are open right now.</p>
+    {jobs.length > 0 && (
+      <ul class="roles">
+        {jobs.map((job) => (
+          <li data-job={job.id}>
+            <article class="role">
+              <p class="eyebrow where">
+                {job.data.department && <>{job.data.department} · </>}<span data-location>{job.data.location}</span>
+              </p>
+              <div class="what">
+                <h2 class="title"><a href={job.data.url} data-title>{job.data.title}</a></h2>
+                <p class="pitch">{job.data.pitch}</p>
+              </div>
+              <span class="eyebrow apply" aria-hidden="true" data-markdown-ignore>Apply ↗</span>
+            </article>
+          </li>
+        ))}
+      </ul>
+    )}
+
+    <p class="all"><a href={careers.allRolesUrl}>See all open roles at Arize ↗</a></p>
+  </div>
+</PageLayout>
+
+<script>
+  /**
+   * Keep the roles current between builds. The page is built with the roles
+   * open at build time; on each visit this asks Greenhouse's public board
+   * which are still open, drops the ones that closed and picks up renamed
+   * titles and moved locations. If Greenhouse can't be reached, the built
+   * list stays as it is.
+   */
+  interface BoardJob {
+    id: number;
+    title: string;
+    absolute_url: string;
+    location?: { name?: string } | null;
+  }
+
+  const root = document.querySelector<HTMLElement>("[data-careers]");
+  const rows = root ? [...root.querySelectorAll<HTMLElement>("[data-job]")] : [];
+
+  if (root?.dataset.board && rows.length > 0) {
+    const url = `https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(root.dataset.board)}/jobs`;
+    fetch(url, { signal: AbortSignal.timeout(10_000) })
+      .then((res) => (res.ok ? (res.json() as Promise<{ jobs?: BoardJob[] }>) : Promise.reject(res.status)))
+      .then(({ jobs }) => {
+        if (!Array.isArray(jobs)) return;
+        const open = new Map(jobs.map((job) => [String(job.id), job]));
+        for (const row of rows) {
+          const job = open.get(row.dataset.job ?? "");
+          if (!job) {
+            row.remove();
+            continue;
+          }
+          const title = row.querySelector<HTMLAnchorElement>("[data-title]");
+          if (title) {
+            title.textContent = job.title.trim();
+            title.href = job.absolute_url;
+          }
+          const location = row.querySelector("[data-location]");
+          if (location && job.location?.name) location.textContent = job.location.name.trim();
+        }
+        if (!root.querySelector("[data-job]")) {
+          root.querySelector(".roles")?.remove();
+          root.querySelector<HTMLElement>(".empty")?.removeAttribute("hidden");
+        }
+      })
+      .catch(() => {});
+  }
+</script>
+
+<style>
+  .empty { margin: 0; color: var(--dim); }
+
+  .roles { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+  .roles li { border-bottom: 1px solid var(--rule); }
+
+  /* Team and location, title and pitch, apply: one row on wide screens. */
+  .role {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) auto;
+    gap: var(--space-2) var(--space-6);
+    align-items: baseline;
+    padding: var(--space-5) 0;
+  }
+  .where { margin: 0; }
+  .title { margin: 0; font: 600 var(--text-h3) / 1.3 var(--font-sans); letter-spacing: -0.01em; text-wrap: pretty; }
+  .title a { text-decoration: none; }
+  /* The whole row is the link target. */
+  .title a::after { content: ""; position: absolute; inset: 0; }
+  .role:hover .title a, .role:hover .apply { color: var(--accent); }
+  .pitch { margin: var(--space-2) 0 0; max-width: 60ch; color: var(--soft); font-size: var(--text-small); }
+  .apply { color: var(--dim); white-space: nowrap; }
+
+  .all { margin: var(--space-6) 0 0; }
+  .all a { text-decoration: none; color: var(--soft); }
+  .all a:hover { color: var(--accent); }
+
+  @media (max-width: 720px) {
+    .role { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); padding: var(--space-4) 0; }
+    .apply { margin-top: var(--space-2); }
+  }
+</style>
