@@ -1,14 +1,4 @@
-"""Measures how well each model's confidence predicts whether it is right.
-
-Writes `analysis/calibration.json`, one table of every answer per dataset (`<dataset>_all_runs.csv`), one table of
-confident errors per dataset, model, and cutoff, and `analysis/recalibration.json`.
-
-High confidence is defined two ways. Relative to a model's own confidence distribution on a dataset: at or above
-its 75th percentile (top quartile) or 90th percentile (top decile). And by absolute cutoffs: 0.95 and 0.99.
-
-The recalibration asks whether rescaling a decision model's probabilities, with a map fitted on other items,
-removes its confident errors.
-"""
+"""Measures calibration and fits recalibration maps on separate folds."""
 
 from typing import Any
 
@@ -34,7 +24,6 @@ NUM_FOLDS = 5
 
 
 def load_main_runs(dataset: str, tag: str = "") -> pd.DataFrame:
-    """Returns one row per model and item, for every decision and frontier model that has the run."""
     frames = []
     for model in DECISION_MODELS + FRONTIER_MODELS:
         if not runs.exists(dataset, f"{model}{tag}"):
@@ -48,14 +37,12 @@ def load_main_runs(dataset: str, tag: str = "") -> pd.DataFrame:
 
 
 def read_all_runs(dataset: str) -> pd.DataFrame:
-    """Returns the answered rows of the table that `write_calibration` wrote for a dataset."""
     frame = pd.read_csv(ANALYSIS / f"{dataset}_all_runs.csv")
     return frame[frame["error"].isna()]
 
 
 def summarize_model(frame: pd.DataFrame) -> dict[str, Any]:
     num_failed_calls = int(frame["error"].notna().sum())
-    # A refused or failed call has no label or confidence, so it is reported separately.
     frame = frame[frame["error"].isna()]
     num_items = len(frame)
     num_wrong = int((~frame["correct"]).sum())
@@ -107,7 +94,7 @@ def confident_errors(frame: pd.DataFrame, model: str, quantile: float) -> pd.Dat
         flagged[f"{other}_label"] = flagged["id"].map(other_rows["label"])
         flagged[f"{other}_confidence"] = flagged["id"].map(other_rows["confidence"])
         flagged[f"{other}_correct"] = flagged["id"].map(other_rows["correct"])
-    # Many rows tie on confidence, and a one-column sort orders ties differently on each CPU.
+    # Break confidence ties by item ID so the CSV matches across CPUs.
     return flagged.sort_values(["confidence", "id"], ascending=[False, True])
 
 
@@ -132,7 +119,7 @@ def overlap_with_llms(flagged: pd.DataFrame, model_label_column: str = "label") 
 def judgebench_pairs(frame: pd.DataFrame, model: str) -> dict[str, Any]:
     """Pair-level view: a pair is robustly wrong when the model picks the incorrect response in both orders."""
     own = frame[frame["model"] == model]
-    # A refused call has no verdict, so its pair is left out instead of counted as wrong.
+    # Exclude incomplete pairs from the accuracy denominator.
     own = own[~own["pair_id"].isin(own.loc[own["error"].notna(), "pair_id"])]
     cutoff = own["confidence"].quantile(RELATIVE_QUANTILES["top_quartile"])
     wide = own.pivot(index="pair_id", columns="order", values=["correct", "confidence", "label"])
@@ -172,7 +159,6 @@ def proofwriter_by_depth(frame: pd.DataFrame, model: str) -> list[dict[str, Any]
 
 
 def compare_prompt_forms(native: pd.DataFrame, drop_in: pd.DataFrame, model: str) -> dict[str, Any]:
-    """Checks whether confident errors survive the phoenix-evals style drop-in prompt."""
     first = native[native["model"] == model].set_index("id")
     second = drop_in[drop_in["model"] == model].set_index("id")
     quantile = RELATIVE_QUANTILES["top_quartile"]

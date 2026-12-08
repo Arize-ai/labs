@@ -1,8 +1,4 @@
-"""Recomputes the numbers of the second HaluBench sample.
-
-Shares no code with `src/`. Reads only the two HaluBench labels files and the five named runs for each sample.
-Run from the project folder.
-"""
+"""Independently checks the second HaluBench sample."""
 
 import json
 from collections import Counter

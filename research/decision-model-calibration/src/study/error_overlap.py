@@ -1,9 +1,3 @@
-"""Measures whether models get the same items wrong. Writes `analysis/error_overlap.json`.
-
-For each dataset, compares every decision model's errors with the errors of the other decision models and of the
-frontier models, on the items every compared model answered.
-"""
-
 from typing import Any
 
 import pandas as pd

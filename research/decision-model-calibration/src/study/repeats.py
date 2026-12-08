@@ -1,10 +1,4 @@
-"""Compares three confidence signals: an LLM's self-reported confidence, the agreement across its repeated answers,
-and a decision model's probability. Writes `analysis/repeats.json`.
-
-Each LLM answers every item once with a self-reported confidence and five times with the label only. Agreement is
-the share of the five label-only answers that match a given label. It measures how stable the model's answer is
-under its own sampling, which is a confidence signal the model doesn't have to report.
-"""
+"""Compares self-reported confidence with agreement across repeated calls and decision model probabilities."""
 
 import json
 from collections import Counter
@@ -67,7 +61,7 @@ def load_repeats(*, dataset: str, model: str) -> pd.DataFrame:
     votes = frame[vote_columns].to_numpy()
     majorities, shares = [], []
     for row in votes:
-        # Ties go to the label that appears first among the five answers, so the result is deterministic.
+        # Break ties by first occurrence so the vote is reproducible.
         label, count = Counter(row).most_common(1)[0]
         majorities.append(label)
         shares.append(count / NUM_REPEATS)
@@ -180,7 +174,7 @@ def summarize_llm(*, dataset: str, model: str, seed: int) -> dict[str, Any]:
                 int((~frame["unanimous"]).sum()),
             ],
         },
-        # Both signals score the same answer: the label from the self-report run.
+        # Use the same answer for both scores so the comparison isolates the confidence signal.
         "agreement_with_self_report_label": {
             "auroc": auroc(self_correct, matching),
             "calibration_error": round(float(expected_calibration_error(matching, self_correct)), 4),
@@ -227,7 +221,6 @@ def compare_decision_with_llm(*, dataset: str, decision: str, llm: str) -> dict[
 
 
 def position_and_direction(*, dataset: str, labels: pd.Series, frame: pd.DataFrame) -> dict[str, Any]:
-    """Returns the task-specific error shape of one set of answers: answer position or direction of error."""
     if dataset == "judgebench":
         letters = pd.DataFrame({"pair_id": frame["pair_id"], "order": frame["order"], "label": labels})
         pairs = letters.pivot(index="pair_id", columns="order", values="label").dropna()

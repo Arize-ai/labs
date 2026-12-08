@@ -1,8 +1,4 @@
-"""Recomputes the breakdown of confident errors by question type.
-
-Shares no code with `src/`. Reads only `labels/*.jsonl` and `results/<dataset>/{jev,luna,opus-5.5,sol-6.1}.jsonl`.
-Run from the project folder.
-"""
+"""Independently recomputes confident error counts by question type."""
 
 import json
 from pathlib import Path
@@ -69,7 +65,6 @@ def heading(claim_number: int, title: str) -> None:
     print(f"\n=== Claim {claim_number}: {title} ===")
 
 
-# --------------------------------------------------------------------------- ProofWriter
 print("Loading ProofWriter")
 proofwriter = load_dataset("proofwriter")
 proofwriter["depth"] = proofwriter["metadata"].map(lambda metadata: metadata["depth"])
@@ -123,7 +118,6 @@ for run_name in ["jev", "luna"]:
 heading(6, "ProofWriter, label by negation")
 print(pd.crosstab(proofwriter["expected"], proofwriter["is_negated"]).to_string())
 
-# --------------------------------------------------------------------------- JudgeBench
 print("\nLoading JudgeBench")
 judgebench = load_dataset("judgebench")
 judgebench["category"] = judgebench["metadata"].map(lambda metadata: metadata["category"])
@@ -162,7 +156,6 @@ luna_mmlu_by_source["error_rate"] = (
 print("luna, MMLU sources, sorted by confident-error count (then by rate):")
 print(luna_mmlu_by_source.sort_values(["num_confident_errors", "error_rate"], ascending=False).to_string())
 
-# --------------------------------------------------------------------------- HaluBench
 print("\nLoading HaluBench")
 halubench = load_dataset("halubench")
 halubench["source"] = halubench["metadata"].map(lambda metadata: metadata["source"])
@@ -192,7 +185,6 @@ for run_name in ["jev", "luna"]:
 heading(13, "HaluBench, the same subset, item counts by source")
 print(both_correct["source"].value_counts().sort_index().to_dict())
 
-# --------------------------------------------------------------------------- Claims 14 to 17
 heading(14, "ProofWriter, Jev, wrong of confident by label, depth 2 to 5")
 for expected_label in ["True", "False", "Unknown"]:
     print(

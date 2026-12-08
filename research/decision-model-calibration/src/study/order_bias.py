@@ -1,11 +1,4 @@
-"""Measures how much a decision model's JudgeBench verdict depends on the order and names of the answer options.
-
-Writes `analysis/order_bias.json`. Run `calibration` first: the order average reads its table of every answer.
-
-- `option_variants` compares each model's main run with a run that lists option B before option A, and a run that
-  renames the responses and labels from A and B to X and Y.
-- `order_average` scores each response pair once, from the mean of the model's verdicts in the two orders.
-"""
+"""Tests for option order and label bias. The order analysis uses the CSV from `calibration.py`."""
 
 from typing import Any
 

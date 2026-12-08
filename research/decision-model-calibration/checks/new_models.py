@@ -1,8 +1,4 @@
-"""Recomputes the numbers that involve Gemini, the gpt-6-luna text model, and the repeated LLM answers.
-
-Shares no code with `src/`. Reads only `labels/*.jsonl` and `results/<dataset>/<run>.jsonl`. Run from the project
-folder.
-"""
+"""Independently checks Gemini, Luna text model, and repeated LLM runs."""
 
 from __future__ import annotations
 
@@ -20,9 +16,6 @@ DATASETS = ["proofwriter", "judgebench", "halubench"]
 SHORT = {"proofwriter": "PW", "judgebench": "JB", "halubench": "HB"}
 LLMS = ["opus-5.5", "sol-6.1", "luna-llm", "luna-llm-none"]
 CONFIDENT = 0.95
-
-
-# ---------------------------------------------------------------- loading
 
 
 def load_items(dataset: str) -> pd.DataFrame:
@@ -76,9 +69,6 @@ def run(dataset: str, name: str) -> pd.DataFrame:
     if (dataset, name) not in _cache:
         _cache[(dataset, name)] = load_run(dataset, name)
     return _cache[(dataset, name)]
-
-
-# ---------------------------------------------------------------- statistics
 
 
 def pct(value: float) -> str:
@@ -192,8 +182,6 @@ def header(number: int, text: str = "") -> None:
     print(f"\n[{number}] {text}")
 
 
-# ---------------------------------------------------------------- section A
-
 header(1, "Gemini accuracy and failed calls")
 for dataset in DATASETS:
     frame = run(dataset, "gemini")
@@ -297,7 +285,6 @@ header(13, "Jev and Luna JudgeBench order")
 for model in ["jev", "luna"]:
     print(f"  {model}: {order_stats(run('judgebench', model))}")
 
-# ---------------------------------------------------------------- section B
 
 LUNA_RUNS = ["luna", "luna-llm-none", "luna-llm"]
 
@@ -379,7 +366,6 @@ for name in LUNA_RUNS:
         f"  (mean in {frame['input_tokens'].mean():.1f}, out {frame['output_tokens'].mean():.1f})"
     )
 
-# ---------------------------------------------------------------- section C
 
 REPEATS = {(dataset, llm): repeat_table(dataset, llm) for dataset in DATASETS for llm in LLMS}
 
@@ -477,7 +463,6 @@ for llm in ["opus-5.5", "sol-6.1"]:
         f"  {llm}: {frame['latency_s'].mean():.4f} | {frame.loc[REPEATS['judgebench', llm].index, 'latency_s'].mean():.4f}"
     )
 
-# ---------------------------------------------------------------- section D
 
 CONF = {
     (dataset, model): wrong_of_confident(run(dataset, model))
@@ -575,11 +560,8 @@ print(
     f"  unpooled variance: {num_unpooled:.0f}; pooled null variance: {num_pooled:.0f}; arcsine (Cohen h): {num_arcsine:.0f}"
 )
 
-# ---------------------------------------------------------------- section E
-
 
 def phi(errors_a: pd.Series, errors_b: pd.Series) -> tuple[float, int]:
-    """Pearson correlation of two 0/1 error indicators on the shared items."""
     shared = errors_a.index.intersection(errors_b.index)
     values_a = errors_a.loc[shared].astype(float)
     values_b = errors_b.loc[shared].astype(float)

@@ -1,5 +1,3 @@
-"""The study's design: which models answer which datasets in which variants, and the definitions every analysis uses."""
-
 import json
 import pathlib
 from typing import Any
@@ -16,13 +14,10 @@ ANALYSIS = pathlib.Path("analysis")
 SIGNIFICANT_DIGITS = 6
 
 DECISION_MODELS = ["jev", "luna", "gemini"]
-# The strongest LLMs in the study. Their agreement with a label decides whether the label is trusted.
 FRONTIER_MODELS = ["opus-5.5", "sol-6.1"]
-# Each of these LLMs also answers every item five more times with the label only.
 REPEATED_LLMS = ["opus-5.5", "sol-6.1", "luna-llm", "luna-llm-none"]
 NUM_REPEATS = 5
 
-# An answer is confident when its confidence is at least this high.
 CONFIDENT = 0.95
 
 
@@ -66,9 +61,7 @@ def _map_xy_answer_to_ab(answer: Answer) -> Answer:
 
 REPEAT = Variant(tag="-rep2")
 DROP_IN = Variant(tag="-dropin", rewrite_item=_to_drop_in)
-# Lists the answer options in the opposite order. The input text is unchanged.
 REVERSED_OPTIONS = Variant(tag="-reversed", rewrite_item=_reverse_choices)
-# Renames the JudgeBench responses and labels from A and B to X and Y, to separate letter bias from position bias.
 XY_LABELS = Variant(tag="-xy", rewrite_item=_rename_ab_to_xy, restore_answer=_map_xy_answer_to_ab)
 LABEL_ONLY_REPEATS = [Variant(tag=f"-vote{repeat}", label_only=True) for repeat in range(1, NUM_REPEATS + 1)]
 
@@ -93,7 +86,6 @@ def planned_runs(model: str) -> list[tuple[str, Variant | None]]:
 
 
 def experiment_metadata(model: str, variant: Variant | None) -> dict[str, Any]:
-    """Returns the metadata that labels a run's Phoenix experiment as part of this study."""
     if not isinstance(MODELS[model], LLM):
         confidence_definition = "probability of chosen label"
     elif variant is not None and variant.label_only:
@@ -143,6 +135,5 @@ def _round_floats(value: Any) -> Any:
 
 
 def write_summary(name: str, summary: dict[str, Any]) -> None:
-    """Writes one JSON file in `analysis/`, with every float rounded to `SIGNIFICANT_DIGITS`."""
     with open(ANALYSIS / name, "w") as f:
         json.dump(_round_floats(summary), f, indent=2)

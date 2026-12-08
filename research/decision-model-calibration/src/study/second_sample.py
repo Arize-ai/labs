@@ -1,8 +1,4 @@
-"""Tests whether a larger HaluBench sample can rank the decision models. Writes `analysis/second_sample.json`.
-
-The first 600 items produced the hypotheses, so the 1,980 new items are the confirmatory sample. The plan in
-`docs/plans/second_sample.md` fixes the tests before any model answered the new items.
-"""
+"""Tests the hypotheses in `docs/plans/second_sample.md` on the second HaluBench sample."""
 
 import itertools
 from typing import Any

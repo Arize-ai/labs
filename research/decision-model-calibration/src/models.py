@@ -1,11 +1,4 @@
-"""Asks a model one choice question and returns an answer in one shape for every provider.
-
-A decision model (Jev, Luna, Gemini) returns a probability for every label in a single call. An LLM (Opus 5.5,
-Sol 6.1, and gpt-6-luna as a text model) returns a label through structured output, with a self-reported
-confidence unless you ask for the label only.
-
-Every client reads its API key from the environment.
-"""
+"""Model clients for multiple-choice questions. Each client reads its API key from the environment."""
 
 import asyncio
 import json
@@ -17,13 +10,10 @@ from typing import Any, Awaitable, Callable, TypedDict
 
 
 class Item(TypedDict):
-    """One choice question."""
-
     state: str
-    """The text to judge."""
     instructions: str
     choices: dict[str, str | None]
-    """Each label and its description. A description of None sends the label alone."""
+    """A mapping from labels to descriptions. Use `None` for a label without a description."""
 
 
 Answer = dict[str, Any]
@@ -34,7 +24,6 @@ A successful answer has `label`, `probabilities` (None for an LLM), `confidence`
 """
 
 REASONING_EFFORT = "high"
-# Override with the model ID your key has access to, for example GEMINI_DECISION_MODEL=gemini-decision-1.
 GEMINI_DECISION_MODEL = os.environ.get("GEMINI_DECISION_MODEL", "gemini-decision-1")
 MAX_ATTEMPTS = 6
 
@@ -58,7 +47,7 @@ def _client(name: str) -> Any:
         elif name == "google":
             from google import genai
 
-            # The Decisions API exists only on v1beta. The SDK's default API version returns 404 for it.
+            # The default API version returns 404 for Decisions.
             _clients[name] = genai.Client(
                 api_key=os.environ["GOOGLE_GENERATIVE_AI_API_KEY"],
                 http_options={"api_version": "v1beta"},
@@ -84,7 +73,7 @@ async def _with_retries(call: Callable[[], Awaitable[Any]]) -> Any:
     for attempt in range(MAX_ATTEMPTS):
         try:
             return await call()
-        except Exception as error:  # re-raised below unless retryable
+        except Exception as error:
             if attempt == MAX_ATTEMPTS - 1 or not _is_retryable(error):
                 raise
             await asyncio.sleep(min(60.0, 2.0**attempt + random.random()))
@@ -95,7 +84,6 @@ def _decision_answer(*, label: str, probabilities: dict[str, float], provider_co
     return {
         "label": label,
         "probabilities": probabilities,
-        # A decision model's confidence is the probability of the label it chose.
         "confidence": probabilities.get(label),
         "provider_confidence": provider_confidence,
     }
@@ -229,7 +217,7 @@ def _llm_answer(*, text: str, model_id: str, usage: dict[str, Any]) -> Answer:
 
 
 async def _ask_opus(item: Item, *, label_only: bool) -> Answer:
-    # Thinking is always on for Opus 5.5. Effort is the only depth control.
+    # Opus 5.5 always uses thinking. Set effort to control its depth.
     response = await _with_retries(
         lambda: _client("anthropic").messages.create(
             model="claude-opus-5-5",
@@ -322,7 +310,6 @@ MODELS: dict[str, DecisionModel | LLM] = {
     "opus-5.5": LLM("claude-opus-5-5", REASONING_EFFORT, _ask_opus),
     "sol-6.1": LLM("gpt-6.1-sol", REASONING_EFFORT, _ask_sol),
     "luna-llm": LLM("gpt-6-luna", REASONING_EFFORT, _ask_luna_llm),
-    # One pass with no reasoning is the closest text-model match to Luna's Decisions API.
     "luna-llm-none": LLM("gpt-6-luna", "none", _ask_luna_llm_no_reasoning),
 }
 

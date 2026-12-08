@@ -1,5 +1,3 @@
-"""Compares two identical runs of each decision model on the same items. Writes `analysis/stability.json`."""
-
 from typing import Any
 
 from src import runs

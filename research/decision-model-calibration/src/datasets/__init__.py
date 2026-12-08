@@ -1,14 +1,4 @@
-"""Builds the datasets and loads them.
-
-A dataset is a list of items. An item is one choice question and its expected label:
-`{"id", "state", "instructions", "choices", "expected", "metadata"}`.
-
-The text of an item comes from a public benchmark, so it isn't committed. `build_all` downloads the benchmarks and
-writes each dataset to `data/`, which Git ignores. It also writes `labels/`, which is committed. A labels file has
-each item's ID, expected label, and metadata, which is all that an analysis of the answers needs.
-
-Run from the project folder: paths are relative to it.
-"""
+"""Benchmark samples and committed labels. Run from the project directory."""
 
 import json
 import pathlib
@@ -30,7 +20,6 @@ def _metadata(item: dict[str, Any]) -> dict[str, Any]:
 @dataclass(frozen=True)
 class Dataset:
     phoenix_name: str
-    """The name of the dataset in Phoenix, where runs are recorded as experiments."""
     description: str
     build: Callable[[], list[dict[str, Any]]]
     label_metadata: Callable[[dict[str, Any]], dict[str, Any]] = _metadata

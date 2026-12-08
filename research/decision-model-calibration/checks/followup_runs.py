@@ -1,8 +1,4 @@
-"""Recomputes the numbers of the follow-up runs: recalibration, order averaging, HaluBench, and option variants.
-
-Shares no code with `src/`. Reads only `labels/*.jsonl` and `results/**/*.jsonl`.
-Confidence thresholds are compared in integer hundredths so that float rounding can't move a count.
-"""
+"""Independently checks recalibration, option order, and HaluBench metrics."""
 
 from __future__ import annotations
 
@@ -26,13 +22,11 @@ CLIP_EPSILONS = [1e-6, 1e-4, 2e-4, 1e-3, 1e-2]
 
 
 def read_jsonl(path: Path) -> list[dict]:
-    """Returns one parsed object per non-empty line of a JSON Lines file."""
     with path.open() as jsonl_file:
         return [json.loads(line) for line in jsonl_file if line.strip()]
 
 
 def load_items(dataset_name: str) -> pd.DataFrame:
-    """Returns the items of a dataset, indexed by item ID, with the metadata fields the claims use."""
     item_records = []
     for item in read_jsonl(STUDY_DIR / "labels" / f"{dataset_name}.jsonl"):
         metadata = item.get("metadata") or {}
@@ -73,7 +67,7 @@ def load_run(dataset_name: str, run_name: str, items: pd.DataFrame) -> pd.DataFr
     assert set(run.index) == set(items.index), f"ID mismatch in {dataset_name}/{run_name}"
     run = run.loc[items.index].join(items)
     scaled_confidence = run["confidence"] * 100
-    # Sol reports confidences such as 0.995, but no claim thresholds Sol's confidence.
+    # Only Jev and Luna use thresholds based on integer hundredths.
     if run_name.startswith(("jev", "luna")):
         assert (scaled_confidence.dropna() - scaled_confidence.dropna().round()).abs().max() < 1e-6
     run["confidence_cents"] = scaled_confidence.round().fillna(-1).astype(int)
@@ -94,7 +88,6 @@ def count_wrong_at_or_above(run: pd.DataFrame, threshold_cents: int) -> tuple[in
 
 
 def compute_auroc(run: pd.DataFrame) -> float:
-    """Returns the AUROC of confidence as a predictor of the run's own correctness."""
     answered_rows = run[run["answered"]]
     return float(roc_auc_score(answered_rows["correct"].astype(int), answered_rows["confidence"]))
 
@@ -139,7 +132,6 @@ def compute_raw_ece(run: pd.DataFrame, *, right_closed_bins: bool) -> float:
 
 
 def compute_phi(first_indicator: pd.Series, second_indicator: pd.Series) -> float:
-    """Returns the Pearson correlation of two 0/1 indicators."""
     return float(np.corrcoef(first_indicator.astype(float), second_indicator.astype(float))[0, 1])
 
 
@@ -249,7 +241,6 @@ def band_accuracy_percent(run: pd.DataFrame) -> tuple[float, int, int]:
 
 
 def main() -> None:
-    """Prints the recomputed values for each claim."""
     items_by_dataset = {dataset_name: load_items(dataset_name) for dataset_name in DATASET_NAMES}
     runs: dict[str, dict[str, pd.DataFrame]] = {}
     for dataset_name in DATASET_NAMES:
@@ -268,7 +259,6 @@ def main() -> None:
     proofwriter = runs["proofwriter"]
     judgebench = runs["judgebench"]
 
-    # Claim 1
     halubench_accuracies = ", ".join(
         f"{run_name} {accuracy_percent(halubench[run_name]):.3f}% (n={int(halubench[run_name]['answered'].sum())})"
         for run_name in MAIN_RUN_NAMES
@@ -276,7 +266,6 @@ def main() -> None:
     num_opus_failed = int((~halubench["opus-5.5"]["answered"]).sum())
     print(f"claim 01: HaluBench accuracy {halubench_accuracies}; opus failed calls {num_opus_failed}")
 
-    # Claim 2
     opus_halubench = halubench["opus-5.5"]
     sol_halubench = halubench["sol-6.1"]
     both_answered = opus_halubench["answered"] & sol_halubench["answered"]
@@ -289,7 +278,6 @@ def main() -> None:
         f"both answered and correct {int(both_correct.sum())}"
     )
 
-    # Claim 3
     claim_3_parts = []
     for run_name in ["jev", "luna"]:
         agreed_rows = halubench[run_name][both_correct]
@@ -301,14 +289,12 @@ def main() -> None:
         )
     print(f"claim 03: on the {int(both_correct.sum())} agreed items: " + "; ".join(claim_3_parts))
 
-    # Claim 4
     claim_4_parts = []
     for run_name in ["jev", "luna"]:
         wrong_095, total_095 = count_wrong_at_or_above(halubench[run_name], 95)
         claim_4_parts.append(f"{run_name} wrong {wrong_095}/{total_095}")
     print("claim 04: HaluBench all items at >=0.95: " + "; ".join(claim_4_parts))
 
-    # Claims 5 and 6
     depth_slices = [("05", "depth 0-1", [0, 1]), ("06", "depth 2-5", [2, 3, 4, 5])]
     for claim_number, slice_name, depths in depth_slices:
         slice_parts = []
@@ -323,7 +309,6 @@ def main() -> None:
             )
         print(f"claim {claim_number}: ProofWriter {slice_name} ({num_slice_items} items): " + "; ".join(slice_parts))
 
-    # Claim 7
     claim_7_parts = []
     for run_name in ["luna", "jev"]:
         error_rows = proofwriter[run_name][~proofwriter[run_name]["correct"]]
@@ -336,7 +321,6 @@ def main() -> None:
         )
     print("claim 07: " + "; ".join(claim_7_parts))
 
-    # Claim 8
     for run_name in JUDGEBENCH_VARIANT_RUN_NAMES:
         variant_run = judgebench[run_name]
         answered_rows = variant_run[variant_run["answered"]]
@@ -350,7 +334,6 @@ def main() -> None:
             f"failed calls {int((~variant_run['answered']).sum())}"
         )
 
-    # Claim 9
     claim_9_parts = []
     for run_name in ["luna-reversed", "luna-xy", "jev-reversed", "jev-xy"]:
         answered_rows = judgebench[run_name][judgebench[run_name]["answered"]]
@@ -360,7 +343,6 @@ def main() -> None:
         claim_9_parts.append(f"{run_name} q75={confidence_quantile:.4f} wrong {num_wrong}/{len(top_quartile_rows)}")
     print("claim 09: top quartile: " + "; ".join(claim_9_parts))
 
-    # Claim 10
     claim_10_parts = []
     for run_name in ["luna", "jev"]:
         averaged = average_over_orders(judgebench[run_name])
@@ -371,7 +353,6 @@ def main() -> None:
         )
     print("claim 10: order averaging: " + "; ".join(claim_10_parts))
 
-    # Claim 11
     recalibration_targets = [("proofwriter", proofwriter["luna"], False), ("judgebench", judgebench["luna"], True)]
     for dataset_name, luna_run, group_by_pair in recalibration_targets:
         raw_ece_left_closed = compute_raw_ece(luna_run, right_closed_bins=False)
@@ -401,7 +382,6 @@ def main() -> None:
         f"luna {num_luna_raw_confident} of {len(proofwriter['luna'])}"
     )
 
-    # Claim 12
     band_sources = [
         ("halubench agreed items", {name: halubench[name][both_correct] for name in ["jev", "luna"]}),
         ("judgebench", judgebench),
@@ -416,7 +396,6 @@ def main() -> None:
             )
     print("claim 12: accuracy in [0.95, 0.99): " + "; ".join(claim_12_parts))
 
-    # Claim 13
     opus_answered = judgebench["opus-5.5"]["answered"]
     assert all(judgebench[run_name]["answered"][opus_answered].all() for run_name in MAIN_RUN_NAMES)
     wrong_by_run = {run_name: ~judgebench[run_name]["correct"][opus_answered] for run_name in MAIN_RUN_NAMES}
@@ -435,7 +414,6 @@ def main() -> None:
     claim_13_parts.append(f"phi(opus,sol) {compute_phi(wrong_by_run['opus-5.5'], wrong_by_run['sol-6.1']):.4f}")
     print("claim 13: " + "; ".join(claim_13_parts))
 
-    # Claim 14
     claim_14_parts = []
     for dataset_name in DATASET_NAMES:
         jev_wrong = ~runs[dataset_name]["jev"]["correct"]
@@ -443,7 +421,6 @@ def main() -> None:
         claim_14_parts.append(f"{dataset_name} {compute_phi(jev_wrong, luna_wrong):.4f}")
     print("claim 14: phi(jev errors, luna errors): " + "; ".join(claim_14_parts))
 
-    # Claim 15
     item_counts = {dataset_name: len(items_by_dataset[dataset_name]) for dataset_name in DATASET_NAMES}
     print(f"claim 15: item counts {item_counts}, total {sum(item_counts.values())}")
 

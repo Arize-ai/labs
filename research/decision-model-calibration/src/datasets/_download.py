@@ -1,5 +1,3 @@
-"""Downloads the benchmark files that the datasets are built from."""
-
 import pathlib
 import shutil
 
@@ -8,7 +6,7 @@ from huggingface_hub import hf_hub_download
 RAW = pathlib.Path("data/raw")
 SOURCES = RAW / "sources"
 
-# (repository, revision, file in the repository, destination). Each revision is the one the study sampled from.
+# Pin the revisions to reproduce the study samples.
 FILES = [
     (
         "ScalerLab/JudgeBench",

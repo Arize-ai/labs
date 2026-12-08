@@ -1,4 +1,4 @@
-"""The study's command line: one subcommand for each stage. Run `python -m src` from the project folder."""
+"""Run the calibration study from its project directory."""
 
 import argparse
 import asyncio
@@ -71,7 +71,6 @@ async def _run(*, models: list[str], concurrency: int, limit: int | None) -> Non
 
 
 def _check() -> None:
-    """Rebuilds `analysis/` and reruns the independent checks. Exits with 1 if either differs from the commit."""
     _analyze()
     changed = subprocess.run(["git", "diff", "--", "analysis"], capture_output=True, text=True, check=True).stdout
     untracked = subprocess.run(
@@ -103,7 +102,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m src", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("datasets", help="download the benchmarks and build data/ and labels/")
-    run_parser = commands.add_parser("run", help="ask models every planned question that results/ doesn't answer")
+    run_parser = commands.add_parser("run", help="run the planned model calls that are missing from results/")
     run_parser.add_argument("models", nargs="+", choices=sorted(MODELS))
     run_parser.add_argument("--concurrency", type=int, default=8)
     run_parser.add_argument("--limit", type=int, default=None, help="ask only N items and record nothing in Phoenix")

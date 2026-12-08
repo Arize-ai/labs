@@ -1,8 +1,4 @@
-"""Tests which differences between models are statistically significant. Writes `analysis/significance.json`.
-
-Every model answers the same items, so the comparisons are paired. Items aren't all independent, so intervals and
-bootstrap p-values resample whole clusters. See `src.study.design.cluster_of`.
-"""
+"""Tests paired model differences using cluster resampling for bootstrap estimates."""
 
 import itertools
 from typing import Any, Callable
@@ -24,7 +20,6 @@ from src.stats import (
 from src.study.design import CONFIDENT, DECISION_MODELS, cluster_of, trusted_item_ids, write_summary
 
 DATASETS = ["proofwriter", "judgebench", "halubench"]
-# Each pair is compared on every dataset where both runs exist.
 COMPARISONS = [
     ("jev", "luna"),
     ("luna", "luna-llm-none"),
@@ -152,7 +147,6 @@ def wrong_of_confident(frame: pd.DataFrame) -> tuple[int, int]:
 
 
 def subgroup_tests() -> dict[str, Any]:
-    """Tests contrasts within one model. Each compares two groups of one model's answers."""
     tests: dict[str, Any] = {}
 
     def add(name: str, first: tuple[int, int], second: tuple[int, int]) -> None:

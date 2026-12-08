@@ -1,11 +1,4 @@
-"""Runs a model on a dataset and loads the answers.
-
-A run is one model's answers to one dataset, stored in `results/<dataset>/<run>.jsonl` with one
-`{"id", "result"}` line per item. `run` records each run as a Phoenix experiment and skips the items that the
-results file already answers, so a rerun calls the model only for what is missing.
-
-Run from the project folder: paths are relative to it.
-"""
+"""Resumable Phoenix experiments. Run from the project directory to resolve dataset and results paths."""
 
 import asyncio
 import json
@@ -29,14 +22,11 @@ def _unchanged(value: Any) -> Any:
 
 @dataclass(frozen=True)
 class Variant:
-    """A change to how a run asks its questions. The run is named `<model><tag>`."""
-
     tag: str
     rewrite_item: Callable[[Item], Item] = _unchanged
     restore_answer: Callable[[Answer], Answer] = _unchanged
     """Maps an answer to a rewritten item back to the dataset's labels."""
     label_only: bool = False
-    """True to ask an LLM for the label with no self-reported confidence."""
 
 
 def path_of(dataset: str, run_name: str) -> pathlib.Path:

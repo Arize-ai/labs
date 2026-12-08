@@ -1,5 +1,3 @@
-"""JudgeBench (ScalerLab): which of two responses to a hard question is correct? Each pair appears in both orders."""
-
 import json
 import re
 from typing import Any

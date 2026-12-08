@@ -1,4 +1,4 @@
-"""Statistics for comparing confidence with correctness: calibration, intervals, and exact tests."""
+"""Calibration metrics, confidence intervals, and statistical tests."""
 
 from typing import Any
 
@@ -46,7 +46,7 @@ def cluster_bootstrap_mean_interval(frame: pd.DataFrame, column: str, *, num_res
 
 
 def fisher_exact_p(*, first: Counts, second: Counts) -> float:
-    """Returns the two-sided Fisher exact p-value for the difference between two proportions."""
+    """Returns the two-sided p-value."""
     table = [[first[0], first[1] - first[0]], [second[0], second[1] - second[0]]]
     return float(stats.fisher_exact(table).pvalue)
 

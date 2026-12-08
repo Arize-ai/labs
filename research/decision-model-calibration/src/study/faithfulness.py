@@ -1,9 +1,4 @@
-"""Summarizes every model on HaluBench, a typical judge task. Writes `analysis/faithfulness.json`.
-
-HaluBench labels are noisy, so each decision model is reported on three nested sets of items: every item, the items
-that the frontier models don't both reject, and the items where both frontier models agree with the label. It also
-writes one table per decision model of its confident errors.
-"""
+"""Scores HaluBench on all items and on subsets defined by Opus and Sol's agreement with the labels."""
 
 from typing import Any
 

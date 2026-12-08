@@ -1,5 +1,3 @@
-"""ProofWriter (open-world, depth 5): does a statement follow from facts and rules? Labels come from a prover."""
-
 import re
 from typing import Any
 

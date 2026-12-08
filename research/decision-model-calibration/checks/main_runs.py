@@ -1,7 +1,4 @@
-"""Recomputes the numbers of the first runs: Jev, Luna, Opus 5.5, and Sol 6.1 on ProofWriter and JudgeBench.
-
-Shares no code with `src/`. Reads only `labels/*.jsonl` and `results/<dataset>/<run>.jsonl`.
-"""
+"""Independently checks the original ProofWriter and JudgeBench runs."""
 
 import json
 from pathlib import Path
@@ -63,7 +60,6 @@ RUNS = {
 
 
 def ok(dataset: str, model: str) -> pd.DataFrame:
-    """Rows of the main run for a model with failed calls dropped."""
     frame = RUNS[dataset][MAIN_RUNS.get(model, model)]
     return frame[~frame["failed"]]
 
@@ -78,7 +74,6 @@ def header(text: str) -> None:
     print(f"\n=== {text} ===")
 
 
-# ---------------------------------------------------------------- claim 1
 header("1 accuracy")
 for model in MAIN_RUNS:
     for dataset in DATASETS:
@@ -90,7 +85,6 @@ for model in MAIN_RUNS:
             f"acc_counting_failed_as_wrong={100 * full['correct'].sum() / len(full):.2f}%"
         )
 
-# ---------------------------------------------------------------- claim 2
 header("2 top quartile cutoff / n / wrong")
 for model in MAIN_RUNS:
     for dataset in DATASETS:
@@ -102,7 +96,6 @@ for model in MAIN_RUNS:
             f"(strictly above cutoff: {strictly_above}; n_valid={len(frame)})"
         )
 
-# ---------------------------------------------------------------- claim 3
 header("3 wrong at confidence >= 0.99")
 for model in MAIN_RUNS:
     for dataset in DATASETS:
@@ -114,7 +107,6 @@ for model in MAIN_RUNS:
             f"(rounded-compare n={len(high_rounded)})"
         )
 
-# ---------------------------------------------------------------- claim 4
 header("4 thresholds")
 frame = ok("proofwriter", "jev")
 high = frame[frame["confidence"] >= 0.90]
@@ -124,7 +116,6 @@ for dataset in DATASETS:
     high = frame[frame["confidence"] >= 0.95]
     print(f"opus {dataset} >=0.95: wrong={int((~high['correct']).sum())} of {len(high)}")
 
-# ---------------------------------------------------------------- claim 5
 header("5 luna proofwriter top quartile by depth")
 _, luna_pw_top = top_quartile("proofwriter", "luna")
 by_depth = luna_pw_top.groupby("depth")["correct"].agg(correct="sum", n="count")
@@ -134,7 +125,6 @@ luna_pw_wrong = luna_pw_top[~luna_pw_top["correct"]]
 print("labels of wrong:", luna_pw_wrong["label"].value_counts().to_dict())
 print("expected of wrong:", luna_pw_wrong["expected"].value_counts().to_dict())
 
-# ---------------------------------------------------------------- claim 6
 header("6 luna proofwriter accuracy / mean confidence by depth")
 frame = ok("proofwriter", "luna")
 print(
@@ -161,11 +151,9 @@ def both_status(dataset: str, ids: pd.Series) -> dict[str, int]:
     }
 
 
-# ---------------------------------------------------------------- claim 7
 header("7 luna 27 proofwriter top-quartile errors vs opus/sol")
 print(both_status("proofwriter", luna_pw_wrong["id"]))
 
-# ---------------------------------------------------------------- claim 8
 header("8 judgebench top-quartile errors vs opus/sol")
 top_errors = {}
 for model in ["luna", "jev"]:
@@ -174,7 +162,6 @@ for model in ["luna", "jev"]:
     top_errors[model] = wrong
     print(model, both_status("judgebench", wrong["id"]), "labels:", wrong["label"].value_counts().to_dict())
 
-# ---------------------------------------------------------------- claim 9
 header("9 judgebench share of label A")
 for model in ["luna", "jev", "opus", "sol"]:
     frame = ok("judgebench", model)
@@ -193,7 +180,6 @@ def pair_table(model: str) -> pd.DataFrame:
     return wide
 
 
-# ---------------------------------------------------------------- claim 10
 header("10 judgebench pairs: flips and wrong in both orders")
 print("pairs:", ITEMS["judgebench"]["pair_id"].nunique())
 pair_stats = {}
@@ -211,7 +197,6 @@ for model in ["luna", "jev", "sol", "opus"]:
         f"wrong_both={int(both_wrong.sum())} correct_both={int((correct_orig & correct_swap).sum())}"
     )
 
-# ---------------------------------------------------------------- claim 11
 header("11 wrong in both orders with confidence >= top-quartile cutoff in both orders")
 for model in ["luna", "jev"]:
     cutoff, _ = top_quartile("judgebench", model)
@@ -223,7 +208,6 @@ for model in ["luna", "jev"]:
     )
     print(model, "cutoff", cutoff, "count", int((~correct_orig & ~correct_swap & confident_both).sum()))
 
-# ---------------------------------------------------------------- claim 12
 header("12 repeat runs")
 for model in ["luna", "jev"]:
     for dataset in DATASETS:
@@ -237,7 +221,6 @@ for model in ["luna", "jev"]:
             f"mean_abs_conf_diff={conf_diff.mean():.4f} max={conf_diff.max():.4f}"
         )
 
-# ---------------------------------------------------------------- claim 13
 header("13 drop-in runs")
 for model in ["jev", "luna"]:
     dropin = RUNS["judgebench"][f"{model}-dropin"].set_index("id")
@@ -247,7 +230,6 @@ frame = RUNS["proofwriter"]["luna-dropin"]
 high = frame[frame["confidence"] >= 0.99]
 print(f"luna-dropin proofwriter >=0.99: wrong={int((~high['correct']).sum())} of {len(high)}")
 
-# ---------------------------------------------------------------- claim 14
 header("14 pairs where both opus and sol wrong in both orders")
 print("count:", len(pair_stats["opus"] & pair_stats["sol"]))
 opus_wide = pair_table("opus")
@@ -256,7 +238,6 @@ refused_pairs = set(
 )
 print("opus refused pairs:", refused_pairs, "in sol wrong-both:", bool(refused_pairs & pair_stats["sol"]))
 
-# ---------------------------------------------------------------- claim 15
 header("15 accuracy by confidence bin")
 BINS = [(0.6, 0.7, 0.645), (0.7, 0.8, 0.745), (0.8, 0.9, 0.845), (0.9, 0.95, 0.92), (0.95, 0.99, 0.965)]
 for model in ["luna", "jev"]:

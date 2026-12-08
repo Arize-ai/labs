@@ -1,5 +1,3 @@
-"""HaluBench (PatronusAI): is an answer faithful to a document? Labels are PASS and FAIL."""
-
 from typing import Any
 
 import pandas as pd

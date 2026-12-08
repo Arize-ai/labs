@@ -1,4 +1,4 @@
-"""Draws the study's charts from `analysis/` and `results/`. Run `calibration` first."""
+"""Draws the study charts. Generate the analysis tables with `make analyze` first."""
 
 import pathlib
 
@@ -71,7 +71,6 @@ def draw_calibration(output_dir: pathlib.Path) -> None:
                 markeredgewidth=2,
                 label=name,
             )
-        # List each model's accuracy in the 0.95 bin in the empty lower-right corner of the panel.
         at_95 = sorted(((table["mean"].iloc[5], name) for name, table in series.items()), reverse=True)
         axis.text(0.98, 0.265, "Right when it says 95%", transform=axis.transAxes, ha="right", fontsize=13, color=MUTED)
         for row, (value, name) in enumerate(at_95):
@@ -187,8 +186,6 @@ def draw_reasoning_steps(output_dir: pathlib.Path) -> None:
 
 
 def draw_luna_three_ways(output_dir: pathlib.Path) -> None:
-    """Draws gpt-6-luna asked through the Decisions API, as a text model with no reasoning, and with high reasoning."""
-    # One hue, light to dark, in the order the modes are drawn. Validated as an ordinal ramp with the palette checker.
     modes = {
         "Decisions API": ("luna", "#E8875A"),
         "Text model, no reasoning": ("luna-llm-none", "#D9480F"),

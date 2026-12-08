@@ -1,10 +1,3 @@
-"""Breaks down each decision model's confident errors by question type. Writes `analysis/error_patterns.json`.
-
-For each dataset, groups a model's answers by the properties the dataset records (proof depth, label, subject,
-source dataset, position of the correct response) and counts the confident answers and the confident errors in
-each group.
-"""
-
 from typing import Any
 
 import pandas as pd
@@ -21,7 +14,6 @@ def load_answers(*, dataset: str, model: str) -> pd.DataFrame:
 
 
 def count_by(*, answers: pd.DataFrame, column: str) -> dict[str, dict[str, Any]]:
-    """Returns the number of answers, accuracy, confident answers, and confident errors for each value of a column."""
     counts = {}
     for value, group in answers.groupby(column):
         confident = group[group["confident"]]
@@ -43,8 +35,7 @@ def proofwriter(model: str) -> dict[str, Any]:
     answers = load_answers(dataset="proofwriter", model=model)
     answers["steps"] = answers["depth"].map(lambda depth: "0 or 1" if depth <= 1 else "2 to 5")
     multi_step = answers[answers["depth"] >= 2]
-    # Negation is compared within the Unknown label only: nearly every False item is a negated statement and nearly
-    # every True item is a positive one, so a comparison across all items would measure the label instead.
+    # Compare negation only within Unknown items to avoid confounding negation with the label.
     underivable = answers[answers["expected"] == "Unknown"]
     return {
         "by_label": count_by(answers=answers, column="expected"),
