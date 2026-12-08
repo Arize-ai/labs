@@ -8,6 +8,8 @@ const team = defineCollection({
   schema: ({ image }) =>
     z.object({
       name: z.string(),
+      /** The name as citations list it, "Family, Given", when the last word of `name` isn't the family name. */
+      citeAs: z.string().optional(),
       role: z.string(),
       avatar: image().optional(),
       links: z
