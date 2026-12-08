@@ -12,3 +12,13 @@ node_modules/
 
 # logs
 *-debug.log*
+
+# python
+__pycache__/
+.venv/
+.ruff_cache/
+.pytest_cache/
+
+# each project's downloaded datasets and run logs
+projects/*/data/
+projects/*/logs/
