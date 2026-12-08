@@ -1,18 +1,18 @@
 ---
 import calibration from "../../../../../../research/decision-model-calibration/analysis/calibration.json";
-import secondSample from "../../../../../../research/decision-model-calibration/analysis/second_sample.json";
+import haluBenchResults from "../../../../../../research/decision-model-calibration/analysis/second_sample.json";
 import Figure from "../../figure/Figure.astro";
 import BarList from "../../figure/chart/BarList.astro";
 import VariantControl from "../../figure/chart/VariantControl.astro";
 
 const models = { jev: "Jev", gemini: "Gemini", luna: "Luna" } as const;
 const modelIds = Object.keys(models) as (keyof typeof models)[];
-const haluBench = secondSample.new_items_confirmatory;
+const haluBench = haluBenchResults.combined_items;
 const samples = [
   { id: "proofwriter", label: "ProofWriter" },
   { id: "judgebench", label: "JudgeBench" },
-  { id: "trusted", label: "HaluBench follow-up · Agreement subset" },
-  { id: "all", label: "HaluBench follow-up · All labels" },
+  { id: "all", label: "HaluBench · All labels" },
+  { id: "trusted", label: "HaluBench · Agreement subset" },
 ] as const;
 
 const panels = samples.map(({ id, label }) => {

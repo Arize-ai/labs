@@ -1,0 +1,44 @@
+---
+import repeats from "../../../../../../research/decision-model-calibration/analysis/repeats.json";
+import Figure from "../../figure/Figure.astro";
+import BarList from "../../figure/chart/BarList.astro";
+import VariantControl from "../../figure/chart/VariantControl.astro";
+
+const judgments = repeats.judgebench.answer_shape;
+const models = [
+  { id: "jev", label: "Jev" },
+  { id: "gemini", label: "Gemini" },
+  { id: "luna", label: "Luna Decisions API", tone: "accent" as const },
+  { id: "luna-llm-none, self-report run", label: "Luna reasoning off" },
+  { id: "luna-llm, self-report run", label: "Luna high reasoning" },
+] as const;
+
+const firstChoice = models.map(({ id, label, ...style }) => {
+  const value = 100 * judgments[id].share_picking_first_response;
+  return { label, value, display: `${value.toFixed(1)}%`, ...style };
+});
+const changedVerdict = models.map(({ id, label, ...style }) => {
+  const { pairs, pairs_same_letter_in_both_orders: changed } = judgments[id];
+  const value = (100 * changed) / pairs;
+  return { label, value, display: `${value.toFixed(1)}%`, tip: `${label}\n${changed} of ${pairs} pairs changed verdict.`, ...style };
+});
+const options = [
+  { id: "first-response", label: "Picks first response", rows: firstChoice },
+  { id: "changed-verdict", label: "Changes verdict", rows: changedVerdict },
+];
+---
+
+<Figure title="JudgeBench order sensitivity">
+  <VariantControl label="Order sensitivity measure" options={options} />
+  <div data-variants>
+    {options.map(({ id, rows }, index) => (
+      <div data-variant={id} hidden={index !== 0}>
+        <BarList rows={rows} max={100} ticks={[0, 25, 50, 75, 100]} tickFormat={(value) => `${value}%`} />
+      </div>
+    ))}
+  </div>
+  <Fragment slot="caption">
+    Each JudgeBench pair appears twice, once in each response order. The first view counts picks across
+    all 1,240 judgments. The second counts pairs where switching order changes which response wins.
+  </Fragment>
+</Figure>
