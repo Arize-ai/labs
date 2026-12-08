@@ -6,6 +6,14 @@ import ThemeToggle from "./ThemeToggle.astro";
 
 const year = new Date().getFullYear();
 const social = Object.entries(site.social);
+/** Repository files, linked on GitHub rather than copied into the site. */
+const legal = [
+  { label: "Code: MIT", file: "LICENSE" },
+  { label: "Content: CC BY 4.0", file: "apps/website/CONTENT_LICENSE.md" },
+  { label: "Trademarks", file: "TRADEMARKS.md" },
+  { label: "Code of conduct", file: "CODE_OF_CONDUCT.md" },
+  { label: "Security", file: "SECURITY.md" },
+].map(({ label, file }) => ({ label, href: `${site.repo}/blob/HEAD/${file}` }));
 ---
 
 <footer class="site-footer page-grid">
@@ -23,7 +31,12 @@ const social = Object.entries(site.social);
       {social.map(([name, href]) => <li><a href={href} rel="me noopener">{name}</a></li>)}
     </ul>
     <div class="legal">
-      <p class="eyebrow">© {year} {site.parent.name}</p>
+      <div class="notice">
+        <p class="eyebrow">© {year} {site.parent.name}</p>
+        <ul class="links legal-links" aria-label="Legal">
+          {legal.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+        </ul>
+      </div>
       <ThemeToggle />
     </div>
   </div>
@@ -52,6 +65,8 @@ const social = Object.entries(site.social);
     text-decoration: none;
   }
   .links a:hover { color: var(--fg); }
+  .notice { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-5); }
+  .legal-links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
   .legal { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
 
   @media (max-width: 720px) {
