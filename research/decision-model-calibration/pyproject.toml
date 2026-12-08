@@ -18,18 +18,11 @@ dependencies = [
   "httpx",
 ]
 
-[project.scripts]
-dmc = "dmc.cli:main"
-
 [dependency-groups]
 dev = ["ruff"]
 
-[build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
-
-[tool.hatch.build.targets.wheel]
-packages = ["src/dmc"]
+[tool.uv]
+package = false
 
 [tool.ruff]
 line-length = 120
@@ -38,9 +31,8 @@ line-length = 120
 select = ["E4", "E7", "E9", "F", "I", "TID251"]
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
-"dmc.study".msg = "A reusable module can't import the study. See README.md."
-"dmc.cli".msg = "A reusable module can't import the command line. See README.md."
+"src.study".msg = "A reusable module can't import the study. See README.md."
 
 [tool.ruff.lint.per-file-ignores]
-"src/dmc/study/*" = ["TID251"]
-"src/dmc/cli.py" = ["TID251"]
+"src/study/*" = ["TID251"]
+"src/__main__.py" = ["TID251"]

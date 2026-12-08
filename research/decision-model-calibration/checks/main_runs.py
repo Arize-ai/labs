@@ -1,6 +1,6 @@
 """Recomputes the numbers of the first runs: Jev, Luna, Opus 5.5, and Sol 6.1 on ProofWriter and JudgeBench.
 
-Shares no code with `dmc`. Reads only `labels/*.jsonl` and `results/<dataset>/<run>.jsonl`.
+Shares no code with `src/`. Reads only `labels/*.jsonl` and `results/<dataset>/<run>.jsonl`.
 """
 
 import json

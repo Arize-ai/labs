@@ -210,8 +210,8 @@
           54,
           1136
         ],
-        "p_fisher": 4.754803116042628e-09,
-        "p_holm": 1.4264409348127884e-08
+        "p_fisher": 4.7548e-09,
+        "p_holm": 1.42644e-08
       },
       "jev vs gemini": {
         "jev": [
@@ -222,8 +222,8 @@
           17,
           846
         ],
-        "p_fisher": 0.021521063711071386,
-        "p_holm": 0.021521063711071386
+        "p_fisher": 0.0215211,
+        "p_holm": 0.0215211
       },
       "luna vs gemini": {
         "luna": [
@@ -234,8 +234,8 @@
           17,
           846
         ],
-        "p_fisher": 0.0013239659856431481,
-        "p_holm": 0.0026479319712862963
+        "p_fisher": 0.00132397,
+        "p_holm": 0.00264793
       }
     },
     "confident_errors_on_all_labels": {
@@ -248,8 +248,8 @@
           171,
           1279
         ],
-        "p_fisher": 1.5857529245257826e-06,
-        "p_holm": 3.1715058490515652e-06
+        "p_fisher": 1.58575e-06,
+        "p_holm": 3.17151e-06
       },
       "jev vs gemini": {
         "jev": [
@@ -260,8 +260,8 @@
           31,
           865
         ],
-        "p_fisher": 0.0004701772236922366,
-        "p_holm": 0.0004701772236922366
+        "p_fisher": 0.000470177,
+        "p_holm": 0.000470177
       },
       "luna vs gemini": {
         "luna": [
@@ -272,8 +272,8 @@
           31,
           865
         ],
-        "p_fisher": 1.1104712148337715e-15,
-        "p_holm": 3.3314136445013144e-15
+        "p_fisher": 1.11047e-15,
+        "p_holm": 3.33141e-15
       }
     },
     "drop_against_other_sources_on_trusted_labels": {
@@ -286,8 +286,8 @@
           1,
           882
         ],
-        "p_fisher": 7.726183547302472e-06,
-        "p_holm": 1.5452367094604945e-05
+        "p_fisher": 7.72618e-06,
+        "p_holm": 1.54524e-05
       },
       "luna": {
         "drop": [
@@ -298,8 +298,8 @@
           34,
           1006
         ],
-        "p_fisher": 4.090292851190015e-07,
-        "p_holm": 1.2270878553570047e-06
+        "p_fisher": 4.09029e-07,
+        "p_holm": 1.22709e-06
       },
       "gemini": {
         "drop": [
@@ -310,25 +310,25 @@
           13,
           742
         ],
-        "p_fisher": 0.14554609298468424,
-        "p_holm": 0.14554609298468424
+        "p_fisher": 0.145546,
+        "p_holm": 0.145546
       }
     },
     "accuracy": {
       "jev vs luna": {
         "only_jev_correct": 154,
         "only_luna_correct": 99,
-        "p_mcnemar": 0.0006570091756164126
+        "p_mcnemar": 0.000657009
       },
       "jev vs gemini": {
         "only_jev_correct": 79,
         "only_gemini_correct": 190,
-        "p_mcnemar": 1.0158794580638776e-11
+        "p_mcnemar": 1.01588e-11
       },
       "luna vs gemini": {
         "only_luna_correct": 101,
         "only_gemini_correct": 267,
-        "p_mcnemar": 2.0434974444074417e-18
+        "p_mcnemar": 2.0435e-18
       }
     }
   },
@@ -542,8 +542,8 @@
           12,
           342
         ],
-        "p_fisher": 0.14875025545622156,
-        "p_holm": 0.4462507663686647
+        "p_fisher": 0.14875,
+        "p_holm": 0.446251
       },
       "jev vs gemini": {
         "jev": [
@@ -566,8 +566,8 @@
           4,
           245
         ],
-        "p_fisher": 0.2048801805228268,
-        "p_holm": 0.4462507663686647
+        "p_fisher": 0.20488,
+        "p_holm": 0.446251
       }
     },
     "confident_errors_on_all_labels": {
@@ -580,8 +580,8 @@
           49,
           390
         ],
-        "p_fisher": 0.0054773979478626505,
-        "p_holm": 0.010954795895725301
+        "p_fisher": 0.0054774,
+        "p_holm": 0.0109548
       },
       "jev vs gemini": {
         "jev": [
@@ -592,8 +592,8 @@
           7,
           253
         ],
-        "p_fisher": 0.05043626364729093,
-        "p_holm": 0.05043626364729093
+        "p_fisher": 0.0504363,
+        "p_holm": 0.0504363
       },
       "luna vs gemini": {
         "luna": [
@@ -604,8 +604,8 @@
           7,
           253
         ],
-        "p_fisher": 5.997297223321461e-06,
-        "p_holm": 1.7991891669964384e-05
+        "p_fisher": 5.9973e-06,
+        "p_holm": 1.79919e-05
       }
     },
     "drop_against_other_sources_on_trusted_labels": {
@@ -618,8 +618,8 @@
           0,
           269
         ],
-        "p_fisher": 2.0147478695437956e-05,
-        "p_holm": 6.044243608631387e-05
+        "p_fisher": 2.01475e-05,
+        "p_holm": 6.04424e-05
       },
       "luna": {
         "drop": [
@@ -630,8 +630,8 @@
           5,
           300
         ],
-        "p_fisher": 0.00012948366615816304,
-        "p_holm": 0.00025896733231632607
+        "p_fisher": 0.000129484,
+        "p_holm": 0.000258967
       },
       "gemini": {
         "drop": [
@@ -642,25 +642,25 @@
           1,
           210
         ],
-        "p_fisher": 0.00974091684474198,
-        "p_holm": 0.00974091684474198
+        "p_fisher": 0.00974092,
+        "p_holm": 0.00974092
       }
     },
     "accuracy": {
       "jev vs luna": {
         "only_jev_correct": 42,
         "only_luna_correct": 35,
-        "p_mcnemar": 0.49438227369550003
+        "p_mcnemar": 0.494382
       },
       "jev vs gemini": {
         "only_jev_correct": 29,
         "only_gemini_correct": 63,
-        "p_mcnemar": 0.000509090224349734
+        "p_mcnemar": 0.00050909
       },
       "luna vs gemini": {
         "only_luna_correct": 39,
         "only_gemini_correct": 80,
-        "p_mcnemar": 0.00021548935986548756
+        "p_mcnemar": 0.000215489
       }
     }
   },
@@ -874,8 +874,8 @@
           66,
           1478
         ],
-        "p_fisher": 5.3695456612626995e-09,
-        "p_holm": 1.61086369837881e-08
+        "p_fisher": 5.36955e-09,
+        "p_holm": 1.61086e-08
       },
       "jev vs gemini": {
         "jev": [
@@ -886,8 +886,8 @@
           21,
           1091
         ],
-        "p_fisher": 0.05152604032965755,
-        "p_holm": 0.05152604032965755
+        "p_fisher": 0.051526,
+        "p_holm": 0.051526
       },
       "luna vs gemini": {
         "luna": [
@@ -898,8 +898,8 @@
           21,
           1091
         ],
-        "p_fisher": 0.00037025682450437093,
-        "p_holm": 0.0007405136490087419
+        "p_fisher": 0.000370257,
+        "p_holm": 0.000740514
       }
     },
     "confident_errors_on_all_labels": {
@@ -912,8 +912,8 @@
           220,
           1669
         ],
-        "p_fisher": 2.7857921784021046e-08,
-        "p_holm": 5.571584356804209e-08
+        "p_fisher": 2.78579e-08,
+        "p_holm": 5.57158e-08
       },
       "jev vs gemini": {
         "jev": [
@@ -924,8 +924,8 @@
           38,
           1118
         ],
-        "p_fisher": 4.237355749809382e-05,
-        "p_holm": 4.237355749809382e-05
+        "p_fisher": 4.23736e-05,
+        "p_holm": 4.23736e-05
       },
       "luna vs gemini": {
         "luna": [
@@ -936,8 +936,8 @@
           38,
           1118
         ],
-        "p_fisher": 2.853401392964606e-20,
-        "p_holm": 8.560204178893818e-20
+        "p_fisher": 2.8534e-20,
+        "p_holm": 8.5602e-20
       }
     },
     "drop_against_other_sources_on_trusted_labels": {
@@ -950,8 +950,8 @@
           1,
           1151
         ],
-        "p_fisher": 1.9909589181867976e-10,
-        "p_holm": 5.972876754560392e-10
+        "p_fisher": 1.99096e-10,
+        "p_holm": 5.97288e-10
       },
       "luna": {
         "drop": [
@@ -962,8 +962,8 @@
           39,
           1306
         ],
-        "p_fisher": 3.9947869694340313e-10,
-        "p_holm": 7.989573938868063e-10
+        "p_fisher": 3.99479e-10,
+        "p_holm": 7.98957e-10
       },
       "gemini": {
         "drop": [
@@ -974,25 +974,25 @@
           14,
           952
         ],
-        "p_fisher": 0.011602973503085971,
-        "p_holm": 0.011602973503085971
+        "p_fisher": 0.011603,
+        "p_holm": 0.011603
       }
     },
     "accuracy": {
       "jev vs luna": {
         "only_jev_correct": 196,
         "only_luna_correct": 134,
-        "p_mcnemar": 0.0007605644558425232
+        "p_mcnemar": 0.000760564
       },
       "jev vs gemini": {
         "only_jev_correct": 108,
         "only_gemini_correct": 253,
-        "p_mcnemar": 1.5436185792653995e-14
+        "p_mcnemar": 1.54362e-14
       },
       "luna vs gemini": {
         "only_luna_correct": 140,
         "only_gemini_correct": 347,
-        "p_mcnemar": 2.49192534473393e-21
+        "p_mcnemar": 2.49193e-21
       }
     }
   }

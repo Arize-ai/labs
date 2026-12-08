@@ -15,9 +15,9 @@ import pandas as pd
 from scipy import stats
 from sklearn.metrics import roc_auc_score
 
-from dmc import runs
-from dmc.stats import expected_calibration_error
-from dmc.study.design import ANALYSIS, CONFIDENT, DECISION_MODELS, NUM_REPEATS, REPEATED_LLMS, cluster_of
+from src import runs
+from src.stats import expected_calibration_error
+from src.study.design import CONFIDENT, DECISION_MODELS, NUM_REPEATS, REPEATED_LLMS, cluster_of, write_summary
 
 DATASETS = ["proofwriter", "judgebench", "halubench"]
 NUM_BOOTSTRAP = 2000
@@ -328,5 +328,4 @@ def main() -> None:
             decision: mean_usage(dataset, decision) for decision in DECISION_MODELS if runs.exists(dataset, decision)
         }
         summary[dataset] = entry
-    with open(ANALYSIS / "repeats.json", "w") as f:
-        json.dump(summary, f, indent=2)
+    write_summary("repeats.json", summary)

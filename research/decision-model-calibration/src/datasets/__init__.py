@@ -15,8 +15,8 @@ import pathlib
 from dataclasses import dataclass
 from typing import Any, Callable
 
-from dmc.datasets import _halubench, _judgebench, _proofwriter
-from dmc.datasets._download import download_all
+from src.datasets import _halubench, _judgebench, _proofwriter
+from src.datasets._download import download_all
 
 DATA = pathlib.Path("data")
 LABELS = pathlib.Path("labels")

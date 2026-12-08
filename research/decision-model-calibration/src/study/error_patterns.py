@@ -5,13 +5,12 @@ source dataset, position of the correct response) and counts the confident answe
 each group.
 """
 
-import json
 from typing import Any
 
 import pandas as pd
 
-from dmc import runs
-from dmc.study.design import ANALYSIS, CONFIDENT, DECISION_MODELS, trusted_item_ids
+from src import runs
+from src.study.design import CONFIDENT, DECISION_MODELS, trusted_item_ids, write_summary
 
 
 def load_answers(*, dataset: str, model: str) -> pd.DataFrame:
@@ -100,5 +99,4 @@ def main() -> None:
     summary: dict[str, Any] = {"confident_threshold": CONFIDENT}
     for dataset, analyze in [("proofwriter", proofwriter), ("judgebench", judgebench), ("halubench", halubench)]:
         summary[dataset] = {model: analyze(model) for model in DECISION_MODELS if runs.exists(dataset, model)}
-    with open(ANALYSIS / "error_patterns.json", "w") as f:
-        json.dump(summary, f, indent=2)
+    write_summary("error_patterns.json", summary)

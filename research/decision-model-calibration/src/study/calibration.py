@@ -10,21 +10,20 @@ The recalibration asks whether rescaling a decision model's probabilities, with 
 removes its confident errors.
 """
 
-import json
 from typing import Any
 
 import numpy as np
 import pandas as pd
 from sklearn.metrics import roc_auc_score
 
-from dmc import datasets, runs
-from dmc.stats import (
+from src import datasets, runs
+from src.stats import (
     cluster_bootstrap_mean_interval,
     expected_calibration_error,
     recalibrate_out_of_fold,
     wilson_interval,
 )
-from dmc.study.design import ANALYSIS, CONFIDENT, DECISION_MODELS, FRONTIER_MODELS
+from src.study.design import ANALYSIS, CONFIDENT, DECISION_MODELS, FRONTIER_MODELS, write_summary
 
 DATASETS = ["proofwriter", "judgebench"]
 RELATIVE_QUANTILES = {"top_quartile": 0.75, "top_decile": 0.90}
@@ -108,7 +107,8 @@ def confident_errors(frame: pd.DataFrame, model: str, quantile: float) -> pd.Dat
         flagged[f"{other}_label"] = flagged["id"].map(other_rows["label"])
         flagged[f"{other}_confidence"] = flagged["id"].map(other_rows["confidence"])
         flagged[f"{other}_correct"] = flagged["id"].map(other_rows["correct"])
-    return flagged.sort_values("confidence", ascending=False)
+    # Many rows tie on confidence, and a one-column sort orders ties differently on each CPU.
+    return flagged.sort_values(["confidence", "id"], ascending=[False, True])
 
 
 def overlap_with_llms(flagged: pd.DataFrame, model_label_column: str = "label") -> dict[str, Any]:
@@ -293,8 +293,7 @@ def write_calibration() -> None:
                 llm: proofwriter_by_depth(frame, llm) for llm in FRONTIER_MODELS if llm in set(frame["model"])
             }
         summary[dataset] = dataset_summary
-    with open(ANALYSIS / "calibration.json", "w") as f:
-        json.dump(summary, f, indent=2)
+    write_summary("calibration.json", summary)
 
 
 def write_recalibration() -> None:
@@ -306,8 +305,7 @@ def write_recalibration() -> None:
         },
         "easy_regime": {model: easy_regime(frames["proofwriter"], model) for model in models},
     }
-    with open(ANALYSIS / "recalibration.json", "w") as f:
-        json.dump(summary, f, indent=2)
+    write_summary("recalibration.json", summary)
 
 
 def main() -> None:

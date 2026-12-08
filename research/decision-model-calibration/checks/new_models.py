@@ -1,6 +1,6 @@
 """Recomputes the numbers that involve Gemini, the gpt-6-luna text model, and the repeated LLM answers.
 
-Shares no code with `dmc`. Reads only `labels/*.jsonl` and `results/<dataset>/<run>.jsonl`. Run from the project
+Shares no code with `src/`. Reads only `labels/*.jsonl` and `results/<dataset>/<run>.jsonl`. Run from the project
 folder.
 """
 

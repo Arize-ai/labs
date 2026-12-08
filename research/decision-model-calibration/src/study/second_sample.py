@@ -5,16 +5,15 @@ The first 600 items produced the hypotheses, so the 1,980 new items are the conf
 """
 
 import itertools
-import json
 from typing import Any
 
 import pandas as pd
 from scipy import stats
 from sklearn.metrics import roc_auc_score
 
-from dmc import runs
-from dmc.stats import expected_calibration_error, fisher_exact_p, holm_adjust, wilson_interval
-from dmc.study.design import ANALYSIS, CONFIDENT, DECISION_MODELS, FRONTIER_MODELS
+from src import runs
+from src.stats import expected_calibration_error, fisher_exact_p, holm_adjust, wilson_interval
+from src.study.design import CONFIDENT, DECISION_MODELS, FRONTIER_MODELS, write_summary
 
 SAMPLES = {"first": "halubench", "new": "halubench-extra"}
 
@@ -130,5 +129,4 @@ def main() -> None:
         "first_items": describe(samples["first"], models),
         "combined_items": describe(pd.concat(samples.values()), models),
     }
-    with open(ANALYSIS / "second_sample.json", "w") as f:
-        json.dump(summary, f, indent=2)
+    write_summary("second_sample.json", summary)

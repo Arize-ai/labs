@@ -1,11 +1,10 @@
 """Tests which differences between models are statistically significant. Writes `analysis/significance.json`.
 
 Every model answers the same items, so the comparisons are paired. Items aren't all independent, so intervals and
-bootstrap p-values resample whole clusters. See `dmc.study.design.cluster_of`.
+bootstrap p-values resample whole clusters. See `src.study.design.cluster_of`.
 """
 
 import itertools
-import json
 from typing import Any, Callable
 
 import numpy as np
@@ -13,8 +12,8 @@ import pandas as pd
 from scipy import stats
 from sklearn.metrics import roc_auc_score
 
-from dmc import runs
-from dmc.stats import (
+from src import runs
+from src.stats import (
     expected_calibration_error,
     fisher_exact_p,
     holm_adjust,
@@ -22,7 +21,7 @@ from dmc.stats import (
     required_sample,
     wilson_interval,
 )
-from dmc.study.design import ANALYSIS, CONFIDENT, DECISION_MODELS, cluster_of, trusted_item_ids
+from src.study.design import CONFIDENT, DECISION_MODELS, cluster_of, trusted_item_ids, write_summary
 
 DATASETS = ["proofwriter", "judgebench", "halubench"]
 # Each pair is compared on every dataset where both runs exist.
@@ -277,5 +276,4 @@ def main() -> None:
         name: {"p": family[name], "p_holm": adjusted[name], "significant_at_0.05": adjusted[name] < ALPHA}
         for name in sorted(family, key=lambda name: family[name])
     }
-    with open(ANALYSIS / "significance.json", "w") as f:
-        json.dump(summary, f, indent=2)
+    write_summary("significance.json", summary)

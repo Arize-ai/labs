@@ -17,8 +17,8 @@ import httpx
 import pandas as pd
 from phoenix.client import AsyncClient
 
-from dmc import datasets
-from dmc.models import LLM, MODELS, Answer, Item, ask
+from src import datasets
+from src.models import LLM, MODELS, Answer, Item, ask
 
 RESULTS = pathlib.Path("results")
 
@@ -103,8 +103,8 @@ async def run(
     """Asks one model every item of a dataset and appends the answers to the run's results file.
 
     Args:
-        model: A key of `dmc.models.MODELS`.
-        dataset: A key of `dmc.datasets.DATASETS`. The dataset must be built.
+        model: A key of `src.models.MODELS`.
+        dataset: A key of `src.datasets.DATASETS`. The dataset must be built.
         variant: How this run differs from the model's main run. Default: the main run.
         phoenix_base_url: The Phoenix server that records the experiment.
         experiment_metadata: Extra metadata for the Phoenix experiment.

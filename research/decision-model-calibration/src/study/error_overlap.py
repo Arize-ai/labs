@@ -4,14 +4,13 @@ For each dataset, compares every decision model's errors with the errors of the 
 frontier models, on the items every compared model answered.
 """
 
-import json
 from typing import Any
 
 import pandas as pd
 
-from dmc import runs
-from dmc.stats import phi
-from dmc.study.design import ANALYSIS, DECISION_MODELS, FRONTIER_MODELS
+from src import runs
+from src.stats import phi
+from src.study.design import DECISION_MODELS, FRONTIER_MODELS, write_summary
 
 DATASETS = ["proofwriter", "judgebench", "halubench"]
 
@@ -56,5 +55,4 @@ def main() -> None:
                 if other > model:
                     entry[f"{model}_vs_{other}"] = compare(wrong, model, wrong[other])
         summary[dataset] = entry
-    with open(ANALYSIS / "error_overlap.json", "w") as f:
-        json.dump(summary, f, indent=2)
+    write_summary("error_overlap.json", summary)

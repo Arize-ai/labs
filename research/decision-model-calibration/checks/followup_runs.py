@@ -1,6 +1,6 @@
 """Recomputes the numbers of the follow-up runs: recalibration, order averaging, HaluBench, and option variants.
 
-Shares no code with `dmc`. Reads only `labels/*.jsonl` and `results/**/*.jsonl`.
+Shares no code with `src/`. Reads only `labels/*.jsonl` and `results/**/*.jsonl`.
 Confidence thresholds are compared in integer hundredths so that float rounding can't move a count.
 """
 

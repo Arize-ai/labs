@@ -1,15 +1,16 @@
-"""The `dmc` command: one subcommand for each stage of the study. Run it from the project folder."""
+"""The study's command line: one subcommand for each stage. Run `python -m src` from the project folder."""
 
 import argparse
 import asyncio
+import difflib
 import os
 import pathlib
 import subprocess
 import sys
 
-from dmc import datasets, runs
-from dmc.models import MODELS
-from dmc.study import (
+from src import datasets, runs
+from src.models import MODELS
+from src.study import (
     calibration,
     design,
     error_overlap,
@@ -72,21 +73,34 @@ async def _run(*, models: list[str], concurrency: int, limit: int | None) -> Non
 def _check() -> None:
     """Rebuilds `analysis/` and reruns the independent checks. Exits with 1 if either differs from the commit."""
     _analyze()
-    changed = subprocess.run(
-        ["git", "status", "--porcelain", "--", "analysis"], capture_output=True, text=True, check=True
+    changed = subprocess.run(["git", "diff", "--", "analysis"], capture_output=True, text=True, check=True).stdout
+    untracked = subprocess.run(
+        ["git", "ls-files", "--others", "--exclude-standard", "--", "analysis"],
+        capture_output=True,
+        text=True,
+        check=True,
     ).stdout
-    if changed:
-        sys.exit(f"analysis/ differs from the committed files:\n{changed}")
+    if changed or untracked:
+        sys.exit(f"analysis/ differs from the committed files:\n{untracked}{changed}")
     for script in sorted(CHECKS.glob("*.py")):
         output = subprocess.run([sys.executable, str(script)], capture_output=True, text=True, check=True).stdout
-        expected = (CHECKS / "expected" / f"{script.stem}.txt").read_text()
+        expected_path = CHECKS / "expected" / f"{script.stem}.txt"
+        expected = expected_path.read_text()
         if output != expected:
-            sys.exit(f"{script} no longer prints {CHECKS}/expected/{script.stem}.txt.")
+            difference = "".join(
+                difflib.unified_diff(
+                    expected.splitlines(keepends=True),
+                    output.splitlines(keepends=True),
+                    fromfile=str(expected_path),
+                    tofile=f"output of {script}",
+                )
+            )
+            sys.exit(f"{script} no longer prints {expected_path}:\n{difference}")
     print("analysis/ and the independent checks match the committed files.")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(prog="dmc", description=__doc__)
+    parser = argparse.ArgumentParser(prog="python -m src", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("datasets", help="download the benchmarks and build data/ and labels/")
     run_parser = commands.add_parser("run", help="ask models every planned question that results/ doesn't answer")
@@ -109,3 +123,7 @@ def main() -> None:
         _check()
     elif args.command == "figures":
         figures.draw_all(args.output_dir)
+
+
+if __name__ == "__main__":
+    main()

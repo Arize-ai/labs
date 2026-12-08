@@ -12,7 +12,7 @@ folder has no commentary on the results.
 
 | Path | Contents |
 | --- | --- |
-| `src/dmc/` | The code. See [Reusable modules](#reusable-modules). |
+| `src/` | The code. See [Reusable modules](#reusable-modules). |
 | `results/` | Every model's raw answer to every item: label, probabilities, model ID, token usage, and latency. |
 | `labels/` | Each item's ID, expected label, and metadata. No dataset text. |
 | `analysis/` | The numbers computed from `results/` and `labels/`. |
@@ -29,7 +29,7 @@ make check
 
 `check` rebuilds `analysis/` from `results/` and `labels/` and fails if a file differs from the commit. It then
 runs each script in `checks/` and fails if the output differs from `checks/expected/`. The scripts in `checks/`
-share no code with `src/dmc/`. The run takes about eight minutes, most of it in the bootstrap resampling.
+share no code with `src/`. The run takes about eight minutes, most of it in the bootstrap resampling.
 
 ## Rerun the study
 
@@ -39,7 +39,7 @@ Run every command from this folder.
    revisions are pinned, so it produces the items that `results/` refers to.
 
    ```sh
-   uv run dmc datasets
+   make datasets
    ```
 
 2. Start a [Phoenix](https://github.com/Arize-ai/phoenix) server and set `PHOENIX_BASE_URL` to its address. Each
@@ -57,35 +57,36 @@ Run every command from this folder.
 4. To ask a model every question the study plans for it, run this command:
 
    ```sh
-   uv run dmc run jev
+   make run MODELS="jev"
    ```
 
    `run` skips a run whose file in `results/` is complete. To call the model again, delete or rename that file.
-   To try a model on a few items without recording anything in Phoenix, add `--limit 2`.
+   To try a model on a few items without recording anything in Phoenix, run
+   `uv run python -m src run jev --limit 2`.
 
 5. To rebuild `analysis/` and draw the charts into `figures/`, run these commands:
 
    ```sh
-   uv run dmc analyze
+   make analyze
    ```
 
    ```sh
-   uv run dmc figures
+   make figures
    ```
 
 ## Reusable modules
 
 Four modules know nothing about this study. To reuse one in another project, copy it and name this project as
-its source. A lint rule stops them from importing `dmc.study`.
+its source. A lint rule stops them from importing `src.study`.
 
 | Module | Interface | What it does |
 | --- | --- | --- |
-| `dmc/models.py` | `ask(model, item)` | Asks a decision model or an LLM one choice question and returns the answer in one shape for every provider. |
-| `dmc/datasets/` | `build_all()`, `load_items(name)`, `load_labels(name)` | Downloads pinned benchmark revisions and builds seeded samples of ProofWriter, JudgeBench, and HaluBench as choice questions. |
-| `dmc/runs.py` | `run(model, dataset, variant)`, `load(dataset, run)` | Runs a model on a dataset as a resumable Phoenix experiment, and loads a run joined to its labels. |
-| `dmc/stats.py` | Functions | Calibration error, Wilson and cluster-bootstrap intervals, Fisher exact tests, Holm adjustment, and out-of-fold recalibration. |
+| `src/models.py` | `ask(model, item)` | Asks a decision model or an LLM one choice question and returns the answer in one shape for every provider. |
+| `src/datasets/` | `build_all()`, `load_items(name)`, `load_labels(name)` | Downloads pinned benchmark revisions and builds seeded samples of ProofWriter, JudgeBench, and HaluBench as choice questions. |
+| `src/runs.py` | `run(model, dataset, variant)`, `load(dataset, run)` | Runs a model on a dataset as a resumable Phoenix experiment, and loads a run joined to its labels. |
+| `src/stats.py` | Functions | Calibration error, Wilson and cluster-bootstrap intervals, Fisher exact tests, Holm adjustment, and out-of-fold recalibration. |
 
-`dmc/study/` is specific to this project. `design.py` holds the models, datasets, variants, and definitions. Each
+`src/study/` is specific to this project. `design.py` holds the models, datasets, variants, and definitions. Each
 other file answers one question and writes one file in `analysis/`:
 
 | File | Question |
@@ -102,8 +103,8 @@ other file answers one question and writes one file in `analysis/`:
 
 ## Add a decision model
 
-Add a function to `src/dmc/models.py` that returns a label and a probability for each label, register it in
-`MODELS`, and add its name to `DECISION_MODELS` in `src/dmc/study/design.py`. `_ask_gemini` shows the shape.
+Add a function to `src/models.py` that returns a label and a probability for each label, register it in
+`MODELS`, and add its name to `DECISION_MODELS` in `src/study/design.py`. `_ask_gemini` shows the shape.
 
 ## Datasets and licenses
 

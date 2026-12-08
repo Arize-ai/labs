@@ -6,7 +6,7 @@ from typing import Any
 
 import pandas as pd
 
-from dmc.datasets._download import RAW, SOURCES
+from src.datasets._download import RAW, SOURCES
 
 INSTRUCTIONS = (
     "Two responses (A and B) to the same question are shown. Exactly one of them is "

@@ -5,14 +5,11 @@ that the frontier models don't both reject, and the items where both frontier mo
 writes one table per decision model of its confident errors.
 """
 
-import json
 from typing import Any
 
-import numpy as np
-
-from dmc import runs
-from dmc.study.calibration import summarize_run
-from dmc.study.design import ANALYSIS, FRONTIER_MODELS, decision_models_with_run
+from src import runs
+from src.study.calibration import summarize_run
+from src.study.design import ANALYSIS, FRONTIER_MODELS, decision_models_with_run, write_summary
 
 
 def halubench() -> dict[str, Any]:
@@ -70,11 +67,4 @@ def halubench() -> dict[str, Any]:
 
 
 def main() -> None:
-    with open(ANALYSIS / "faithfulness.json", "w") as f:
-        # `value_counts().to_dict()` holds NumPy integers, which `json` can't write.
-        json.dump(
-            halubench(),
-            f,
-            indent=2,
-            default=lambda value: value.item() if isinstance(value, np.generic) else str(value),
-        )
+    write_summary("faithfulness.json", halubench())

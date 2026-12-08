@@ -1,15 +1,19 @@
 """The study's design: which models answer which datasets in which variants, and the definitions every analysis uses."""
 
+import json
 import pathlib
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
-from dmc import runs
-from dmc.models import LLM, MODELS, Answer, Item
-from dmc.runs import Variant
+from src import runs
+from src.models import LLM, MODELS, Answer, Item
+from src.runs import Variant
 
 ANALYSIS = pathlib.Path("analysis")
+# The last digits of a p-value differ between CPUs, and `check` compares the files byte for byte.
+SIGNIFICANT_DIGITS = 6
 
 DECISION_MODELS = ["jev", "luna", "gemini"]
 # The strongest LLMs in the study. Their agreement with a label decides whether the label is trusted.
@@ -124,3 +128,21 @@ def trusted_item_ids(dataset: str) -> set[str]:
     """Returns the items whose label both frontier models answered and agreed with."""
     frontier = [runs.load(dataset, model).set_index("id") for model in FRONTIER_MODELS]
     return set.intersection(*(set(run.index[run["error"].isna() & run["correct"]]) for run in frontier))
+
+
+def _round_floats(value: Any) -> Any:
+    if isinstance(value, dict):
+        return {key: _round_floats(entry) for key, entry in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_round_floats(entry) for entry in value]
+    if isinstance(value, np.generic):
+        value = value.item()
+    if isinstance(value, float):
+        return float(f"{value:.{SIGNIFICANT_DIGITS}g}")
+    return value
+
+
+def write_summary(name: str, summary: dict[str, Any]) -> None:
+    """Writes one JSON file in `analysis/`, with every float rounded to `SIGNIFICANT_DIGITS`."""
+    with open(ANALYSIS / name, "w") as f:
+        json.dump(_round_floats(summary), f, indent=2)

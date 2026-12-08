@@ -2,7 +2,7 @@
 
 ## Datasets
 
-Each dataset is a list of choice questions with an expected label. `dmc datasets` builds them with a fixed seed
+Each dataset is a list of choice questions with an expected label. `make datasets` builds them with a fixed seed
 from pinned revisions of the public benchmarks.
 
 | Dataset | Items | Task | Labels |
@@ -12,7 +12,7 @@ from pinned revisions of the public benchmarks.
 | `halubench`: [HaluBench](https://huggingface.co/datasets/PatronusAI/HaluBench), first sample | 600: 50 for each source dataset and label | Is this answer faithful to the document? PASS or FAIL. | From the benchmark. See [Trusted labels](#trusted-labels). |
 | `halubench-extra`: HaluBench, second sample | 1,980: up to 170 for each source dataset and label, none in the first sample | The same task. | The same. |
 
-`dmc/datasets/` has the exact instructions and label descriptions for each task.
+`src/datasets/` has the exact instructions and label descriptions for each task.
 
 ### JudgeBench label check
 
@@ -47,7 +47,7 @@ and the repeats are from November 28, 2026. The second HaluBench sample ran on N
 
 ## Runs
 
-A run is one model's answers to one dataset. `planned_runs` in `src/dmc/study/design.py` lists them.
+A run is one model's answers to one dataset. `planned_runs` in `src/study/design.py` lists them.
 
 | Run | Models | Datasets | What changes |
 | --- | --- | --- | --- |
@@ -85,11 +85,12 @@ A run is one model's answers to one dataset. `planned_runs` in `src/dmc/study/de
   [`plans/second_sample.md`](plans/second_sample.md).
 - Recalibration fits Platt scaling and isotonic regression on four folds and applies them to the fifth, with
   clusters kept in one fold.
+- The JSON files in `analysis/` keep six significant digits. Later digits of a p-value differ between CPUs.
 
 ## Independent checks
 
 The scripts in `checks/` recompute the published numbers from `labels/` and `results/` without importing
-`dmc`. They were written from definitions of the numbers, not from the code. `checks/expected/` holds the output
+`src`. They were written from definitions of the numbers, not from the code. `checks/expected/` holds the output
 each script must print. Bootstrap intervals and Holm-adjusted p-values come from `significance.py` only.
 
 The checks read each ProofWriter item's `statement_negated` flag from `labels/`. They don't recompute it,

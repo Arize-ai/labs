@@ -616,7 +616,7 @@ wheels = [
 [[package]]
 name = "decision-model-calibration"
 version = "0.0.0"
-source = { editable = "." }
+source = { virtual = "." }
 dependencies = [
     { name = "anthropic" },
     { name = "arize-phoenix-client" },

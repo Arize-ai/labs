@@ -1,10 +1,9 @@
 """Compares two identical runs of each decision model on the same items. Writes `analysis/stability.json`."""
 
-import json
 from typing import Any
 
-from dmc import runs
-from dmc.study.design import ANALYSIS, REPEAT, decision_models_with_run
+from src import runs
+from src.study.design import REPEAT, decision_models_with_run, write_summary
 
 DATASETS = ["proofwriter", "judgebench"]
 
@@ -33,5 +32,4 @@ def main() -> None:
         }
         for dataset in DATASETS
     }
-    with open(ANALYSIS / "stability.json", "w") as f:
-        json.dump(summary, f, indent=2)
+    write_summary("stability.json", summary)

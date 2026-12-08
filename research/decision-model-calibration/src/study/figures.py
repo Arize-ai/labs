@@ -8,8 +8,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from dmc import runs  # noqa: E402
-from dmc.study.design import ANALYSIS, CONFIDENT, trusted_item_ids  # noqa: E402
+from src import runs  # noqa: E402
+from src.study.design import ANALYSIS, CONFIDENT, trusted_item_ids  # noqa: E402
 
 SURFACE, INK, MUTED, GRID = "#f4f7f9", "#0b0b0b", "#52514e", "#d9dee2"
 # Validated with the dataviz palette checker against a light surface.

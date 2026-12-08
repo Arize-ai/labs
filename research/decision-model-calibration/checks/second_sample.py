@@ -1,6 +1,6 @@
 """Recomputes the numbers of the second HaluBench sample.
 
-Shares no code with `dmc`. Reads only the two HaluBench labels files and the five named runs for each sample.
+Shares no code with `src/`. Reads only the two HaluBench labels files and the five named runs for each sample.
 Run from the project folder.
 """
 

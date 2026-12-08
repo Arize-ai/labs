@@ -7,15 +7,14 @@ Writes `analysis/order_bias.json`. Run `calibration` first: the order average re
 - `order_average` scores each response pair once, from the mean of the model's verdicts in the two orders.
 """
 
-import json
 from typing import Any
 
 import numpy as np
 import pandas as pd
 
-from dmc import runs
-from dmc.study.calibration import read_all_runs, summarize_confidence, summarize_run
-from dmc.study.design import ANALYSIS, DECISION_MODELS, decision_models_with_run
+from src import runs
+from src.study.calibration import read_all_runs, summarize_confidence, summarize_run
+from src.study.design import DECISION_MODELS, decision_models_with_run, write_summary
 
 
 def order_average(frame: pd.DataFrame, model: str) -> dict[str, Any]:
@@ -55,5 +54,4 @@ def main() -> None:
             model: order_average(judgebench, model) for model in DECISION_MODELS if model in set(judgebench["model"])
         },
     }
-    with open(ANALYSIS / "order_bias.json", "w") as f:
-        json.dump(summary, f, indent=2)
+    write_summary("order_bias.json", summary)

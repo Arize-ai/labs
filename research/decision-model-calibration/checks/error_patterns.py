@@ -1,6 +1,6 @@
 """Recomputes the breakdown of confident errors by question type.
 
-Shares no code with `dmc`. Reads only `labels/*.jsonl` and `results/<dataset>/{jev,luna,opus-5.5,sol-6.1}.jsonl`.
+Shares no code with `src/`. Reads only `labels/*.jsonl` and `results/<dataset>/{jev,luna,opus-5.5,sol-6.1}.jsonl`.
 Run from the project folder.
 """
 
