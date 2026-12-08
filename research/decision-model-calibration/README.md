@@ -16,9 +16,19 @@ directory. You don't need API keys or the benchmark text.
 make check
 ```
 
-The check rebuilds `analysis/` from the model answers in `results/` and the
-expected labels in `labels/`. It also runs the independent scripts in `checks/`
-and compares their output with `checks/expected/`.
+If `results/` is missing, the check downloads the
+[published model answers][published-results] from Hugging Face at revision
+`ae0b7117415ebd86c9a05b9d95103b5a441c4472`. The check rebuilds `analysis/`
+from those answers and the expected labels in `labels/`. It also runs the
+independent scripts in `checks/` and compares their output with
+`checks/expected/`.
+
+Arize Labs publishes its original results under CC BY 4.0. The benchmark
+datasets have their own licenses. See the [dataset card][dataset-card] for
+details.
+
+[published-results]: https://huggingface.co/datasets/arize-ai/labs-decision-model-calibration/resolve/ae0b7117415ebd86c9a05b9d95103b5a441c4472/decision-model-calibration-results.zip
+[dataset-card]: https://huggingface.co/datasets/arize-ai/labs-decision-model-calibration
 
 ## Run models on the benchmark samples
 

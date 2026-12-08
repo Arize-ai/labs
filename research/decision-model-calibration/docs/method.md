@@ -101,7 +101,7 @@ mixes.
 
 ## Independent checks
 
-The checks use the committed labels and model answers. For ProofWriter, they rely on the
+The checks use the committed labels and published model answers. For ProofWriter, they rely on the
 `statement_negated` flag in `labels/` because determining negation requires the original dataset text.
 The checks also verify that the ProofWriter analysis groups questions by theory.
 

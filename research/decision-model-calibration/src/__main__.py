@@ -7,6 +7,10 @@ import os
 import pathlib
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
+
+from huggingface_hub import hf_hub_download
 
 from src import datasets, runs
 from src.models import MODELS
@@ -37,6 +41,9 @@ ANALYSES = [
     stability,
 ]
 CHECKS = pathlib.Path("checks")
+RESULTS_REPO = "arize-ai/labs-decision-model-calibration"
+RESULTS_REVISION = "ae0b7117415ebd86c9a05b9d95103b5a441c4472"
+RESULTS_ARCHIVE = "decision-model-calibration-results.zip"
 
 
 def _analyze() -> None:
@@ -70,7 +77,28 @@ async def _run(*, models: list[str], concurrency: int, limit: int | None) -> Non
             )
 
 
+def _fetch_published_results() -> None:
+    if runs.RESULTS.is_dir():
+        return
+
+    archive = hf_hub_download(
+        repo_id=RESULTS_REPO,
+        repo_type="dataset",
+        revision=RESULTS_REVISION,
+        filename=RESULTS_ARCHIVE,
+        token=False,
+    )
+    with TemporaryDirectory(dir=runs.RESULTS.parent) as staging_dir, ZipFile(archive) as release:
+        release.extractall(staging_dir)
+        try:
+            (pathlib.Path(staging_dir) / runs.RESULTS.name).rename(runs.RESULTS)
+        except OSError:
+            if not runs.RESULTS.is_dir():
+                raise
+
+
 def _check() -> None:
+    _fetch_published_results()
     _analyze()
     changed = subprocess.run(["git", "diff", "--", "analysis"], capture_output=True, text=True, check=True).stdout
     untracked = subprocess.run(
