@@ -1,0 +1,44 @@
+---
+import calibration from "../../../../../../research/decision-model-calibration/analysis/calibration.json";
+import faithfulness from "../../../../../../research/decision-model-calibration/analysis/faithfulness.json";
+import repeats from "../../../../../../research/decision-model-calibration/analysis/repeats.json";
+import Figure from "../../figure/Figure.astro";
+import BarList from "../../figure/chart/BarList.astro";
+import VariantControl from "../../figure/chart/VariantControl.astro";
+
+const tasks = [
+  { id: "proofwriter", label: "ProofWriter", decisions: calibration.proofwriter.models.luna.accuracy },
+  { id: "judgebench", label: "JudgeBench", decisions: calibration.judgebench.models.luna.accuracy },
+  { id: "halubench", label: "HaluBench", decisions: faithfulness.models.luna.accuracy },
+] as const;
+
+const panels = tasks.map(({ id, label, decisions }) => {
+  const { "luna-llm-none": noReasoning, "luna-llm": highReasoning } = repeats[id].llms;
+  const rows = [
+    { label: "Decisions API", accuracy: decisions },
+    { label: "Reasoning off", accuracy: noReasoning.accuracy.self_report_run },
+    { label: "High reasoning", accuracy: highReasoning.accuracy.self_report_run, tone: "accent" as const },
+  ].map(({ label, accuracy, tone }) => ({
+    label,
+    value: 100 * accuracy,
+    display: `${(100 * accuracy).toFixed(1)}%`,
+    tone,
+  }));
+  return { id, label, rows };
+});
+---
+
+<Figure title="Luna's accuracy with and without reasoning">
+  <VariantControl label="Benchmark" options={tasks.map(({ id, label }) => ({ id, label }))} />
+  <div data-variants>
+    {panels.map(({ id, rows }, index) => (
+      <div data-variant={id} hidden={index !== 0}>
+        <BarList rows={rows} max={100} ticks={[0, 25, 50, 75, 100]} tickFormat={(value) => `${value}%`} />
+      </div>
+    ))}
+  </div>
+  <Fragment slot="caption">
+    Accuracy against the original benchmark labels. The two text-model runs use the same Responses API and
+    differ in reasoning effort. HaluBench shows all 600 items in the first sample.
+  </Fragment>
+</Figure>

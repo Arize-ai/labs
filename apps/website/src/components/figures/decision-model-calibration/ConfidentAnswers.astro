@@ -1,0 +1,79 @@
+---
+import calibration from "../../../../../../research/decision-model-calibration/analysis/calibration.json";
+import secondSample from "../../../../../../research/decision-model-calibration/analysis/second_sample.json";
+import Figure from "../../figure/Figure.astro";
+import BarList from "../../figure/chart/BarList.astro";
+import VariantControl from "../../figure/chart/VariantControl.astro";
+
+const models = { jev: "Jev", gemini: "Gemini", luna: "Luna" } as const;
+const modelIds = Object.keys(models) as (keyof typeof models)[];
+const haluBench = secondSample.new_items_confirmatory;
+const samples = [
+  { id: "proofwriter", label: "ProofWriter" },
+  { id: "judgebench", label: "JudgeBench" },
+  { id: "trusted", label: "HaluBench follow-up · Agreement subset" },
+  { id: "all", label: "HaluBench follow-up · All labels" },
+] as const;
+
+const panels = samples.map(({ id, label }) => {
+  const counts = modelIds.map((model) => {
+    if (id === "proofwriter" || id === "judgebench") {
+      const result = calibration[id].models[model];
+      const confident = result.high_confidence["abs_0.95"];
+      return { model, answered: result.n, confident: confident.n, wrong: confident.num_wrong };
+    }
+    const result = (id === "trusted" ? haluBench.trusted_labels : haluBench.all_labels)[model];
+    const [wrong, confident] = result["wrong_at_0.95_or_higher"];
+    return { model, answered: result.n, confident, wrong };
+  });
+
+  return {
+    id,
+    label,
+    errors: counts.map(({ model, wrong, confident }) => row(model, wrong, confident, "wrong at 95% confidence or higher")),
+    coverage: counts.map(({ model, confident, answered }) => row(model, confident, answered, "judgments at 95% confidence or higher")),
+  };
+});
+
+function row(model: keyof typeof models, numerator: number, denominator: number, measure: string) {
+  const value = (100 * numerator) / denominator;
+  const display = `${value.toFixed(1)}%`;
+  return {
+    label: models[model],
+    value,
+    display,
+    tone: model === "luna" ? "accent" as const : undefined,
+    tip: `${models[model]}\n${numerator.toLocaleString("en-US")} of ${denominator.toLocaleString("en-US")} ${measure} (${display})`,
+  };
+}
+
+const percent = (value: number) => `${value}%`;
+---
+
+<Figure title="What a 95% cutoff buys you">
+  <VariantControl label="Benchmark sample" options={panels.map(({ id, label }) => ({ id, label }))} />
+  <div data-variants>
+    {panels.map(({ id, errors, coverage }, index) => (
+      <div class="cutoff-panel" data-variant={id} hidden={index !== 0}>
+        <section aria-label="Error rate among confident judgments">
+          <p class="eyebrow">Wrong among confident judgments</p>
+          <BarList rows={errors} max={20} ticks={[0, 5, 10, 15, 20]} tickFormat={percent} />
+        </section>
+        <section aria-label="Coverage at the confidence cutoff">
+          <p class="eyebrow">Share of all judgments that meet the cutoff</p>
+          <BarList rows={coverage} max={100} ticks={[0, 25, 50, 75, 100]} tickFormat={percent} />
+        </section>
+      </div>
+    ))}
+  </div>
+  <Fragment slot="caption">
+    Change the benchmark sample to compare error rate and coverage at 95% confidence or higher.
+    Hover over or focus a bar to see the counts. The HaluBench agreement subset keeps only labels
+    that both frontier judges independently matched.
+  </Fragment>
+</Figure>
+
+<style>
+  .cutoff-panel:not([hidden]) { display: grid; gap: var(--space-4); }
+  .cutoff-panel p { margin: 0 0 var(--space-1); }
+</style>

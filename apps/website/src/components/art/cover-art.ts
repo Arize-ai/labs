@@ -28,7 +28,7 @@
  */
 import { CENTER, DOT_R, HOLE, HOLE_R, OUTER, OUTER_R, VIEW, markDistance } from "../heroes/hero-mark";
 
-export const ART_KINDS = ["mark", "pulse", "bloom", "trace", "graph", "signal", "sandbox", "verdicts"] as const;
+export const ART_KINDS = ["mark", "pulse", "bloom", "trace", "graph", "signal", "sandbox", "verdicts", "calibration"] as const;
 export type ArtKind = (typeof ART_KINDS)[number];
 
 const W = 400;
@@ -609,7 +609,31 @@ function verdicts(g: Graphic, rand: Rand) {
   }
 }
 
-const KINDS: Record<ArtKind, (g: Graphic, rand: Rand, seed: number) => void> = { mark, pulse, bloom, trace, graph, signal, sandbox, verdicts };
+function calibration(g: Graphic) {
+  const left = 103, right = 297, top = 56, bottom = 194;
+  const diagonal: Pt[] = [[left, bottom], [right, top]];
+  const curve: Pt[] = [[left, bottom], [145, 165], [185, 142], [225, 120], [269, 107], [right, 104]];
+  const highlighted: Pt = [269, 107];
+  const [hx, hy] = highlighted;
+  const referenceY = bottom - ((hx - left) / (right - left)) * (bottom - top);
+
+  g.print((x, y) => {
+    const curveDistance = sdPolyline(x, y, curve);
+    const markerDistance = Math.hypot(x - hx, y - hy) - 4;
+    const gapDistance = sdPolyline(x, y, [[hx, referenceY], highlighted]);
+    return [
+      0.52 * glow(curveDistance, 10),
+      Math.max(solid(markerDistance), 0.45 * glow(gapDistance, 7)),
+    ];
+  });
+
+  g.line(`M${left} ${top}V${bottom}H${right}`, "faint");
+  g.line(polyD(diagonal), "soft", { dash: "3 5" });
+  g.line(polyD(curve), "ink", { width: 1.5 });
+  g.line(`M${hx - 4} ${num(referenceY)}h8M${hx} ${num(referenceY)}V${hy}`, "sig");
+}
+
+const KINDS: Record<ArtKind, (g: Graphic, rand: Rand, seed: number) => void> = { mark, pulse, bloom, trace, graph, signal, sandbox, verdicts, calibration };
 
 /** The drawing's own box: 400 × 250, with the subject inside x 84–316, y 56–194. */
 export const ART_BOX = { width: W, height: H, subject: { x0: X0, x1: X1, y0: Y0, y1: Y1 } } as const;
