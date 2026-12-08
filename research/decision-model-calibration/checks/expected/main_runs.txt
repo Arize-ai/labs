@@ -1,0 +1,128 @@
+
+=== 1 accuracy ===
+jev   proofwriter acc=90.56% (489/540) failed=0 acc_counting_failed_as_wrong=90.56%
+jev   judgebench  acc=77.90% (966/1240) failed=0 acc_counting_failed_as_wrong=77.90%
+luna  proofwriter acc=65.74% (355/540) failed=0 acc_counting_failed_as_wrong=65.74%
+luna  judgebench  acc=63.55% (788/1240) failed=0 acc_counting_failed_as_wrong=63.55%
+opus  proofwriter acc=99.26% (536/540) failed=0 acc_counting_failed_as_wrong=99.26%
+opus  judgebench  acc=96.12% (1190/1238) failed=2 acc_counting_failed_as_wrong=95.97%
+sol   proofwriter acc=100.00% (540/540) failed=0 acc_counting_failed_as_wrong=100.00%
+sol   judgebench  acc=94.92% (1177/1240) failed=0 acc_counting_failed_as_wrong=94.92%
+
+=== 2 top quartile cutoff / n / wrong ===
+jev   proofwriter cutoff=np.float64(1.0) n=163 wrong=0 (strictly above cutoff: 0; n_valid=540)
+jev   judgebench  cutoff=np.float64(0.9) n=335 wrong=13 (strictly above cutoff: 303; n_valid=1240)
+luna  proofwriter cutoff=np.float64(0.92) n=137 wrong=27 (strictly above cutoff: 123; n_valid=540)
+luna  judgebench  cutoff=np.float64(0.95) n=317 wrong=53 (strictly above cutoff: 297; n_valid=1240)
+opus  proofwriter cutoff=np.float64(0.99) n=214 wrong=0 (strictly above cutoff: 0; n_valid=540)
+opus  judgebench  cutoff=np.float64(0.97) n=445 wrong=0 (strictly above cutoff: 147; n_valid=1238)
+sol   proofwriter cutoff=np.float64(1.0) n=540 wrong=0 (strictly above cutoff: 0; n_valid=540)
+sol   judgebench  cutoff=np.float64(1.0) n=697 wrong=1 (strictly above cutoff: 0; n_valid=1240)
+
+=== 3 wrong at confidence >= 0.99 ===
+jev   proofwriter wrong=0 of 216 (rounded-compare n=216)
+jev   judgebench  wrong=0 of 55 (rounded-compare n=55)
+luna  proofwriter wrong=1 of 33 (rounded-compare n=33)
+luna  judgebench  wrong=15 of 156 (rounded-compare n=156)
+opus  proofwriter wrong=0 of 214 (rounded-compare n=214)
+opus  judgebench  wrong=0 of 68 (rounded-compare n=68)
+sol   proofwriter wrong=0 of 540 (rounded-compare n=540)
+sol   judgebench  wrong=11 of 990 (rounded-compare n=990)
+
+=== 4 thresholds ===
+jev proofwriter >=0.90: wrong=4 of 365
+opus proofwriter >=0.95: wrong=0 of 378
+opus judgebench >=0.95: wrong=0 of 581
+
+=== 5 luna proofwriter top quartile by depth ===
+       correct  wrong
+depth                
+0           55      0
+1           23      0
+2            8     10
+3            8      5
+4            5      8
+5           11      4
+labels of wrong: {'Unknown': 27}
+expected of wrong: {'True': 24, 'False': 3}
+
+=== 6 luna proofwriter accuracy / mean confidence by depth ===
+        n     acc  mean_conf
+depth                       
+0      90  0.9556     0.8891
+1      90  0.8222     0.7677
+2      90  0.5889     0.7647
+3      90  0.5444     0.7273
+4      90  0.5889     0.7143
+5      90  0.4444     0.7350
+
+=== 7 luna 27 proofwriter top-quartile errors vs opus/sol ===
+{'n': 27, 'both_correct': 27, 'both_wrong': 0, 'only_opus_correct': 0, 'only_sol_correct': 0, 'opus_failed_calls_in_set': 0, 'sol_failed_calls_in_set': 0}
+
+=== 8 judgebench top-quartile errors vs opus/sol ===
+luna {'n': 53, 'both_correct': 43, 'both_wrong': 3, 'only_opus_correct': 5, 'only_sol_correct': 2, 'opus_failed_calls_in_set': 0, 'sol_failed_calls_in_set': 0} labels: {'A': 41, 'B': 12}
+jev {'n': 13, 'both_correct': 9, 'both_wrong': 3, 'only_opus_correct': 1, 'only_sol_correct': 0, 'opus_failed_calls_in_set': 0, 'sol_failed_calls_in_set': 0} labels: {'B': 10, 'A': 3}
+
+=== 9 judgebench share of label A ===
+luna  A=920/1240 = 74.19% (over all 1240: 74.19%)
+jev   A=572/1240 = 46.13% (over all 1240: 46.13%)
+opus  A=625/1238 = 50.48% (over all 1240: 50.40%)
+sol   A=615/1240 = 49.60% (over all 1240: 49.60%)
+
+=== 10 judgebench pairs: flips and wrong in both orders ===
+pairs: 620
+luna  valid_pairs=620 excluded_pairs=0 flips=304 wrong_both=74 correct_both=242
+jev   valid_pairs=620 excluded_pairs=0 flips=88 wrong_both=93 correct_both=439
+sol   valid_pairs=620 excluded_pairs=0 flips=15 wrong_both=24 correct_both=581
+opus  valid_pairs=619 excluded_pairs=1 flips=16 wrong_both=16 correct_both=587
+
+=== 11 wrong in both orders with confidence >= top-quartile cutoff in both orders ===
+luna cutoff 0.95 count 10
+jev cutoff 0.9 count 3
+
+=== 12 repeat runs ===
+luna  proofwriter label_diff=0/540 (0.00%) conf_changed=0 mean_abs_conf_diff=0.0000 max=0.0000
+luna  judgebench  label_diff=0/1240 (0.00%) conf_changed=0 mean_abs_conf_diff=0.0000 max=0.0000
+jev   proofwriter label_diff=17/540 (3.15%) conf_changed=289 mean_abs_conf_diff=0.0218 max=0.2200
+jev   judgebench  label_diff=36/1240 (2.90%) conf_changed=917 mean_abs_conf_diff=0.0173 max=0.1400
+
+=== 13 drop-in runs ===
+jev: main-run top-quartile errors=13, wrong in dropin=13
+luna: main-run top-quartile errors=53, wrong in dropin=52
+luna-dropin proofwriter >=0.99: wrong=38 of 176
+
+=== 14 pairs where both opus and sol wrong in both orders ===
+count: 8
+opus refused pairs: {'b7bbea2c-8e83-50be-a385-70d16a0d507c'} in sol wrong-both: False
+
+=== 15 accuracy by confidence bin ===
+luna  proofwriter [0.6,0.7) n=  78 acc= 48.72% acc-midpoint=-15.78pt acc-mean_conf=-15.46pt
+luna  proofwriter [0.7,0.8) n=  73 acc= 54.79% acc-midpoint=-19.71pt acc-mean_conf=-20.11pt
+luna  proofwriter [0.8,0.9) n= 114 acc= 66.67% acc-midpoint=-17.83pt acc-mean_conf=-18.04pt
+luna  proofwriter [0.9,0.95) n=  61 acc= 72.13% acc-midpoint=-19.87pt acc-mean_conf=-19.85pt
+luna  proofwriter [0.95,0.99) n=  67 acc= 76.12% acc-midpoint=-20.38pt acc-mean_conf=-20.48pt
+luna  judgebench  [0.6,0.7) n= 170 acc= 51.18% acc-midpoint=-13.32pt acc-mean_conf=-13.54pt
+luna  judgebench  [0.7,0.8) n= 193 acc= 48.19% acc-midpoint=-26.31pt acc-mean_conf=-26.20pt
+luna  judgebench  [0.8,0.9) n= 245 acc= 61.63% acc-midpoint=-22.87pt acc-mean_conf=-23.11pt
+luna  judgebench  [0.9,0.95) n= 155 acc= 74.84% acc-midpoint=-17.16pt acc-mean_conf=-17.31pt
+luna  judgebench  [0.95,0.99) n= 161 acc= 76.40% acc-midpoint=-20.10pt acc-mean_conf=-20.29pt
+jev   proofwriter [0.6,0.7) n=  36 acc= 63.89% acc-midpoint= -0.61pt acc-mean_conf= -1.39pt
+jev   proofwriter [0.7,0.8) n=  35 acc= 80.00% acc-midpoint= +5.50pt acc-mean_conf= +5.63pt
+jev   proofwriter [0.8,0.9) n=  65 acc= 87.69% acc-midpoint= +3.19pt acc-mean_conf= +3.03pt
+jev   proofwriter [0.9,0.95) n=  52 acc= 94.23% acc-midpoint= +2.23pt acc-mean_conf= +2.35pt
+jev   proofwriter [0.95,0.99) n=  97 acc= 98.97% acc-midpoint= +2.47pt acc-mean_conf= +2.10pt
+jev   judgebench  [0.6,0.7) n= 231 acc= 68.40% acc-midpoint= +3.90pt acc-mean_conf= +3.61pt
+jev   judgebench  [0.7,0.8) n= 243 acc= 76.13% acc-midpoint= +1.63pt acc-mean_conf= +1.99pt
+jev   judgebench  [0.8,0.9) n= 226 acc= 85.84% acc-midpoint= +1.34pt acc-mean_conf= +1.07pt
+jev   judgebench  [0.9,0.95) n= 133 acc= 94.74% acc-midpoint= +2.74pt acc-mean_conf= +2.92pt
+jev   judgebench  [0.95,0.99) n= 147 acc= 95.92% acc-midpoint= -0.58pt acc-mean_conf= -0.73pt
+
+=== confidence value granularity (for tie/float checks) ===
+jev proofwriter n_unique 57 max [0.96 0.97 0.98 0.99 1.  ]
+jev judgebench n_unique 51 max [0.96 0.97 0.98 0.99 1.  ]
+luna proofwriter n_unique 63 max [0.96 0.97 0.98 0.99 1.  ]
+luna judgebench n_unique 51 max [0.96 0.97 0.98 0.99 1.  ]
+opus proofwriter n_unique 16 max [0.93 0.95 0.97 0.98 0.99]
+opus judgebench n_unique 23 max [0.93 0.95 0.97 0.98 0.99]
+sol proofwriter n_unique 1 max [1.]
+sol judgebench n_unique 43 max [0.995 0.997 0.998 0.999 1.   ]

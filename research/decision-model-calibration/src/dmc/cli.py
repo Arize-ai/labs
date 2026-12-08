@@ -1,0 +1,111 @@
+"""The `dmc` command: one subcommand for each stage of the study. Run it from the project folder."""
+
+import argparse
+import asyncio
+import os
+import pathlib
+import subprocess
+import sys
+
+from dmc import datasets, runs
+from dmc.models import MODELS
+from dmc.study import (
+    calibration,
+    design,
+    error_overlap,
+    error_patterns,
+    faithfulness,
+    figures,
+    order_bias,
+    repeats,
+    second_sample,
+    significance,
+    stability,
+)
+
+# `order_bias` reads a table that `calibration` writes, so `calibration` runs first.
+ANALYSES = [
+    calibration,
+    order_bias,
+    faithfulness,
+    error_overlap,
+    error_patterns,
+    significance,
+    repeats,
+    second_sample,
+    stability,
+]
+CHECKS = pathlib.Path("checks")
+
+
+def _analyze() -> None:
+    for analysis in ANALYSES:
+        analysis.main()
+
+
+def _is_complete(dataset: str, run_name: str) -> bool:
+    if not runs.exists(dataset, run_name):
+        return False
+    with open(runs.path_of(dataset, run_name)) as f:
+        return sum(1 for _ in f) >= len(datasets.load_labels(dataset))
+
+
+async def _run(*, models: list[str], concurrency: int, limit: int | None) -> None:
+    phoenix_base_url = os.environ.get("PHOENIX_BASE_URL", "http://localhost:6006")
+    for model in models:
+        for dataset, variant in design.planned_runs(model):
+            run_name = f"{model}{variant.tag if variant else ''}"
+            if _is_complete(dataset, run_name):
+                continue
+            print(f"Running {run_name} on {dataset}.")
+            await runs.run(
+                model=model,
+                dataset=dataset,
+                variant=variant,
+                phoenix_base_url=phoenix_base_url,
+                experiment_metadata=design.experiment_metadata(model, variant),
+                concurrency=concurrency,
+                limit=limit,
+            )
+
+
+def _check() -> None:
+    """Rebuilds `analysis/` and reruns the independent checks. Exits with 1 if either differs from the commit."""
+    _analyze()
+    changed = subprocess.run(
+        ["git", "status", "--porcelain", "--", "analysis"], capture_output=True, text=True, check=True
+    ).stdout
+    if changed:
+        sys.exit(f"analysis/ differs from the committed files:\n{changed}")
+    for script in sorted(CHECKS.glob("*.py")):
+        output = subprocess.run([sys.executable, str(script)], capture_output=True, text=True, check=True).stdout
+        expected = (CHECKS / "expected" / f"{script.stem}.txt").read_text()
+        if output != expected:
+            sys.exit(f"{script} no longer prints {CHECKS}/expected/{script.stem}.txt.")
+    print("analysis/ and the independent checks match the committed files.")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(prog="dmc", description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("datasets", help="download the benchmarks and build data/ and labels/")
+    run_parser = commands.add_parser("run", help="ask models every planned question that results/ doesn't answer")
+    run_parser.add_argument("models", nargs="+", choices=sorted(MODELS))
+    run_parser.add_argument("--concurrency", type=int, default=8)
+    run_parser.add_argument("--limit", type=int, default=None, help="ask only N items and record nothing in Phoenix")
+    commands.add_parser("analyze", help="rebuild analysis/ from results/ and labels/")
+    commands.add_parser("check", help="verify that analysis/ and the independent checks match the committed files")
+    figures_parser = commands.add_parser("figures", help="draw the charts from analysis/ and results/")
+    figures_parser.add_argument("output_dir", nargs="?", type=pathlib.Path, default=pathlib.Path("figures"))
+    args = parser.parse_args()
+
+    if args.command == "datasets":
+        datasets.build_all()
+    elif args.command == "run":
+        asyncio.run(_run(models=args.models, concurrency=args.concurrency, limit=args.limit))
+    elif args.command == "analyze":
+        _analyze()
+    elif args.command == "check":
+        _check()
+    elif args.command == "figures":
+        figures.draw_all(args.output_dir)

@@ -1,0 +1,46 @@
+[project]
+name = "decision-model-calibration"
+version = "0.0.0"
+requires-python = ">=3.11"
+dependencies = [
+  "typesafe-sdk",
+  "openai>=3.26.0",
+  "anthropic",
+  "google-genai",
+  "arize-phoenix-client",
+  "huggingface-hub",
+  "pandas",
+  "pyarrow",
+  "numpy",
+  "scikit-learn",
+  "scipy",
+  "matplotlib",
+  "httpx",
+]
+
+[project.scripts]
+dmc = "dmc.cli:main"
+
+[dependency-groups]
+dev = ["ruff"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dmc"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "TID251"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"dmc.study".msg = "A reusable module can't import the study. See README.md."
+"dmc.cli".msg = "A reusable module can't import the command line. See README.md."
+
+[tool.ruff.lint.per-file-ignores]
+"src/dmc/study/*" = ["TID251"]
+"src/dmc/cli.py" = ["TID251"]
