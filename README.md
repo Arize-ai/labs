@@ -4,7 +4,7 @@ This repository contains the [Arize Labs website](https://arize-ai.github.io/lab
 and the code for Labs experiments and benchmarks.
 
 - [Run or deploy the website](apps/website/README.md)
-- [Add an experiment or benchmark](projects/README.md)
+- [Add an experiment or benchmark](research/README.md)
 
 ## Community
 

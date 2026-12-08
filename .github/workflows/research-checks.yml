@@ -1,58 +1,58 @@
-name: Check projects
+name: Check research
 
 on:
   pull_request:
     paths:
-      - "projects/**"
-      - ".github/workflows/project-checks.yml"
-      - ".github/scripts/list-changed-projects.sh"
+      - "research/**"
+      - ".github/workflows/research-checks.yml"
+      - ".github/scripts/list-changed-research.sh"
   push:
     branches: [main]
     paths:
-      - "projects/**"
-      - ".github/workflows/project-checks.yml"
-      - ".github/scripts/list-changed-projects.sh"
+      - "research/**"
+      - ".github/workflows/research-checks.yml"
+      - ".github/scripts/list-changed-research.sh"
 
 permissions:
   contents: read
 
 concurrency:
-  group: project-checks-${{ github.ref }}
+  group: research-checks-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   changed:
     runs-on: ubuntu-latest
     outputs:
-      projects: ${{ steps.list.outputs.projects }}
+      folders: ${{ steps.list.outputs.folders }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - id: list
-        run: .github/scripts/list-changed-projects.sh "$BASE" >> "$GITHUB_OUTPUT"
+        run: .github/scripts/list-changed-research.sh "$BASE" >> "$GITHUB_OUTPUT"
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
 
   check:
     needs: changed
-    if: needs.changed.outputs.projects != '[]'
+    if: needs.changed.outputs.folders != '[]'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        project: ${{ fromJSON(needs.changed.outputs.projects) }}
+        folder: ${{ fromJSON(needs.changed.outputs.folders) }}
     env:
-      PROJECT: ${{ matrix.project }}
+      FOLDER: ${{ matrix.folder }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Measure the checkout before `make check` generates files.
-      - name: Check the 50 MB project limit
+      - name: Check the 50 MB limit
         run: |
-          size_mb="$(du -sm "projects/$PROJECT" | cut -f1)"
+          size_mb="$(du -sm "research/$FOLDER" | cut -f1)"
           if (( size_mb > 50 )); then
-            echo "projects/$PROJECT tracks $size_mb MB. The limit is 50 MB. See projects/README.md."
+            echo "research/$FOLDER tracks $size_mb MB. The limit is 50 MB. See research/README.md."
             exit 1
           fi
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-      - run: make -C "projects/$PROJECT" check
+      - run: make -C "research/$FOLDER" check

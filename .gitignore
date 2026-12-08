@@ -19,6 +19,6 @@ __pycache__/
 .ruff_cache/
 .pytest_cache/
 
-# each project's downloaded datasets and run logs
-projects/*/data/
-projects/*/logs/
+# each research folder's downloaded datasets and run logs
+research/*/data/
+research/*/logs/
