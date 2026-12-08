@@ -74,6 +74,10 @@ def header(text: str) -> None:
     print(f"\n=== {text} ===")
 
 
+proofwriter_analysis = pd.read_csv(ROOT / "analysis" / "proofwriter_all_runs.csv", usecols=["id", "cluster"])
+expected_theories = proofwriter_analysis["id"].map(lambda item: item.rsplit("-q", 1)[0])
+assert proofwriter_analysis["cluster"].equals(expected_theories), "ProofWriter clusters must match theory IDs"
+
 header("1 accuracy")
 for model in MAIN_RUNS:
     for dataset in DATASETS:

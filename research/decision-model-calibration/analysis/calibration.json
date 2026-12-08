@@ -5,8 +5,8 @@
         "n": 540,
         "accuracy": 0.6963,
         "accuracy_ci": [
-          0.6556,
-          0.7333
+          0.6548,
+          0.7368
         ],
         "num_wrong": 164,
         "num_failed_calls": 0,
@@ -74,8 +74,8 @@
         "n": 540,
         "accuracy": 0.9056,
         "accuracy_ci": [
-          0.8833,
-          0.9296
+          0.8804,
+          0.9283
         ],
         "num_wrong": 51,
         "num_failed_calls": 0,
@@ -143,8 +143,8 @@
         "n": 540,
         "accuracy": 0.6574,
         "accuracy_ci": [
-          0.6167,
-          0.6981
+          0.6158,
+          0.6996
         ],
         "num_wrong": 185,
         "num_failed_calls": 0,
@@ -212,8 +212,8 @@
         "n": 540,
         "accuracy": 0.9926,
         "accuracy_ci": [
-          0.9852,
-          0.9981
+          0.9847,
+          0.9982
         ],
         "num_wrong": 4,
         "num_failed_calls": 0,
@@ -295,7 +295,7 @@
           "0.95": 1.0
         },
         "mean_confidence": 1.0,
-        "mean_confidence_when_wrong": NaN,
+        "mean_confidence_when_wrong": null,
         "mean_confidence_when_correct": 1.0,
         "ece": 0.0,
         "auroc_confidence_predicts_correct": null,
@@ -370,8 +370,8 @@
             "n": 540,
             "accuracy": 0.8759,
             "accuracy_ci": [
-              0.8481,
-              0.9019
+              0.8485,
+              0.9037
             ],
             "num_wrong": 67,
             "num_failed_calls": 0,
@@ -514,8 +514,8 @@
             "n": 540,
             "accuracy": 0.6574,
             "accuracy_ci": [
-              0.6185,
-              0.6981
+              0.6145,
+              0.6979
             ],
             "num_wrong": 185,
             "num_failed_calls": 0,
@@ -658,8 +658,8 @@
             "n": 540,
             "accuracy": 0.6574,
             "accuracy_ci": [
-              0.6185,
-              0.6963
+              0.6182,
+              0.6998
             ],
             "num_wrong": 185,
             "num_failed_calls": 0,

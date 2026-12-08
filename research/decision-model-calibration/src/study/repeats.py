@@ -88,10 +88,11 @@ def wrong_of(frame: pd.DataFrame, mask: pd.Series, correct_column: str) -> list[
 def bootstrap_auroc_difference(frame: pd.DataFrame, *, seed: int) -> dict[str, Any]:
     """Returns the interval of AUROC(self-reported confidence) minus AUROC(agreement), for the same answer."""
     rng = np.random.default_rng(seed)
-    groups = [group for _, group in frame.groupby("cluster", sort=False)]
+    groups = list(frame.groupby("cluster", sort=False).indices.values())
     differences = []
     for _ in range(NUM_BOOTSTRAP):
-        resampled = pd.concat([groups[index] for index in rng.integers(0, len(groups), len(groups))])
+        chosen = rng.integers(0, len(groups), len(groups))
+        resampled = frame.iloc[np.concatenate([groups[index] for index in chosen])]
         correct = resampled["self_correct"].to_numpy()
         if correct.all() or not correct.any():
             continue

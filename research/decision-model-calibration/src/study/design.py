@@ -1,4 +1,5 @@
 import json
+import math
 import pathlib
 from typing import Any
 
@@ -106,8 +107,8 @@ def decision_models_with_run(dataset: str) -> list[str]:
 def cluster_of(*, dataset: str, frame: pd.DataFrame) -> pd.Series:
     """Returns the group of dependent items that each row belongs to.
 
-    A JudgeBench pair appears in both orders, and a ProofWriter theory supplies several questions. HaluBench items
-    are independent.
+    A JudgeBench pair appears in both orders, and a ProofWriter theory supplies several questions. Treat each
+    HaluBench item as its own cluster.
     """
     if dataset == "judgebench":
         return frame["pair_id"]
@@ -130,10 +131,10 @@ def _round_floats(value: Any) -> Any:
     if isinstance(value, np.generic):
         value = value.item()
     if isinstance(value, float):
-        return float(f"{value:.{SIGNIFICANT_DIGITS}g}")
+        return float(f"{value:.{SIGNIFICANT_DIGITS}g}") if math.isfinite(value) else None
     return value
 
 
 def write_summary(name: str, summary: dict[str, Any]) -> None:
     with open(ANALYSIS / name, "w") as f:
-        json.dump(_round_floats(summary), f, indent=2)
+        json.dump(_round_floats(summary), f, indent=2, allow_nan=False)

@@ -17,7 +17,7 @@ COLORS = {"Jev": "#00769E", "Luna": "#D9480F", "Gemini": "#6250D6"}
 DECISION_MODELS = {"Jev": "jev", "Luna": "luna", "Gemini": "gemini"}
 EDGES = [0.0, 0.6, 0.7, 0.8, 0.9, 0.95, 0.99, 1.001]
 BIN_LABELS = ["<0.6", "0.6", "0.7", "0.8", "0.9", "0.95", "0.99"]
-BIN_MIDPOINTS = [0.55, 0.645, 0.745, 0.845, 0.92, 0.965, 0.995]
+CALLOUT_BIN = "0.95"
 MIN_BIN_SIZE = 15
 
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 15, "axes.edgecolor": GRID})
@@ -25,8 +25,10 @@ plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 15, "axes.edgeco
 
 def accuracy_by_bin(frame: pd.DataFrame) -> pd.DataFrame:
     bins = pd.cut(frame["confidence"], EDGES, right=False, labels=BIN_LABELS)
-    table = frame.groupby(bins, observed=False)["correct"].agg(["mean", "size"])
-    return table.where(table["size"] >= MIN_BIN_SIZE)
+    table = frame.groupby(bins, observed=False).agg(
+        accuracy=("correct", "mean"), confidence=("confidence", "mean"), num_answers=("correct", "size")
+    )
+    return table.where(table["num_answers"] >= MIN_BIN_SIZE)
 
 
 def _trusted(run: pd.DataFrame, trusted_ids: set[str]) -> pd.DataFrame:
@@ -36,13 +38,13 @@ def _trusted(run: pd.DataFrame, trusted_ids: set[str]) -> pd.DataFrame:
 def load_panels() -> dict[str, dict[str, pd.DataFrame]]:
     panels: dict[str, dict[str, pd.DataFrame]] = {}
     trusted_ids = trusted_item_ids("halubench")
-    panels["Faithfulness check\n(typical judge task)"] = {
+    panels["HaluBench faithfulness\n(agreement subset)"] = {
         name: accuracy_by_bin(_trusted(runs.load("halubench", model), trusted_ids))
         for name, model in DECISION_MODELS.items()
     }
     for title, dataset in (
-        ("Pick the correct answer\n(hard questions)", "judgebench"),
-        ("Multi-step logic", "proofwriter"),
+        ("JudgeBench\n(pick the correct answer)", "judgebench"),
+        ("ProofWriter\n(multi-step logic)", "proofwriter"),
     ):
         frame = pd.read_csv(ANALYSIS / f"{dataset}_all_runs.csv")
         panels[title] = {
@@ -54,14 +56,13 @@ def load_panels() -> dict[str, dict[str, pd.DataFrame]]:
 def draw_calibration(output_dir: pathlib.Path) -> None:
     panels = load_panels()
     figure, axes = plt.subplots(1, 3, figsize=(16, 7.2), sharey=True, facecolor=SURFACE)
-    positions = range(len(BIN_LABELS))
     for axis, (title, series) in zip(axes, panels.items()):
         axis.set_facecolor(SURFACE)
-        axis.plot(positions, BIN_MIDPOINTS, color=MUTED, linewidth=1.5, linestyle=(0, (4, 4)), zorder=1)
+        axis.plot([0.4, 1.0], [0.4, 1.0], color=MUTED, linewidth=1.5, linestyle=(0, (4, 4)), zorder=1)
         for name, table in series.items():
             axis.plot(
-                positions,
-                table["mean"],
+                table["confidence"],
+                table["accuracy"],
                 color=COLORS[name],
                 linewidth=3,
                 marker="o",
@@ -71,25 +72,38 @@ def draw_calibration(output_dir: pathlib.Path) -> None:
                 markeredgewidth=2,
                 label=name,
             )
-        at_95 = sorted(((table["mean"].iloc[5], name) for name, table in series.items()), reverse=True)
-        axis.text(0.98, 0.265, "Right when it says 95%", transform=axis.transAxes, ha="right", fontsize=13, color=MUTED)
-        for row, (value, name) in enumerate(at_95):
-            y = 0.19 - 0.075 * row
+        callouts = []
+        for name, table in series.items():
+            band = table.loc[CALLOUT_BIN]
+            if pd.notna(band["accuracy"]):
+                callouts.append((band["accuracy"], name, int(band["num_answers"])))
+        axis.text(0.08, -0.27, "95% to under 99% confidence", transform=axis.transAxes, fontsize=13, color=MUTED)
+        for row, (accuracy, name, num_answers) in enumerate(sorted(callouts, reverse=True)):
+            y = -0.38 - 0.09 * row
             axis.text(
-                0.98, y, f"{value:.0%}", transform=axis.transAxes, ha="right", fontsize=16, fontweight="bold", color=INK
+                0.92,
+                y,
+                f"{accuracy:.0%} (n={num_answers})",
+                transform=axis.transAxes,
+                ha="right",
+                fontsize=14,
+                fontweight="bold",
+                color=INK,
             )
-            axis.text(0.63, y, name, transform=axis.transAxes, ha="left", fontsize=16, color=INK)
+            axis.text(0.15, y, name, transform=axis.transAxes, fontsize=14, color=INK)
             axis.plot(
-                [0.59],
-                [y + 0.02],
+                [0.10],
+                [y + 0.015],
                 marker="o",
-                markersize=9,
+                markersize=8,
                 color=COLORS[name],
                 transform=axis.transAxes,
                 clip_on=False,
             )
         axis.set_title(title, loc="left", fontsize=17, color=INK, pad=14)
-        axis.set_xticks(list(positions), BIN_LABELS, color=MUTED)
+        axis.set_xlabel("Mean confidence", color=MUTED, labelpad=8)
+        axis.set_xlim(0.38, 1.02)
+        axis.set_xticks([0.4, 0.6, 0.8, 1.0], ["40%", "60%", "80%", "100%"], color=MUTED)
         axis.set_ylim(0.38, 1.06)
         axis.set_yticks([0.5, 0.75, 1.0], ["50%", "75%", "100%"], color=MUTED)
         axis.grid(axis="y", color=GRID, linewidth=1)
@@ -100,17 +114,9 @@ def draw_calibration(output_dir: pathlib.Path) -> None:
     figure.legend(
         handles, labels, loc="upper right", bbox_to_anchor=(0.985, 0.985), ncol=len(labels), frameon=False, fontsize=16
     )
-    axes[0].annotate(
-        "perfect\ncalibration",
-        (1.0, BIN_MIDPOINTS[1]),
-        textcoords="offset points",
-        xytext=(-6, 34),
-        fontsize=12,
-        color=MUTED,
-        ha="center",
-    )
+    axes[0].set_ylabel("Accuracy", color=MUTED)
     figure.suptitle(
-        "When the model says 95%, how often is it right?",
+        "Decision model calibration",
         x=0.045,
         y=0.975,
         ha="left",
@@ -121,11 +127,11 @@ def draw_calibration(output_dir: pathlib.Path) -> None:
     figure.text(
         0.045,
         0.895,
-        "Share of answers that are correct, by the confidence the model reported (bins labeled by lower edge).",
+        "Each bin has at least 15 answers. The dashed line marks perfect calibration.",
         fontsize=15,
         color=MUTED,
     )
-    figure.subplots_adjust(left=0.06, right=0.985, top=0.76, bottom=0.09, wspace=0.08)
+    figure.subplots_adjust(left=0.07, right=0.985, top=0.76, bottom=0.31, wspace=0.08)
     figure.savefig(output_dir / "calibration.png", dpi=120, facecolor=SURFACE)
     plt.close(figure)
 

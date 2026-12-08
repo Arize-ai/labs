@@ -15,7 +15,6 @@ from src.stats import (
     holm_adjust,
     rate,
     required_sample,
-    wilson_interval,
 )
 from src.study.design import CONFIDENT, DECISION_MODELS, cluster_of, trusted_item_ids, write_summary
 
@@ -83,44 +82,53 @@ STATISTICS: dict[str, Callable[[pd.DataFrame, str], float]] = {
 
 
 def bootstrap_differences(*, frame: pd.DataFrame, seed: int) -> dict[str, dict[str, Any]]:
-    """Resamples clusters and returns, for each statistic, the interval and p-value of first minus second."""
+    """Estimates pointwise intervals for first minus second by resampling clusters."""
     rng = np.random.default_rng(seed)
-    groups = [group for _, group in frame.groupby("cluster", sort=False)]
+    groups = list(frame.groupby("cluster", sort=False).indices.values())
     samples: dict[str, list[float]] = {name: [] for name in STATISTICS}
     for _ in range(NUM_BOOTSTRAP):
         chosen = rng.integers(0, len(groups), len(groups))
-        resampled = pd.concat([groups[index] for index in chosen])
+        resampled = frame.iloc[np.concatenate([groups[index] for index in chosen])]
         for name, statistic in STATISTICS.items():
             samples[name].append(statistic(resampled, "first") - statistic(resampled, "second"))
     results = {}
     for name, statistic in STATISTICS.items():
         differences = np.array(samples[name])
         differences = differences[~np.isnan(differences)]
-        tail = min(float((differences <= 0).mean()), float((differences >= 0).mean()))
         results[name] = {
             "first": round(statistic(frame, "first"), 4),
             "second": round(statistic(frame, "second"), 4),
             "difference": round(statistic(frame, "first") - statistic(frame, "second"), 4),
-            "ci95": [round(float(np.quantile(differences, q)), 4) for q in (0.025, 0.975)],
-            # The smallest p-value the bootstrap can report is 1 / (resamples + 1).
-            "p_bootstrap": round(max(2 * tail, 1 / (len(differences) + 1)), 5),
+            "ci95": np.quantile(differences, [0.025, 0.975]).round(4).tolist() if len(differences) else None,
         }
     return results
 
 
-def compare(*, dataset: str, first: str, second: str, frame: pd.DataFrame, seed: int) -> dict[str, Any]:
-    discordant_first = int((frame["first_correct"] & ~frame["second_correct"]).sum())
-    discordant_second = int((~frame["first_correct"] & frame["second_correct"]).sum())
+def paired_accuracy_test(frame: pd.DataFrame) -> dict[str, Any]:
+    row_delta = frame["first_correct"].astype(int) - frame["second_correct"].astype(int)
+    clusters = row_delta.groupby(frame["cluster"]).agg(["sum", "size"])
+    num_clusters = len(clusters)
+    p_value = None
+    if num_clusters > 1:
+        # Center each cluster's total by its size to estimate the variance of the item-weighted mean.
+        residual_totals = clusters["sum"] - clusters["size"] * row_delta.mean()
+        variance = (num_clusters / (num_clusters - 1)) * (residual_totals**2).sum() / len(frame) ** 2
+        if variance:
+            p_value = float(2 * stats.t.sf(abs(row_delta.mean()) / np.sqrt(variance), df=num_clusters - 1))
+        elif not row_delta.any():
+            p_value = 1.0
+    return {
+        "only_first_correct": int((row_delta > 0).sum()),
+        "only_second_correct": int((row_delta < 0).sum()),
+        "p_cluster_t": p_value,
+    }
+
+
+def compare(*, frame: pd.DataFrame, seed: int) -> dict[str, Any]:
     entry: dict[str, Any] = {
         "n": len(frame),
         "num_clusters": int(frame["cluster"].nunique()),
-        "accuracy_mcnemar": {
-            "only_first_correct": discordant_first,
-            "only_second_correct": discordant_second,
-            "p": float(stats.binomtest(discordant_first, discordant_first + discordant_second).pvalue)
-            if discordant_first + discordant_second
-            else None,
-        },
+        "accuracy_test": paired_accuracy_test(frame),
         "bootstrap": bootstrap_differences(frame=frame, seed=seed),
     }
     for name, cutoff in (("wrong_at_0.95_or_higher", CONFIDENT), ("wrong_in_top_quartile", None)):
@@ -128,10 +136,6 @@ def compare(*, dataset: str, first: str, second: str, frame: pd.DataFrame, seed:
         entry[name] = {
             "first": list(counts[0]),
             "second": list(counts[1]),
-            "first_ci95": wilson_interval(counts[0]),
-            "second_ci95": wilson_interval(counts[1]),
-            "p_fisher": fisher_exact_p(first=counts[0], second=counts[1]),
-            "sample_for_80pct_power": required_sample(alpha=ALPHA, power=POWER, first=counts[0], second=counts[1]),
         }
     return entry
 
@@ -153,7 +157,6 @@ def subgroup_tests() -> dict[str, Any]:
         tests[name] = {
             "first": list(first),
             "second": list(second),
-            "p_fisher": fisher_exact_p(first=first, second=second),
         }
 
     models = [model for model in DECISION_MODELS if runs.exists("proofwriter", model)]
@@ -196,11 +199,13 @@ def subgroup_tests() -> dict[str, Any]:
         faithfulness = answers(dataset="halubench", model=model)
         trusted_ids = trusted_item_ids("halubench")
         trusted = faithfulness[faithfulness["id"].isin(trusted_ids)]
-        add(
-            f"halubench/{model}: wrong at 0.95+ on trusted labels, DROP vs other sources",
-            wrong_of_confident(trusted[trusted["source"] == "DROP"]),
-            wrong_of_confident(trusted[trusted["source"] != "DROP"]),
-        )
+        drop = wrong_of_confident(trusted[trusted["source"] == "DROP"])
+        other = wrong_of_confident(trusted[trusted["source"] != "DROP"])
+        tests[f"halubench/{model}: wrong at 0.95+ on trusted labels, DROP vs other sources"] = {
+            "first": list(drop),
+            "second": list(other),
+            "p_fisher": fisher_exact_p(first=drop, second=other),
+        }
 
     trusted_counts = {}
     trusted_ids = trusted_item_ids("halubench")
@@ -239,6 +244,9 @@ def main() -> None:
             "bootstrap": f"{NUM_BOOTSTRAP} resamples of clusters: JudgeBench pairs, ProofWriter theories, HaluBench items",
             "difference": "first model minus second model",
             "confident": f"confidence >= {CONFIDENT}",
+            "accuracy_test": "Paired, item-weighted difference with a cluster-robust standard error.",
+            "holm_family": "Main accuracy tests and exploratory subgroup tests with independent units.",
+            "sample_size": "The first-sample estimates are rough planning figures that assume independent groups.",
         },
         "comparisons": {},
     }
@@ -249,20 +257,19 @@ def main() -> None:
             if frame is None:
                 continue
             seed += 1
-            summary["comparisons"][f"{dataset}: {first} vs {second}"] = compare(
-                dataset=dataset, first=first, second=second, frame=frame, seed=seed
-            )
+            summary["comparisons"][f"{dataset}: {first} vs {second}"] = compare(frame=frame, seed=seed)
     summary["subgroups"] = subgroup_tests()
 
     family = {
-        f"{name} / {statistic}": entry[statistic]["p_fisher"]
+        f"{name} / accuracy": entry["accuracy_test"]["p_cluster_t"]
         for name, entry in summary["comparisons"].items()
-        for statistic in ("wrong_at_0.95_or_higher", "wrong_in_top_quartile")
+        if entry["accuracy_test"]["p_cluster_t"] is not None
     }
     family.update(
         {
             name: test.get("p_fisher", test.get("p_binomial", test.get("p")))
             for name, test in summary["subgroups"].items()
+            if {"p_fisher", "p_binomial", "p"} & test.keys()
         }
     )
     adjusted = holm_adjust(family)

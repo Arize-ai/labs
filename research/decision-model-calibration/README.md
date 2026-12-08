@@ -18,10 +18,12 @@ make check
 
 The check rebuilds `analysis/` from the model answers in `results/` and the
 expected labels in `labels/`. It also runs the independent scripts in `checks/`
-and compares their output with `checks/expected/`. Allow about eight minutes
-for the checks, including bootstrap resampling.
+and compares their output with `checks/expected/`.
 
-## Rerun the study
+## Run models on the benchmark samples
+
+Use `make check` to reproduce the committed analysis. Fresh API calls can return different answers.
+Check the model IDs in the new results and the inputs in Phoenix if a run reuses an existing dataset.
 
 1. From this directory, run `make datasets` to rebuild the benchmark samples.
 2. Start [Phoenix](https://github.com/Arize-ai/phoenix) to record the runs as

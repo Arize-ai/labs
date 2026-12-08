@@ -23,8 +23,8 @@ LiveCodeBench, which is graded by unit tests.
 ### Trusted labels
 
 An item has a trusted label if Opus 5.5 and Sol 6.1 both answer and agree with the benchmark label.
-For decision models, the faithfulness analysis also reports results on the subset where at least one of
-those two models agrees with the benchmark label.
+For decision models, the first-sample faithfulness analysis also reports results after excluding items
+where Opus and Sol both answered and disagreed with the benchmark label.
 
 ## Models
 
@@ -62,37 +62,56 @@ and the repeats are from November 28, 2026. The second HaluBench sample ran on N
 - **Confidence.** The probability a decision model assigns to its chosen label or the score an LLM reports in its answer.
   The study doesn't use the LLM's token probabilities.
 - **Confident.** An answer with a confidence of 0.95 or higher.
-- **High confidence.** An answer in the top quartile for that model and dataset. The study set this cutoff, the top
-  decile, and the absolute cutoffs of 0.95 and 0.99 before examining errors.
+- **High confidence.** An answer at or above the model's 75th-percentile confidence cutoff on that dataset.
+  The cutoff includes ties, so the group can contain more than 25% of answers. The 90th-percentile cutoff
+  also includes ties. The study set these cutoffs and the absolute cutoffs of 0.95 and 0.99 before examining errors.
 - **Agreement.** The share of an LLM's five label-only answers that match a given label.
 - **Failed call.** A refusal or an error. The analysis excludes failed calls from rates and reports how many occur.
 - **Calibration error.** Expected calibration error over 10 equal-width confidence bins.
 
 ## Statistics
 
-- Bootstrap intervals and p-values use 2,000 resamples and a fixed seed. Each resample draws whole clusters
-  to keep related items together. A cluster is a JudgeBench pair in both orders, a ProofWriter theory, or a
-  single HaluBench item.
-- Intervals on a rate are 95% Wilson score intervals.
-- Differences in a rate between two groups use a two-sided Fisher exact test. Paired differences in accuracy use
-  an exact McNemar test.
-- `significance.py` reports a Holm adjustment across every Fisher, McNemar, and sign test it runs. The subgroup comparisons are exploratory. The study chose them after inspecting the data.
-- The [second sample analysis plan](plans/second_sample.md) specifies the tests for the second HaluBench sample.
-- Recalibration fits Platt scaling and isotonic regression on four folds and applies them to the fifth, with
-  clusters kept in one fold.
-- The JSON files in `analysis/` keep six significant digits. Later digits of a p-value differ between CPUs.
+- Main-study bootstrap intervals use 2,000 resamples with fixed seeds. Each resample draws whole clusters.
+  A cluster is a JudgeBench response pair in both orders, a ProofWriter theory, or a single HaluBench item.
+  The intervals are pointwise. Wilson intervals reported for individual rates are nominal binomial intervals.
+- Main pairwise accuracy tests use the difference in correctness on items answered by both models. The
+  test uses a cluster-robust standard error and a t distribution with one fewer degree of freedom than the
+  number of clusters. The Holm family includes these accuracy tests and the exploratory subgroup tests whose
+  units are independent. Clustered subgroup contrasts and main pairwise confident-error comparisons report
+  descriptive counts. The study specified the cluster-robust tests and Holm family during review.
+- Recalibration fits Platt scaling and isotonic regression on four folds and applies them to the fifth.
+  Each cluster stays in one fold.
+
+### Second HaluBench sample
+
+The [second sample analysis plan](plans/second_sample.md) specifies Fisher tests on confident errors and
+McNemar tests on paired accuracy. The two planned Fisher families each use a separate Holm adjustment
+across three comparisons. The original plan and its results remain in the study record.
+
+The planned between-model Fisher tests treat counts as independent, although both models can be confident
+on the same item. The paired sensitivity analysis resamples the same items for every model, within strata
+defined by source dataset and benchmark label. It uses 30,000 draws with a fixed seed. Each model keeps its
+own confident-answer denominator. The analysis reports pointwise 95% intervals and Bonferroni intervals
+for 95% simultaneous coverage across the three comparisons. This analysis was specified after the planned tests.
+
+The tables show the confident-error rate and confidence coverage for both the full sample and the subset
+where Opus and Sol agree with the benchmark labels. Confidence coverage is the share of answered items
+with confidence of at least 0.95. The full sample and the agreement subset have different label and source
+mixes.
 
 ## Independent checks
 
-The checks use only the committed labels and model answers. For ProofWriter, they rely on the
-`statement_negated` flag in `labels/` because it takes the original dataset text to determine negation.
-Only `significance.py` computes the bootstrap intervals and Holm-adjusted p-values for the main comparisons.
+The checks use the committed labels and model answers. For ProofWriter, they rely on the
+`statement_negated` flag in `labels/` because determining negation requires the original dataset text.
+The checks also verify that the ProofWriter analysis groups questions by theory.
 
 ## Limits of the design
 
 - The study chose two of the three benchmarks for their difficulty, so the results describe performance
   on a sample weighted toward hard tasks.
 - The public benchmarks might appear in model training data.
+- JudgeBench inference groups the two orderings of each response pair. It treats different pairs as independent,
+  although some share an underlying question.
 - The study covers one version per model and three days of runs.
 - With five calls on a two-label task, agreement with the majority label has three possible values. The
   repeats use each API's default sampling.

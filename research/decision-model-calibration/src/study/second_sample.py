@@ -3,6 +3,7 @@
 import itertools
 from typing import Any
 
+import numpy as np
 import pandas as pd
 from scipy import stats
 from sklearn.metrics import roc_auc_score
@@ -12,6 +13,9 @@ from src.stats import expected_calibration_error, fisher_exact_p, holm_adjust, w
 from src.study.design import CONFIDENT, DECISION_MODELS, FRONTIER_MODELS, write_summary
 
 SAMPLES = {"first": "halubench", "new": "halubench-extra"}
+PAIRED_BOOTSTRAP_RESAMPLES = 30_000
+PAIRED_BOOTSTRAP_SEED = 20261208
+FAMILY_ALPHA = 0.05
 
 
 def load_sample(sample: str) -> pd.DataFrame:
@@ -44,6 +48,7 @@ def summarize(frame: pd.DataFrame, model: str) -> dict[str, Any]:
         "n": len(answered),
         "accuracy": round(float(correct.mean()), 4),
         "wrong_at_0.95_or_higher": list(counts),
+        "share_at_0.95_or_higher": counts[1] / len(answered) if len(answered) else None,
         "wrong_at_0.95_or_higher_ci95": wilson_interval(counts),
         "calibration_error": round(float(expected_calibration_error(confidence, correct)), 4),
         "auroc": round(float(roc_auc_score(correct, confidence)), 4) if 0 < correct.sum() < len(correct) else None,
@@ -63,6 +68,45 @@ def pairwise_confident_errors(frame: pd.DataFrame, models: list[str]) -> dict[st
     for name, test in tests.items():
         test["p_holm"] = adjusted[name]
     return tests
+
+
+def paired_confident_errors(frame: pd.DataFrame, models: list[str]) -> dict[str, Any]:
+    """Resamples the same items for all models within each source and label stratum."""
+    confident = frame[[f"{model}_confidence" for model in models]].ge(CONFIDENT).to_numpy()
+    wrong = confident & frame[[f"{model}_correct" for model in models]].eq(False).to_numpy()
+    counts = np.stack((wrong, confident), axis=2)
+    rng = np.random.default_rng(PAIRED_BOOTSTRAP_SEED)
+    sampled_counts = np.zeros((PAIRED_BOOTSTRAP_RESAMPLES, len(models), 2), dtype=int)
+    for positions in frame.groupby(["source", "expected"]).indices.values():
+        draws = rng.choice(positions, size=(PAIRED_BOOTSTRAP_RESAMPLES, len(positions)))
+        sampled_counts += counts[draws].sum(axis=1)
+
+    with np.errstate(divide="ignore", invalid="ignore"):
+        observed = counts.sum(axis=0)
+        rates = observed[:, 0] / observed[:, 1]
+        sampled_rates = sampled_counts[:, :, 0] / sampled_counts[:, :, 1]
+
+    comparisons = list(itertools.combinations(range(len(models)), 2))
+    tail = FAMILY_ALPHA / (2 * len(comparisons))
+    tests = {}
+    for first, second in comparisons:
+        differences = sampled_rates[:, first] - sampled_rates[:, second]
+        differences = differences[np.isfinite(differences)]
+        tests[f"{models[first]} vs {models[second]}"] = {
+            "difference": float(rates[first] - rates[second]),
+            "ci95": np.quantile(differences, [FAMILY_ALPHA / 2, 1 - FAMILY_ALPHA / 2]).tolist()
+            if len(differences)
+            else None,
+            "ci_bonferroni": np.quantile(differences, [tail, 1 - tail]).tolist() if len(differences) else None,
+        }
+    return {
+        "num_resamples": PAIRED_BOOTSTRAP_RESAMPLES,
+        "seed": PAIRED_BOOTSTRAP_SEED,
+        "strata": ["source", "expected"],
+        "family_confidence_level": 1 - FAMILY_ALPHA,
+        "bonferroni_interval_confidence_level": 1 - 2 * tail,
+        "comparisons": tests,
+    }
 
 
 def drop_against_other_sources(frame: pd.DataFrame, models: list[str]) -> dict[str, Any]:
@@ -125,4 +169,8 @@ def main() -> None:
         "first_items": describe(samples["first"], models),
         "combined_items": describe(pd.concat(samples.values()), models),
     }
+    new_items = samples["new"]
+    summary["new_items_paired_sensitivity_on_trusted_labels"] = paired_confident_errors(
+        new_items[new_items["trusted"]], models
+    )
     write_summary("second_sample.json", summary)

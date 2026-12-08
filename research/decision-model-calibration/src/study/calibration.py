@@ -13,7 +13,7 @@ from src.stats import (
     recalibrate_out_of_fold,
     wilson_interval,
 )
-from src.study.design import ANALYSIS, CONFIDENT, DECISION_MODELS, FRONTIER_MODELS, write_summary
+from src.study.design import ANALYSIS, CONFIDENT, DECISION_MODELS, FRONTIER_MODELS, cluster_of, write_summary
 
 DATASETS = ["proofwriter", "judgebench"]
 RELATIVE_QUANTILES = {"top_quartile": 0.75, "top_decile": 0.90}
@@ -32,7 +32,7 @@ def load_main_runs(dataset: str, tag: str = "") -> pd.DataFrame:
         frame.insert(1, "model", model)
         frames.append(frame)
     frame = pd.concat(frames, ignore_index=True)
-    frame["cluster"] = frame["pair_id"] if "pair_id" in frame else frame["id"]
+    frame["cluster"] = cluster_of(dataset=dataset, frame=frame)
     return frame
 
 
