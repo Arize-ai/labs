@@ -38,16 +38,21 @@ hosting should deploy elsewhere or be published under the website's build.
 
 ## License
 
-The code in this repository is licensed under the [MIT license](./LICENSE).
-The MIT license covers the code only. It does not cover the site's content:
-the posts, research findings, bios and images in `apps/website/src/content`
-and `apps/website/src/assets`. Licensing for that content is still to be
-decided.
+- **Code** is licensed under the [MIT license](./LICENSE).
+- **Content** (the site's posts, research findings, pages, bios, images and
+  figures) is licensed under
+  [CC BY 4.0](./apps/website/CONTENT_LICENSE.md), which requires
+  attribution. Code samples in posts are MIT. Team photos, Arize marks and
+  work by others are excluded; see
+  [`CONTENT_LICENSE.md`](./apps/website/CONTENT_LICENSE.md) for what it
+  covers and how to give credit.
 
-- [`LICENSE`](./LICENSE): the MIT license.
-- [`TRADEMARKS.md`](./TRADEMARKS.md): the license doesn't grant rights to the
+The rest of the project's terms:
+
+- [`TRADEMARKS.md`](./TRADEMARKS.md): neither license grants rights to the
   Arize, Arize AI, Arize Labs or Phoenix names, logos or other marks.
 - [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md): the Contributor Covenant,
   for anyone taking part in this repository.
 - [`SECURITY.md`](./SECURITY.md): the code is provided as is, without
   security support; how to report a vulnerability privately.
+- [`CITATION.cff`](./CITATION.cff): how to cite this project.

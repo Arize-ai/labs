@@ -1,8 +1,9 @@
 # Trademarks
 
-The code in this repository is licensed under the [MIT license](./LICENSE).
-That license covers the code only. It does not grant any right to use the
-names, logos or other marks of Arize AI, Inc.
+The code in this repository is licensed under the [MIT license](./LICENSE),
+and the site's content under
+[CC BY 4.0](./apps/website/CONTENT_LICENSE.md). Neither license grants any
+right to use the names, logos or other marks of Arize AI, Inc.
 
 The marks this covers include:
 

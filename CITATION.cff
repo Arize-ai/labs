@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Arize Labs"
+abstract: "Research, findings and code from Arize Labs."
+authors:
+  - name: "Arize AI, Inc."
+repository-code: "https://github.com/Arize-ai/labs"
+url: "https://arize-ai.github.io/labs/"
+license:
+  - MIT
+  - CC-BY-4.0
