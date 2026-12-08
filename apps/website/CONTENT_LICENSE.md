@@ -17,7 +17,7 @@ figures, are licensed under MIT, like the rest of the code.
 ## What it doesn't cover
 
 - The Arize, Arize AI, Arize Labs and Phoenix names, logos and other marks,
-  including [`src/assets/arize`](./src/assets/arize) and
+  and the OpenInference logo, including [`src/assets/arize`](./src/assets/arize) and
   [`src/assets/brand`](./src/assets/brand). See [`TRADEMARKS.md`](../../TRADEMARKS.md).
 - Team photos in [`src/assets/team`](./src/assets/team).
 - Work by others, such as the items on the site's Credits page

@@ -11,7 +11,7 @@ The marks this covers include:
 - Arize AI
 - Arize Labs
 - Phoenix
-- the Arize and Arize Labs logos, and the Phoenix logo
+- the Arize and Arize Labs logos, the Phoenix logo and the OpenInference logo
 
 You may say that your project uses or is based on code from Arize Labs, as
 long as that statement is accurate. If you fork or redistribute this code,

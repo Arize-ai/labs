@@ -50,7 +50,8 @@ hosting should deploy elsewhere or be published under the website's build.
 The rest of the project's terms:
 
 - [`TRADEMARKS.md`](./TRADEMARKS.md): neither license grants rights to the
-  Arize, Arize AI, Arize Labs or Phoenix names, logos or other marks.
+  Arize, Arize AI, Arize Labs or Phoenix names, logos or other marks, or to
+  the OpenInference logo.
 - [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md): the Contributor Covenant,
   for anyone taking part in this repository.
 - [`SECURITY.md`](./SECURITY.md): the code is provided as is, without
