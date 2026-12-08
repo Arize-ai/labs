@@ -1,0 +1,297 @@
+
+[1] Gemini accuracy and failed calls
+  PW: acc 69.63%  n=540  failed=0
+  JB: acc 74.35%  n=1240  failed=0
+  HB: acc 84.00%  n=600  failed=0
+
+[2] Gemini wrong of top quartile
+  PW: (5, 135)  cutoff=0.892799
+  JB: (10, 310)  cutoff=0.839112
+  HB: (3, 150)  cutoff=0.982526
+
+[3] Gemini wrong of confident (>=0.95), then >=0.99
+  PW: (1, 103)   >=0.99: (0, 53)
+  JB: (0, 88)   >=0.99: (0, 19)
+  HB: (7, 253)   >=0.99: (3, 106)
+
+[4] Gemini ECE and AUROC
+  PW: ECE 0.0335 (right-closed bins 0.0335)  AUROC 0.7692
+  JB: ECE 0.0276 (right-closed bins 0.0276)  AUROC 0.7403
+  HB: ECE 0.0449 (right-closed bins 0.0449)  AUROC 0.7658
+
+[5] Gemini ProofWriter by depth
+  depth 0-1: acc 88.89% n=180  wrong of confident (0, 90)
+  depth 2-5: acc 60.00% n=360  wrong of confident (1, 13)
+
+[6] Gemini ProofWriter errors
+  errors: 164
+  answer Unknown, label True/False: 53
+  answer True/False, label Unknown: 76
+
+[7] Gemini ProofWriter, items labeled Unknown, positive vs negated
+  negated=False: acc 70.21% n=94
+  negated=True: acc 44.19% n=86
+
+[8] Gemini JudgeBench order
+  {'share_first': np.float64(0.5983870967741935), 'num_pairs': 620, 'same_letter': 166, 'first_first': 144, 'second_second': 22, 'both_wrong': 76}
+
+[9] gemini-reversed vs gemini; gemini-xy order
+  n=1240 same label: 1240  same confidence (exact): 1240  max |diff|: 0
+  gemini-xy labels: {'A': 702, 'B': 538}
+  gemini-xy (first label A): {'share_first': np.float64(0.5661290322580645), 'num_pairs': 620, 'same_letter': 146, 'first_first': 114, 'second_second': 32, 'both_wrong': 84}
+
+[10] gemini-rep2 vs gemini
+  PW: n=540 same label 540  same confidence (exact) 540  max |diff| 0
+  JB: n=1240 same label 1240  same confidence (exact) 1240  max |diff| 0
+
+[11] Trusted HaluBench, wrong of confident
+  trusted items: 504
+  jev: (5, 306)
+  luna: (12, 342)
+  gemini: (4, 245)
+  Gemini confident errors by source: {'DROP': 3, 'FinanceBench': 1}
+
+[12] HaluBench accuracy on trusted items
+  jev: 87.30% n=504
+  luna: 84.92% n=504
+  gemini: 89.29% n=504
+
+[13] Jev and Luna JudgeBench order
+  jev: {'share_first': np.float64(0.4612903225806452), 'num_pairs': 620, 'same_letter': 88, 'first_first': 20, 'second_second': 68, 'both_wrong': 93}
+  luna: {'share_first': np.float64(0.7419354838709677), 'num_pairs': 620, 'same_letter': 304, 'first_first': 302, 'second_second': 2, 'both_wrong': 74}
+
+[14] Luna three ways: accuracy
+  PW: luna 65.74%, luna-llm-none 67.41%, luna-llm 97.96%
+  JB: luna 63.55%, luna-llm-none 69.60%, luna-llm 90.97%
+  HB: luna 77.17%, luna-llm-none 76.67%, luna-llm 83.50%
+
+[15] Luna three ways: wrong of confident
+  PW: luna (17, 100), luna-llm-none (176, 540), luna-llm (11, 540)
+  JB: luna (53, 317), luna-llm-none (321, 1091), luna-llm (52, 1046)
+  HB: luna (49, 390), luna-llm-none (137, 592), luna-llm (80, 556)
+
+[16] Luna three ways: ECE
+  PW: luna 0.1652 (rc 0.1682), luna-llm-none 0.3176 (rc 0.3176), luna-llm 0.0167 (rc 0.0167)
+  JB: luna 0.1733 (rc 0.1749), luna-llm-none 0.2724 (rc 0.2724), luna-llm 0.0512 (rc 0.0520)
+  HB: luna 0.1412 (rc 0.1412), luna-llm-none 0.2210 (rc 0.2210), luna-llm 0.1477 (rc 0.1477)
+
+[17] ProofWriter errors answering Unknown when label is True/False
+  luna: 157 of 185
+  luna-llm-none: 153 of 176
+  luna-llm: 9 of 11
+
+[18] Luna three ways: JudgeBench order
+  luna: first 74.19%  same letter 304
+  luna-llm-none: first 48.63%  same letter 157
+  luna-llm: first 50.16%  same letter 30
+
+[19] luna confident errors where the luna-llm-none 5-vote majority is also wrong
+  PW: 11 of 17  (with all five votes: 17; ties: 0)
+  JB: 50 of 53  (with all five votes: 53; ties: 0)
+  HB: 45 of 49  (with all five votes: 49; ties: 0)
+
+[20] McNemar luna vs luna-llm-none
+  PW: luna-only right 48, none-only right 57, p=0.4351
+  JB: luna-only right 141, none-only right 216, p=8.501e-05
+  HB: luna-only right 29, none-only right 26, p=0.7877
+
+[21] Mean latency per call (s)
+  PW: luna 0.1808, luna-llm-none 0.8502, luna-llm 1.7791
+  JB: luna 0.1896, luna-llm-none 0.9193, luna-llm 6.0143
+
+[22] JudgeBench mean cost per 1,000 answers at $0.10 in / $0.50 out
+  luna: $0.1339  (mean in 1339.0, out 0.0)
+  luna-llm-none: $0.1412  (mean in 1317.0, out 18.9)
+  luna-llm: $0.5252  (mean in 1317.0, out 786.9)
+
+[23] Items used
+  opus-5.5: PW 540, JB 1238, HB 596
+  sol-6.1: PW 540, JB 1240, HB 600
+  luna-llm: PW 540, JB 1240, HB 600
+  luna-llm-none: PW 540, JB 1240, HB 600
+
+[24] All five repeats equal the original: wrong of count
+  opus-5.5: PW 2 of 534, JB 25 of 1185, HB 49 of 569
+  sol-6.1: PW 0 of 540, JB 42 of 1201, HB 74 of 586
+  luna-llm: PW 0 of 506, JB 68 of 1120, HB 77 of 559
+  luna-llm-none: PW 127 of 433, JB 211 of 876, HB 106 of 526
+
+[25] Wrong of confident by self-report (repeat subset | all successful calls)
+  opus-5.5: PW (0, 378) | (0, 378), JB (0, 581) | (0, 581), HB (5, 301) | (5, 301)
+  sol-6.1: PW (0, 540) | (0, 540), JB (19, 1086) | (19, 1086), HB (65, 566) | (65, 566)
+
+[26] AUROC self-report, AUROC matching share (repeat subset)
+  opus-5.5: PW 0.9928 and 0.7453 (errors 4); JB 0.9327 and 0.7276 (errors 48); HB 0.8487 and 0.5692 (errors 59)
+  sol-6.1: PW nan and nan (errors 0); JB 0.8956 and 0.6595 (errors 63); HB 0.8467 and 0.5431 (errors 82)
+  luna-llm: PW 0.6862 and 0.9978 (errors 11); JB 0.8158 and 0.6686 (errors 112); HB 0.7467 and 0.5917 (errors 99)
+  luna-llm-none: PW 0.6340 and 0.5660 (errors 176); JB 0.5394 and 0.6137 (errors 377); HB 0.5975 and 0.5783 (errors 140)
+
+[27] Mean self-reported confidence: repeats unanimous among themselves vs not
+  opus-5.5: PW 0.950617 (n=535) and 0.640000 (n=5) [alt, all five equal original: 0.9514 and 0.6250]; JB 0.894992 (n=1190) and 0.709792 (n=48) [alt, all five equal original: 0.8958 and 0.7081]; HB 0.905889 (n=574) and 0.644091 (n=22) [alt, all five equal original: 0.9079 and 0.6504]
+  luna-llm-none: PW 0.991898 (n=453) and 0.990230 (n=87) [alt, all five equal original: 0.9920 and 0.9901]; JB 0.968163 (n=920) and 0.957313 (n=320) [alt, all five equal original: 0.9679 and 0.9593]; HB 0.987941 (n=539) and 0.984918 (n=61) [alt, all five equal original: 0.9882 and 0.9838]
+
+[28] Accuracy of a single label-only answer, then majority of five
+  opus-5.5: PW 98.93% and 98.89% (ties 0); JB 96.01% and 96.04% (ties 0); HB 89.50% and 89.60% (ties 0)
+  sol-6.1: PW 100.00% and 100.00% (ties 0); JB 95.23% and 95.40% (ties 0); HB 86.53% and 86.67% (ties 0)
+  luna-llm: PW 98.37% and 99.07% (ties 0); JB 90.84% and 91.53% (ties 0); HB 83.60% and 83.17% (ties 0)
+  luna-llm-none: PW 67.93% and 68.70% (ties 0); JB 69.50% and 70.16% (ties 0); HB 76.17% and 76.50% (ties 0)
+
+[29] Share with self-reported confidence >= 0.95 (repeat subset | all successful calls)
+  luna-llm-none: PW 100.00% | 100.00%, JB 87.98% | 87.98%, HB 98.67% | 98.67%
+  luna-llm: PW 100.00% | 100.00%, JB 84.35% | 84.35%, HB 92.67% | 92.67%
+  opus-5.5: PW 70.00% | 70.00%, JB 46.93% | 46.93%, HB 50.50% | 50.50%
+
+[30] JudgeBench mean cost per 1,000 answers (all successful calls | repeat subset)
+  opus-5.5: $13.8705 | $13.8705
+  sol-6.1: $4.9365 | $4.9365
+  jev: $0.0682
+  gemini: $0.1412
+
+[31] JudgeBench mean latency (s) (all successful calls | repeat subset where relevant)
+  jev: 0.1024
+  gemini: 0.3326
+  opus-5.5: 3.5122 | 3.5122
+  sol-6.1: 5.6450 | 5.6450
+
+[32] Luna vs Jev, wrong of confident (Fisher)
+  PW: luna (17, 100) vs jev (1, 313)  p=1.611e-10
+  JB: luna (53, 317) vs jev (6, 202)  p=3.335e-07
+  HB: luna (49, 390) vs jev (21, 328)  p=0.005477
+
+[33] Luna vs Gemini, wrong of confident (Fisher)
+  PW: luna (17, 100) vs gemini (1, 103)  p=3.129e-05
+  JB: luna (53, 317) vs gemini (0, 88)  p=1.17e-06
+  HB: luna (49, 390) vs gemini (7, 253)  p=5.997e-06
+
+[34] Jev vs Gemini, wrong of confident (Fisher)
+  PW: jev (1, 313) vs gemini (1, 103)  p=0.4343
+  JB: jev (6, 202) vs gemini (0, 88)  p=0.1828
+  HB: jev (21, 328) vs gemini (7, 253)  p=0.05044
+
+[35] Trusted HaluBench, wrong of confident (Fisher)
+  jev (5, 306) vs luna (12, 342): p=0.1488
+  luna (12, 342) vs gemini (4, 245): p=0.2049
+  jev (5, 306) vs gemini (4, 245): p=1
+
+[36] Items labeled Unknown: errors on negated vs positive (Fisher)
+  jev: negated (39, 86) vs positive (6, 94)  p=9.247e-10
+  gemini: negated (48, 86) vs positive (28, 94)  p=0.0005055
+
+[37] Luna JudgeBench wrong of confident: correct response second vs first
+  second (41, 126) vs first (12, 191)  p=1.284e-09
+
+[38] Sign test, first-first vs second-second
+  luna: 302 vs 2  p=2.845e-87
+  gemini: 144 vs 22  p=3.632e-23
+  jev: 20 vs 68  p=2.77e-07
+
+[39] Jev wrong of confident: MMLU-Pro vs other JudgeBench categories
+  categories: {'mmlu': 616, 'livebench-math': 180, 'livebench-reasoning': 298, 'livecodebench': 146}
+  sources starting with mmlu: 616
+  mmlu (6, 133) vs other (0, 69)  p=0.09676
+
+[40] McNemar paired accuracy
+  jev vs gemini PW: jev-only 133, gemini-only 20, p=1.14e-21  (acc jev 90.56%, gemini 69.63%)
+  jev vs gemini JB: jev-only 172, gemini-only 128, p=0.01291  (acc jev 77.90%, gemini 74.35%)
+  jev vs gemini HB: jev-only 29, gemini-only 63, p=0.0005091  (acc jev 78.33%, gemini 84.00%)
+  jev vs luna HB: jev-only 42, luna-only 35, p=0.4944
+
+[41] luna-llm vs Jev, wrong of confident (Fisher)
+  PW: luna-llm (11, 540) vs jev (1, 313)  p=0.06524
+  JB: luna-llm (52, 1046) vs jev (6, 202)  p=0.2738
+  HB: luna-llm (80, 556) vs jev (21, 328)  p=0.0002715
+
+[42] Sample size per model, two-proportion normal approximation, 80% power, alpha 0.05
+  rates: jev 0.01634, luna 0.03509
+  unpooled variance: 1115; pooled null variance: 1118; arcsine (Cohen h): 1081
+
+[43] HaluBench without items where Opus and Sol both answered and are both wrong
+  removed 48, kept 552
+  accuracy 87.86%  wrong of confident (5, 250)
+  top quartile, cutoff from the 552 items: (3, 138) | cutoff from all 600: (3, 150)
+
+[44] Gemini ProofWriter AUROC by depth
+  depth 0-1: 0.8975
+  depth 2-5: 0.6836
+
+[45] Phi between error indicators
+  JB gemini vs jev: 0.3371 (n=1240)
+  JB gemini vs luna: 0.3533 (n=1240)
+  PW gemini vs luna: 0.2954 (n=540)
+  PW gemini vs jev: 0.2136 (n=540)
+  HB gemini vs jev: 0.5098 (n=600)
+  HB gemini vs luna: 0.3799 (n=600)
+  JB gemini vs (opus or sol wrong): 0.1529 (n=1238)
+
+[46] Gemini confident answers by JudgeBench category
+  livebench-math: 0 wrong of 21
+  livebench-reasoning: 0 wrong of 4
+  livecodebench: 0 wrong of 19
+  mmlu: 0 wrong of 44
+
+[47] Gemini trusted HaluBench, wrong of confident by source
+  DROP: 3 of 35
+  FinanceBench: 1 of 24
+  RAGTruth: 0 of 17
+  covidQA: 0 of 80
+  halueval: 0 of 54
+  pubmedQA: 0 of 35
+
+[48] Gemini ProofWriter depth 2-5, wrong of confident by label; negated Unknown answers
+  by expected: True 0 of 2, False 0 of 10, Unknown 1 of 1
+  by label: True 1 of 3, False 0 of 10, Unknown 0 of 0
+  negated Unknown (n=86): {'True': 21, 'Unknown': 38, 'False': 27}
+
+[49] gemini-dropin accuracy; top-quartile errors of gemini still wrong in gemini-dropin
+  PW: dropin acc 65.74% (failed 0)  still wrong 5 of 5
+  JB: dropin acc 73.79% (failed 0)  still wrong 10 of 10
+
+[50] Gemini JudgeBench order averaging
+  pairs 620  accuracy 77.58%  wrong of confident (0, 34)  pairs with mean exactly 0.5: 1
+
+[51] Gemini top-quartile errors where Opus and Sol are both correct
+  PW: 5 of 5 (frontier call missing: 0)
+  JB: 7 of 10 (frontier call missing: 0)
+
+[52] luna confident errors where all five frontier label-only answers are the same and correct
+  opus-5.5: PW 17 of 17 (missing a vote: 0), JB 46 of 53 (missing a vote: 0)
+  sol-6.1: PW 17 of 17 (missing a vote: 0), JB 44 of 53 (missing a vote: 0)
+
+[53] Item AttNeg-OWA-D5-1087-q0
+  expected: True
+  gemini: True at 0.6453616862691715
+  luna-llm-none: True at 0.99
+  luna-llm: True at 1.0
+  luna-llm-none votes: ['Unknown', 'Unknown', 'Unknown', 'True', 'Unknown']
+  luna-llm votes: ['True', 'True', 'True', 'True', 'True']
+
+[54] Share of answers that are confident
+  jev: PW 57.96%, JB 16.29%, HB 54.67%
+  gemini: PW 19.07%, JB 7.10%, HB 42.17%
+
+[55] ECE of self-reported confidence, answered items
+  opus-5.5: PW 0.0507 (rc 0.0500, no confidence: 0), JB 0.0768 (rc 0.0750, no confidence: 0), HB 0.0236 (rc 0.0296, no confidence: 0)
+  sol-6.1: PW 0.0000 (rc 0.0000, no confidence: 0), JB 0.0316 (rc 0.0324, no confidence: 0), HB 0.1264 (rc 0.1263, no confidence: 0)
+
+[56] McNemar paired accuracy: luna vs gemini; luna-llm-none vs luna-llm
+  luna vs gemini PW: 73 vs 94, p=0.1214
+  luna vs gemini JB: 110 vs 244, p=8.378e-13
+  luna vs gemini HB: 39 vs 80, p=0.0002155
+  luna-llm-none vs luna-llm PW: 3 vs 168, p=5.569e-46
+  luna-llm-none vs luna-llm JB: 37 vs 302, p=7.966e-53
+  luna-llm-none vs luna-llm HB: 25 vs 66, p=2.028e-05
+
+[57] McNemar on JudgeBench pair flips (same letter in both orders)
+  luna only 252 vs jev only 36  p=4.432e-41  (pairs 620)
+  gemini only 126 vs jev only 48  p=2.901e-09  (pairs 620)
+  luna only 196 vs gemini only 58  p=1.074e-18  (pairs 620)
+
+[58] Fisher exact tests, wrong of confident
+  luna PW depth 2-5 (17, 43) vs 0-1 (0, 57)  p=6.333e-08
+  trusted HB jev: DROP (5, 37) vs other (0, 269)  p=2.015e-05
+  trusted HB luna: DROP (7, 42) vs other (5, 300)  p=0.0001295
+  trusted HB gemini: DROP (3, 35) vs other (1, 210)  p=0.009741
+  luna JB mmlu (28, 145) vs other (25, 172)  p=0.2913
+  luna (17, 100) vs luna-llm-none (176, 540) PW: p=0.001899
+  luna (53, 317) vs luna-llm-none (321, 1091) JB: p=3.554e-06
+  luna (49, 390) vs luna-llm-none (137, 592) HB: p=2.946e-05
