@@ -6,63 +6,71 @@ import Figure from "../../figure/Figure.astro";
 import BarList from "../../figure/chart/BarList.astro";
 import VariantControl from "../../figure/chart/VariantControl.astro";
 
-const { luna: haluBench } = faithfulness.models;
 const tasks = [
   { id: "proofwriter", label: "ProofWriter" },
   { id: "judgebench", label: "JudgeBench" },
-  { id: "halubench", label: "HaluBench subset" },
+  { id: "halubench", label: "HaluBench, 600 items" },
 ] as const;
 
 const panels = tasks.map(({ id, label }) => {
-  const { "luna-llm-none": noReasoning, "luna-llm": highReasoning } = repeats[id].llms;
-  const decisions = id === "halubench" ? haluBench : calibration[id].models.luna;
-  const confident = "high_confidence" in decisions
+  const { "luna-llm-none": reasoningOff, "luna-llm": highReasoning } = repeats[id].llms;
+  const decisions = id === "halubench" ? faithfulness.models.luna : calibration[id].models.luna;
+  const [decisionsWrong, decisionsConfident] = "high_confidence" in decisions
     ? [decisions.high_confidence["abs_0.95"].num_wrong, decisions.high_confidence["abs_0.95"].n]
     : [decisions["wrong_at_or_above_0.95"], decisions["num_at_or_above_0.95"]];
-  const conditions = [
-    { label: "Decisions API", accuracy: decisions.accuracy, confident, ece: decisions.ece },
-    { label: "Reasoning off", accuracy: noReasoning.accuracy.self_report_run, confident: noReasoning.self_report["wrong_at_0.95_or_higher"], ece: noReasoning.self_report.calibration_error },
-    { label: "High reasoning", accuracy: highReasoning.accuracy.self_report_run, confident: highReasoning.self_report["wrong_at_0.95_or_higher"], ece: highReasoning.self_report.calibration_error, tone: "accent" as const },
+  type Condition = { label: string; accuracy: number; n: number; wrong: number; confident: number; tone?: "accent" };
+  const conditions: Condition[] = [
+    { label: "Decisions API", accuracy: decisions.accuracy, n: decisions.n, wrong: decisionsWrong, confident: decisionsConfident },
+    text("Reasoning off", reasoningOff),
+    { ...text("High reasoning", highReasoning), tone: "accent" as const },
   ];
 
   return {
     id,
     label,
     accuracy: conditions.map(({ label, accuracy, tone }) => bar(label, 100 * accuracy, tone)),
-    errors: conditions.map(({ label, confident: [wrong, total], ece, tone }) => ({
-      ...bar(label, (100 * wrong) / total, tone),
-      tip: `${label}\n${wrong.toLocaleString("en-US")} of ${total.toLocaleString("en-US")} confident judgments were wrong.\nCalibration error: ${(100 * ece).toFixed(1)} points.`,
+    coverage: conditions.map(({ label, confident, n, wrong, tone }) => ({
+      ...bar(label, (100 * confident) / n, tone),
+      tip: `${label}\n${confident.toLocaleString("en-US")} of ${n.toLocaleString("en-US")} judgments at 95% or higher\n${wrong} of those were wrong (${((100 * wrong) / confident).toFixed(1)}%)`,
     })),
   };
 });
 
+function text(label: string, run: (typeof repeats)["proofwriter"]["llms"]["luna-llm"]) {
+  const [wrong, confident] = run.self_report["wrong_at_0.95_or_higher"];
+  const n = Math.round(confident / run.self_report["share_at_0.95_or_higher"]);
+  return { label, accuracy: run.accuracy.self_report_run, n, wrong, confident };
+}
+
 function bar(label: string, value: number, tone?: "accent") {
-  return { label, value, display: `${value.toFixed(1)}%`, tone };
+  return { label, value, display: `${value.toFixed(0)}%`, tone };
 }
 
 const percent = (value: number) => `${value}%`;
 ---
 
-<Figure title="Luna in three configurations">
-  <VariantControl label="Benchmark for Luna" options={tasks.map(({ id, label }) => ({ id, label }))} />
+<Figure title="Luna through the Decisions API and as a text model">
+  <VariantControl label="Benchmark" options={tasks.map(({ id, label }) => ({ id, label }))} />
   <div data-variants>
-    {panels.map(({ id, accuracy, errors }, index) => (
+    {panels.map(({ id, accuracy, coverage }, index) => (
       <div class="luna-panel" data-variant={id} hidden={index !== 0}>
-        <section aria-label="Accuracy on all judgments">
-          <p class="eyebrow">Accuracy on all judgments</p>
+        <section aria-label="Accuracy">
+          <p class="eyebrow">Accuracy</p>
           <BarList rows={accuracy} max={100} ticks={[0, 25, 50, 75, 100]} tickFormat={percent} />
         </section>
-        <section aria-label="Error rate among confident judgments">
-          <p class="eyebrow">Wrong among confident judgments</p>
-          <BarList rows={errors} max={40} ticks={[0, 10, 20, 30, 40]} tickFormat={percent} />
+        <section aria-label="Share of judgments at 95% confidence or higher">
+          <p class="eyebrow">Judgments at 95% confidence or higher</p>
+          <BarList rows={coverage} max={100} ticks={[0, 25, 50, 75, 100]} tickFormat={percent} />
         </section>
       </div>
     ))}
   </div>
   <Fragment slot="caption">
-    The Decisions API supplies a label probability. The text model reports its own confidence.
-    Focus or hover over an error bar for counts and calibration error. The HaluBench comparison uses
-    the same 600 items in all three configurations.
+    High reasoning raised Luna's ProofWriter accuracy from 66% to 98%. As a text model, in either setting, it
+    put 95% or more on 84% to 100% of its judgments, so a 95% cutoff sends little to review. The text model
+    reports its own confidence. The Decisions API returns a label probability. Hover over or focus a bar in
+    the lower chart for how many confident judgments were wrong. HaluBench uses the same 600 items in all
+    three configurations.
   </Fragment>
 </Figure>
 

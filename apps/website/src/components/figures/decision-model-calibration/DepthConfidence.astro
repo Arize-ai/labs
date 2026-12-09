@@ -1,0 +1,100 @@
+---
+import calibration from "../../../../../../research/decision-model-calibration/analysis/calibration.json";
+import Figure from "../../figure/Figure.astro";
+
+const models = [
+  { id: "luna", label: "Luna", tone: "accent" },
+  { id: "gemini", label: "Gemini", tone: "muted" },
+] as const;
+const ticks = [40, 50, 60, 70, 80, 90, 100];
+const minor = [50, 70, 90];
+const [min, max] = [40, 100];
+const pos = (value: number) => ((value - min) / (max - min)) * 100;
+
+const panels = models.map(({ id, label, tone }) => ({
+  label,
+  tone,
+  rows: calibration.proofwriter.confident_errors[id].by_depth.map(({ depth, n, accuracy, mean_confidence }) => {
+    const [acc, conf] = [100 * accuracy, 100 * mean_confidence];
+    const gap = Math.round(conf - acc);
+    return {
+      label: `Depth ${depth}`,
+      acc,
+      conf,
+      display: `${gap > 0 ? "+" : ""}${gap} pts`,
+      tip: `${label}, proof depth ${depth}, ${n} questions\nAccuracy ${acc.toFixed(1)}%\nMean confidence ${conf.toFixed(1)}%`,
+    };
+  }),
+}));
+---
+
+<Figure title="Accuracy and confidence by proof depth on ProofWriter">
+  <div class="depth-panels">
+    {panels.map(({ label, tone, rows }) => (
+      <section aria-label={label}>
+        <p class="eyebrow">{label}</p>
+        <div class="ch">
+          <div class="ch-rows">
+            <div class="ch-plot">
+              <div class="ch-grid" aria-hidden="true">
+                {ticks.map((t) => <span class="ch-gridline" style={`left: ${pos(t)}%`}></span>)}
+              </div>
+              {rows.map((r, i) => (
+                <div class="ch-row" data-tone={tone} data-grow tabindex="0" data-tip={r.tip} aria-label={r.tip.replaceAll("\n", ", ")} style={`--i: ${i}`}>
+                  <span class="ch-label">{r.label}</span>
+                  <span class="ch-track" style={`--a: ${pos(r.acc)}; --c: ${pos(r.conf)}`}>
+                    <span class="gap"></span>
+                    <span class="acc"></span>
+                    <span class="conf"></span>
+                    <span class="ch-val ch-num" style={`--v: ${Math.max(pos(r.acc), pos(r.conf))}`}>{r.display}</span>
+                  </span>
+                </div>
+              ))}
+            </div>
+            <div class="ch-axis" aria-hidden="true">
+              {ticks.map((t) => <span class="ch-tick ch-num" data-minor={minor.includes(t) ? "" : undefined} style={`left: ${pos(t)}%`}>{t}%</span>)}
+            </div>
+          </div>
+        </div>
+      </section>
+    ))}
+  </div>
+  <p class="depth-key" aria-hidden="true"><span class="key-acc"></span>Accuracy <span class="key-conf"></span>Mean confidence</p>
+  <Fragment slot="caption">
+    Gemini's confidence fell as the proofs got longer. Luna's stayed near 73% while its accuracy fell to 44% to
+    59%, which is where all 17 of its confident ProofWriter errors happened. Each row is 90 questions at one proof
+    depth, the number of rule applications the answer needs. The label is the gap between mean confidence and
+    accuracy.
+  </Fragment>
+</Figure>
+
+<style>
+  .depth-panels { display: grid; gap: var(--space-4); }
+  .depth-panels p { margin: 0 0 var(--space-1); }
+  .depth-panels .ch-val { white-space: nowrap; }
+  .gap {
+    position: absolute;
+    top: 50%;
+    height: 4px;
+    margin-top: -2px;
+    left: calc(min(var(--a), var(--c)) * 1%);
+    width: calc((max(var(--a), var(--c)) - min(var(--a), var(--c))) * 1%);
+    background: var(--fig-line-strong);
+  }
+  [data-tone="accent"] .gap { background: var(--accent); opacity: 0.45; }
+  .acc, .conf, .key-acc, .key-conf {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+  .acc, .conf { position: absolute; top: 50%; margin: -6px 0 0 -6px; }
+  .acc { left: calc(var(--a) * 1%); }
+  .conf { left: calc(var(--c) * 1%); }
+  .acc, .key-acc { background: var(--fig-ground); box-shadow: inset 0 0 0 2px var(--fg); }
+  .conf, .key-conf { background: var(--dim); }
+  [data-tone="accent"] .conf { background: var(--accent); }
+  .key-conf { background: var(--accent); }
+  .depth-key { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-3) 0 0; font-size: 13px; color: var(--soft); }
+  .depth-key span { display: inline-block; }
+  .key-conf { margin-left: var(--space-3); }
+</style>
