@@ -25,6 +25,7 @@ const PAGES: Record<string, () => Promise<Omit<Card, "panel" | "alt"> & { art?: 
     const page = await getEntry("pages", "mission");
     return { eyebrow: ["Mission"], title: page?.data.title ?? "Mission", subtitle: page?.data.description };
   },
+  careers: async () => ({ eyebrow: ["Careers"], title: "Careers", subtitle: "Research and build ambitious things." }),
   credits: async () => ({ eyebrow: ["Credits"], title: "Credits", subtitle: "Work by others that this site is built with, and the licences it is used under." }),
   brand: async () => ({ eyebrow: ["Brand"], title: "Brand guidelines", subtitle: "The Arize Labs identity: a mark and a two-line wordmark." }),
 };
