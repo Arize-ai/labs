@@ -26,6 +26,23 @@ An item has a trusted label if Opus 5.5 and Sol 6.1 both answer and agree with t
 For decision models, the first-sample faithfulness analysis also reports results after excluding items
 where Opus and Sol both answered and disagreed with the benchmark label.
 
+On the 2,580 pooled HaluBench items, Opus and Sol split as follows.
+
+| Opus and Sol | Items | Agreement subset | Excluding disputed labels |
+| --- | ---: | --- | --- |
+| Both match the benchmark label | 2,167 | Kept | Kept |
+| One matches and one doesn't | 194 | Dropped | Kept |
+| Both reject the benchmark label | 202 | Dropped | Dropped |
+| Opus refused | 17 | Dropped | Kept |
+
+The agreement subset drops hard items along with mislabeled ones. The 194 items that split Opus and Sol
+may be labeled correctly, and the decision models are less accurate on them than on the items both LLMs match.
+Treat an error rate on the agreement subset as a lower bound and the rate on all labels as an upper bound.
+`analysis/reliability.json` reports both subsets on the pooled items.
+
+Opus and Sol define these subsets, so the subsets can't score Opus or Sol. Compare a decision model with
+Opus or Sol on all labels only.
+
 ## Models
 
 Decision models receive a multiple-choice question with labels and descriptions. The LLMs receive the same
@@ -57,10 +74,54 @@ and the repeats are from November 28, 2026. The second HaluBench sample ran on N
 | `<model>-xy` | Decision models | `judgebench` | Renames the responses and labels to X and Y. |
 | `<model>-vote1` to `<model>-vote5` | LLMs | `proofwriter`, `judgebench`, `halubench` | The LLM answers with the label only and reports no confidence. |
 
+## How decision models and LLMs are compared
+
+Each model answers every item once in its main run. `src/models.py` builds both request forms from the same item.
+
+| | Decision model | LLM |
+| --- | --- | --- |
+| Instructions, input text, labels, and label descriptions | Sent as separate fields of the Decisions request | Joined into one text prompt, in that order |
+| Extra prompt text | None | "Work through the problem carefully, then answer with the label and your confidence: the probability, from 0 to 1, that your label is correct." |
+| Answer | A probability for each label | Structured output with a `label` and a `confidence` |
+| Reasoning | No setting | `high`, or `none` for `luna-llm-none` |
+| Confidence | The probability of the chosen label | The `confidence` the LLM reports in the same call as its label |
+
+An LLM also has a second signal. Five more calls ask for the label only, and agreement is the share of those
+five labels that match. The label-only prompt ends with "Work through the problem carefully, then answer with
+the label."
+
+The two kinds of confidence differ in more than their source. Jev and Luna round each probability to two
+decimals, and Gemini doesn't round. An LLM reuses a few scores: each LLM reports between 1 and 46 distinct values
+on a benchmark, and Sol reports 1.0 on every ProofWriter item.
+
+The analysis files compare the models in these ways.
+
+| Comparison | Models | File |
+| --- | --- | --- |
+| Accuracy, and wrong answers at each confidence cutoff from 0.5 to 0.99 | All | `reliability.json` |
+| Accuracy in each confidence bin, mean confidence minus accuracy, calibration error, and Brier score | All | `reliability.json` |
+| Area under the ROC curve (AUROC) of confidence against correctness | All | `calibration.json`, `second_sample.json`, `repeats.json` |
+| Self-reported confidence against agreement, for the same answers | LLMs | `repeats.json` |
+| A decision model's probability against an LLM's agreement on the same label | Each decision model with each LLM | `repeats.json` |
+| Luna through the Decisions API against Luna as an LLM | `luna`, `luna-llm`, `luna-llm-none` | `repeats.json`, `significance.json` |
+| Whether Opus or Sol is right where a decision model is confidently wrong | Decision models, Opus, Sol | `calibration.json`, `error_overlap.json` |
+| Cost and latency for each call | All | `repeats.json` |
+
+The paired tests in `significance.json` compare the decision models with each other and with the Luna LLM
+runs. The study has no paired test of a decision model against Opus or Sol. Their rows in `reliability.json`
+have intervals for each model alone.
+
+The study doesn't use an LLM's token probabilities, and it doesn't prompt a decision model to reason.
+
 ## Definitions
 
 - **Confidence.** The probability a decision model assigns to its chosen label or the score an LLM reports in its answer.
   The study doesn't use the LLM's token probabilities.
+- **API confidence field.** Jev and Luna also return a `confidence` field. For a probability `p` on one of `k`
+  labels, the field is `(p - 1/k) / (1 - 1/k)`, which is 0 at chance and 1 at certainty. Gemini's field equals
+  the probability. The study uses the probability for all three models. A cutoff of 0.95 on the Jev or Luna
+  field is a probability cutoff of 0.975 with two labels and 0.967 with three. `reliability.json` reports
+  the wrong answers at 0.95 on this field as a sensitivity check.
 - **Confident.** An answer with a confidence of 0.95 or higher.
 - **High confidence.** An answer at or above the model's 75th-percentile confidence cutoff on that dataset.
   The cutoff includes ties, so the group can contain more than 25% of answers. The 90th-percentile cutoff
@@ -68,6 +129,11 @@ and the repeats are from November 28, 2026. The second HaluBench sample ran on N
 - **Agreement.** The share of an LLM's five label-only answers that match a given label.
 - **Failed call.** A refusal or an error. The analysis excludes failed calls from rates and reports how many occur.
 - **Calibration error.** Expected calibration error over 10 equal-width confidence bins.
+- **Reliability bin.** A range of confidence in the full-range analysis. The lower edges are 0, 0.5, 0.6, 0.7,
+  0.8, 0.9, 0.95, and 0.99. A bin includes its lower edge, and the last bin includes 1.0. A calibrated model's
+  accuracy in a bin matches its mean confidence in that bin.
+- **Expected wrong answers.** The sum of one minus the confidence over a group of answers. A calibrated model
+  is wrong on about this many of them.
 
 ## Statistics
 
@@ -81,6 +147,23 @@ and the repeats are from November 28, 2026. The second HaluBench sample ran on N
   descriptive counts. The study specified the cluster-robust tests and Holm family during review.
 - Recalibration fits Platt scaling and isotonic regression on four folds and applies them to the fifth.
   Each cluster stays in one fold.
+
+### Full-range calibration
+
+`analysis/reliability.json` scores every model's main run in each reliability bin and at each cutoff. It pools
+the two HaluBench samples and also reports the first sample alone, which is the only sample the Luna LLM runs
+answered.
+
+- Accuracy in a bin has a Wilson interval. The error rate at a cutoff has a Wilson interval and a bootstrap
+  interval that resamples clusters. When no answer at a cutoff is wrong, the bootstrap interval is zero wide,
+  so use the Wilson interval.
+- Mean confidence minus accuracy has a bootstrap interval that resamples clusters. A positive value means that
+  the model is overconfident on average.
+- Expected calibration error is above zero for a calibrated model on a finite sample. `if_calibrated` gives the
+  mean and 95th percentile of the error across 2,000 simulated models that are right with a probability equal
+  to each confidence. The simulation draws items independently.
+
+This analysis was added on December 9, 2026, after the results were known. It's descriptive and adds no tests.
 
 ### Second HaluBench sample
 
@@ -116,6 +199,9 @@ The checks also verify that the ProofWriter analysis groups questions by theory.
 - With five calls on a two-label task, agreement with the majority label has three possible values. The
   repeats use each API's default sampling.
 - Each dataset has one task framing, plus the LLM-judge prompt form. The study didn't tune prompts or thresholds.
+- An LLM's self-reported confidence takes few values, so most of its reliability bins below 0.95 hold few answers.
+- Three Luna LLM answers on JudgeBench report a confidence below 0.5 on a two-label task. The analysis keeps
+  them as reported.
 
 ## Dataset licenses
 

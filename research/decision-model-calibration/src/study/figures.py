@@ -1,5 +1,6 @@
 """Draws the study charts. Generate the analysis tables with `make analyze` first."""
 
+import json
 import pathlib
 
 import matplotlib
@@ -9,47 +10,31 @@ import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from src import runs  # noqa: E402
-from src.study.design import ANALYSIS, CONFIDENT, trusted_item_ids  # noqa: E402
+from src.study.design import ANALYSIS, CONFIDENT  # noqa: E402
 
 SURFACE, INK, MUTED, GRID = "#f4f7f9", "#0b0b0b", "#52514e", "#d9dee2"
 # Validated with the dataviz palette checker against a light surface.
 COLORS = {"Jev": "#00769E", "Luna": "#D9480F", "Gemini": "#6250D6"}
 DECISION_MODELS = {"Jev": "jev", "Luna": "luna", "Gemini": "gemini"}
-EDGES = [0.0, 0.6, 0.7, 0.8, 0.9, 0.95, 0.99, 1.001]
-BIN_LABELS = ["<0.6", "0.6", "0.7", "0.8", "0.9", "0.95", "0.99"]
-CALLOUT_BIN = "0.95"
+CALLOUT_BIN = 0.95
 MIN_BIN_SIZE = 15
 
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 15, "axes.edgecolor": GRID})
 
 
-def accuracy_by_bin(frame: pd.DataFrame) -> pd.DataFrame:
-    bins = pd.cut(frame["confidence"], EDGES, right=False, labels=BIN_LABELS)
-    table = frame.groupby(bins, observed=False).agg(
-        accuracy=("correct", "mean"), confidence=("confidence", "mean"), num_answers=("correct", "size")
-    )
-    return table.where(table["num_answers"] >= MIN_BIN_SIZE)
-
-
-def _trusted(run: pd.DataFrame, trusted_ids: set[str]) -> pd.DataFrame:
-    return run[run["id"].isin(trusted_ids)]
-
-
 def load_panels() -> dict[str, dict[str, pd.DataFrame]]:
+    """Returns each decision model's reliability bins from `reliability.json`, without the bins under 15 answers."""
+    samples = json.loads((ANALYSIS / "reliability.json").read_text())["samples"]
     panels: dict[str, dict[str, pd.DataFrame]] = {}
-    trusted_ids = trusted_item_ids("halubench")
-    panels["HaluBench faithfulness\n(agreement subset)"] = {
-        name: accuracy_by_bin(_trusted(runs.load("halubench", model), trusted_ids))
-        for name, model in DECISION_MODELS.items()
-    }
-    for title, dataset in (
-        ("JudgeBench\n(pick the correct answer)", "judgebench"),
+    for title, sample in (
         ("ProofWriter\n(multi-step logic)", "proofwriter"),
+        ("JudgeBench\n(pick the correct answer)", "judgebench"),
+        ("HaluBench faithfulness\n(2,580 items, benchmark labels)", "halubench"),
     ):
-        frame = pd.read_csv(ANALYSIS / f"{dataset}_all_runs.csv")
-        panels[title] = {
-            name: accuracy_by_bin(frame[frame["model"] == model]) for name, model in DECISION_MODELS.items()
-        }
+        panels[title] = {}
+        for name, model in DECISION_MODELS.items():
+            bins = pd.DataFrame(samples[sample]["models"][model]["bins"]).set_index("low")
+            panels[title][name] = bins[bins["n"] >= MIN_BIN_SIZE]
     return panels
 
 
@@ -58,13 +43,15 @@ def draw_calibration(output_dir: pathlib.Path) -> None:
     figure, axes = plt.subplots(1, 3, figsize=(16, 7.2), sharey=True, facecolor=SURFACE)
     for axis, (title, series) in zip(axes, panels.items()):
         axis.set_facecolor(SURFACE)
-        axis.plot([0.4, 1.0], [0.4, 1.0], color=MUTED, linewidth=1.5, linestyle=(0, (4, 4)), zorder=1)
+        axis.plot([0.3, 1.0], [0.3, 1.0], color=MUTED, linewidth=1.5, linestyle=(0, (4, 4)), zorder=1)
         for name, table in series.items():
+            low, high = zip(*table["accuracy_ci95_wilson"])
+            axis.vlines(table["mean_confidence"], low, high, color=COLORS[name], linewidth=1.5, alpha=0.45, zorder=2)
             axis.plot(
-                table["confidence"],
+                table["mean_confidence"],
                 table["accuracy"],
                 color=COLORS[name],
-                linewidth=3,
+                linewidth=2,
                 marker="o",
                 markersize=9,
                 zorder=3,
@@ -74,9 +61,9 @@ def draw_calibration(output_dir: pathlib.Path) -> None:
             )
         callouts = []
         for name, table in series.items():
-            band = table.loc[CALLOUT_BIN]
-            if pd.notna(band["accuracy"]):
-                callouts.append((band["accuracy"], name, int(band["num_answers"])))
+            if CALLOUT_BIN in table.index:
+                band = table.loc[CALLOUT_BIN]
+                callouts.append((band["accuracy"], name, int(band["n"])))
         axis.text(0.08, -0.27, "95% to under 99% confidence", transform=axis.transAxes, fontsize=13, color=MUTED)
         for row, (accuracy, name, num_answers) in enumerate(sorted(callouts, reverse=True)):
             y = -0.38 - 0.09 * row
@@ -104,7 +91,7 @@ def draw_calibration(output_dir: pathlib.Path) -> None:
         axis.set_xlabel("Mean confidence", color=MUTED, labelpad=8)
         axis.set_xlim(0.38, 1.02)
         axis.set_xticks([0.4, 0.6, 0.8, 1.0], ["40%", "60%", "80%", "100%"], color=MUTED)
-        axis.set_ylim(0.38, 1.06)
+        axis.set_ylim(0.24, 1.06)
         axis.set_yticks([0.5, 0.75, 1.0], ["50%", "75%", "100%"], color=MUTED)
         axis.grid(axis="y", color=GRID, linewidth=1)
         axis.tick_params(length=0)
@@ -127,11 +114,11 @@ def draw_calibration(output_dir: pathlib.Path) -> None:
     figure.text(
         0.045,
         0.895,
-        "Each bin has at least 15 answers. The dashed line marks perfect calibration.",
+        "Accuracy in each confidence bin with at least 15 answers. Bars are 95% intervals. Dashes mark calibration.",
         fontsize=15,
         color=MUTED,
     )
-    figure.subplots_adjust(left=0.07, right=0.985, top=0.76, bottom=0.31, wspace=0.08)
+    figure.subplots_adjust(left=0.07, right=0.975, top=0.76, bottom=0.31, wspace=0.16)
     figure.savefig(output_dir / "calibration.png", dpi=120, facecolor=SURFACE)
     plt.close(figure)
 
