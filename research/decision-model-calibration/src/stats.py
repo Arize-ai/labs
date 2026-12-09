@@ -45,6 +45,46 @@ def cluster_bootstrap_mean_interval(frame: pd.DataFrame, column: str, *, num_res
     return [round(float(np.quantile(means, 0.025)), 4), round(float(np.quantile(means, 0.975)), 4)]
 
 
+def cluster_bootstrap_ratio_interval(
+    frame: pd.DataFrame, *, numerator: str, denominator: str, num_resamples: int, seed: int
+) -> list[float] | None:
+    """Returns the 95% interval of sum(numerator) / sum(denominator), resampling whole clusters.
+
+    Use it for a rate whose denominator changes between resamples, such as wrong answers among confident ones.
+    Returns None when the denominator is zero. When the numerator is zero in every cluster, the interval is
+    [0, 0], so report a Wilson interval instead.
+    """
+    per_cluster = frame.groupby("cluster")[[numerator, denominator]].sum().to_numpy(dtype=float)
+    if not per_cluster[:, 1].sum():
+        return None
+    rng = np.random.default_rng(seed)
+    indices = rng.integers(0, len(per_cluster), size=(num_resamples, len(per_cluster)))
+    sums = per_cluster[indices].sum(axis=1)
+    ratios = sums[sums[:, 1] > 0, 0] / sums[sums[:, 1] > 0, 1]
+    return [round(float(np.quantile(ratios, 0.025)), 4), round(float(np.quantile(ratios, 0.975)), 4)]
+
+
+def calibration_error_if_calibrated(
+    confidence: np.ndarray, *, num_simulations: int, seed: int, num_bins: int = 10
+) -> dict[str, float]:
+    """Returns the calibration error that a perfectly calibrated model would score on these confidences.
+
+    Each simulation draws every answer as correct with a probability equal to its confidence, then measures the
+    expected calibration error the same way as `expected_calibration_error`. The estimate is above zero on a
+    finite sample even when the model is calibrated, so compare a measured error with this range. The draws are
+    independent, so the range is slightly narrow for clustered items.
+    """
+    bins = np.clip((confidence * num_bins).astype(int), 0, num_bins - 1)
+    membership = np.zeros((len(confidence), num_bins))
+    membership[np.arange(len(confidence)), bins] = 1.0
+    confidence_totals = np.bincount(bins, weights=confidence, minlength=num_bins)
+    rng = np.random.default_rng(seed)
+    draws = rng.random((num_simulations, len(confidence))) < confidence
+    gaps = np.abs(draws.astype(float) @ membership - confidence_totals)
+    errors = gaps.sum(axis=1) / len(confidence)
+    return {"mean": round(float(errors.mean()), 4), "p95": round(float(np.quantile(errors, 0.95)), 4)}
+
+
 def fisher_exact_p(*, first: Counts, second: Counts) -> float:
     """Returns the two-sided p-value."""
     table = [[first[0], first[1] - first[0]], [second[0], second[1] - second[0]]]

@@ -22,6 +22,7 @@ from src.study import (
     faithfulness,
     figures,
     order_bias,
+    reliability,
     repeats,
     second_sample,
     significance,
@@ -39,6 +40,7 @@ ANALYSES = [
     repeats,
     second_sample,
     stability,
+    reliability,
 ]
 CHECKS = pathlib.Path("checks")
 RESULTS_REPO = "arize-ai/labs-decision-model-calibration"
