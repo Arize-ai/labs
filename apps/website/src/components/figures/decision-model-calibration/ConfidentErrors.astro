@@ -41,7 +41,7 @@ const panels = groups.map(({ id, label }) => ({
       hi: 100 * hi,
       display: `${wrong} of ${n.toLocaleString("en-US")}`,
       tone: "tone" in model ? model.tone : ("muted" as const),
-      tip: `${model.label}, ${label.split(",")[0]}\n${wrong} wrong of ${n.toLocaleString("en-US")} judgments at 95% or higher (${value.toFixed(1)}%)\n95% interval ${(100 * lo).toFixed(1)}% to ${(100 * hi).toFixed(1)}%\n${n.toLocaleString("en-US")} of ${answered.toLocaleString("en-US")} judgments cleared the cutoff`,
+      tip: `${model.label}, ${label.split(",")[0]}\n${wrong} wrong of ${n.toLocaleString("en-US")} answers at 95% or higher (${value.toFixed(1)}%)\n95% interval ${(100 * lo).toFixed(1)}% to ${(100 * hi).toFixed(1)}%\n${n.toLocaleString("en-US")} of ${answered.toLocaleString("en-US")} answers cleared the cutoff`,
     };
   }),
 }));
@@ -49,7 +49,7 @@ const panels = groups.map(({ id, label }) => ({
 const percent = (value: number) => `${value}%`;
 ---
 
-<Figure title="Wrong among judgments at 95% confidence or higher">
+<Figure title="Wrong among answers at 95% confidence or higher">
   <div class="confident-errors">
     {panels.map(({ label, rows }) => (
       <section aria-label={label}>
@@ -59,11 +59,11 @@ const percent = (value: number) => `${value}%`;
     ))}
   </div>
   <Fragment slot="caption">
-    Luna's 95% was wrong about one time in six on ProofWriter and JudgeBench, and one time in eight on
-    HaluBench. Gemini and Jev were wrong 0% to 7% of the time at the same cutoff. Each point is the share of
-    a model's judgments at 95% confidence or higher that disagreed with the benchmark label; the count
-    beside it is wrong of confident. Lines are 95% Wilson intervals. Hover over or focus a row for how
-    many judgments cleared the cutoff.
+    Luna was wrong on about one in six of its confident answers on ProofWriter and JudgeBench, and about one
+    in eight on HaluBench. Gemini and Jev were wrong on 0% to 3%, except for Jev on HaluBench at 7%, where some
+    of the benchmark's labels look wrong. Each point is the share of a model's answers at 95% confidence or
+    higher that disagreed with the benchmark label. The count beside each point is wrong answers out of confident
+    answers. Lines are 95% Wilson intervals. Hover over or focus a row for how many answers cleared the cutoff.
   </Fragment>
 </Figure>
 

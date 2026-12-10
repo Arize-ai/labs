@@ -20,8 +20,9 @@ const models = [
 
 const benchmarks = [
   { id: "proofwriter", label: "ProofWriter", name: "ProofWriter, 540 questions" },
-  { id: "judgebench", label: "JudgeBench", name: "JudgeBench, 1,240 judgments" },
+  { id: "judgebench", label: "JudgeBench", name: "JudgeBench, 1,240 answers" },
   { id: "halubench", label: "HaluBench", name: "HaluBench, 2,580 items" },
+  { id: "halubench_excluding_disputed_labels", label: "HaluBench, 202 disputed items left out", name: "HaluBench without the 202 disputed items, 2,378 items" },
 ] as const;
 
 const pct = (value: number) => `${(100 * value).toFixed(0)}%`;
@@ -100,10 +101,11 @@ const panels = benchmarks.map(({ id, label, name }) => ({
   <Fragment slot="caption">
     On ProofWriter and JudgeBench, Jev's and Gemini's accuracy tracked their confidence at every level. Luna's sat
     below the dashed diagonal, where a calibrated model's points fall, at every level above 60%. On HaluBench all
-    three fall below it, mostly on items whose benchmark label Opus and Sol both reject. Each point is one
-    confidence bin (50% to 60%, ..., 95% to 99%, 99% and up) at its judgments' mean confidence and accuracy. Bins
-    with fewer than 15 judgments are left out. Lines are 95% Wilson intervals. Calibration error is the average
-    gap between confidence and accuracy over 10 equal-width bins. Hover over or focus a point for its counts.
+    three fall below it. The fourth view leaves out 202 HaluBench items whose label Opus and Sol both reject,
+    which moves Jev and Gemini back toward the diagonal. Each point is one confidence bin (50% to 60%, ..., 95% to 99%, 99% and up) at its
+    answers' mean confidence and accuracy. Bins with fewer than 15 answers are left out. Lines are 95% Wilson
+    intervals. Calibration error is the average gap between confidence and accuracy over 10 equal-width bins.
+    Hover over or focus a point for its counts.
   </Fragment>
 </Figure>
 

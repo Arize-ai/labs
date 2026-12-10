@@ -14,8 +14,8 @@ const panels = tasks.map(({ id, label }) => {
   const { luna, "luna-llm-none": reasoningOff, "luna-llm": highReasoning } = reliability.samples[id].models;
   const conditions = [
     condition("Decisions API", luna),
-    condition("Reasoning off", reasoningOff),
-    { ...condition("High reasoning", highReasoning), tone: "accent" as const },
+    condition("LLM, reasoning off", reasoningOff),
+    { ...condition("LLM, high reasoning", highReasoning), tone: "accent" as const },
   ];
 
   return {
@@ -24,7 +24,7 @@ const panels = tasks.map(({ id, label }) => {
     accuracy: conditions.map(({ label, accuracy, tone }) => bar(label, 100 * accuracy, tone)),
     coverage: conditions.map(({ label, confident, n, wrong, tone }) => ({
       ...bar(label, (100 * confident) / n, tone),
-      tip: `${label}\n${confident.toLocaleString("en-US")} of ${n.toLocaleString("en-US")} judgments at 95% or higher\n${wrong} of those were wrong (${((100 * wrong) / confident).toFixed(1)}%)`,
+      tip: `${label}\n${confident.toLocaleString("en-US")} of ${n.toLocaleString("en-US")} answers at 95% or higher\n${wrong} of those were wrong (${((100 * wrong) / confident).toFixed(1)}%)`,
     })),
   };
 });
@@ -43,7 +43,7 @@ function bar(label: string, value: number, tone?: "accent") {
 const percent = (value: number) => `${value}%`;
 ---
 
-<Figure title="Luna through the Decisions API and as a text model">
+<Figure title="Luna through the Decisions API and as an LLM">
   <VariantControl label="Benchmark" options={tasks.map(({ id, label }) => ({ id, label }))} />
   <div data-variants>
     {panels.map(({ id, accuracy, coverage }, index) => (
@@ -52,19 +52,19 @@ const percent = (value: number) => `${value}%`;
           <p class="eyebrow">Accuracy</p>
           <BarList rows={accuracy} max={100} ticks={[0, 25, 50, 75, 100]} tickFormat={percent} />
         </section>
-        <section aria-label="Share of judgments at 95% confidence or higher">
-          <p class="eyebrow">Judgments at 95% confidence or higher</p>
+        <section aria-label="Share of answers at 95% confidence or higher">
+          <p class="eyebrow">Answers at 95% confidence or higher</p>
           <BarList rows={coverage} max={100} ticks={[0, 25, 50, 75, 100]} tickFormat={percent} />
         </section>
       </div>
     ))}
   </div>
   <Fragment slot="caption">
-    High reasoning raised Luna's ProofWriter accuracy from 66% to 98%. As a text model, in either setting, it
-    put 95% or more on 84% to 100% of its judgments, so a 95% cutoff sends little to review. The text model
-    reports its own confidence. The Decisions API returns a label probability. Hover over or focus a bar in
-    the lower chart for how many confident judgments were wrong. All three configurations answered the same
-    items, including all 2,580 on HaluBench.
+    With reasoning off, the Luna LLM was within 1 point of the Decisions API's accuracy on ProofWriter and
+    HaluBench, and 6 points ahead on JudgeBench. High reasoning raised its ProofWriter accuracy from 67% to 98%. In either setting, the LLM put 95% or more on 84% to 100% of its
+    answers, so a 95% cutoff sends little to review. The LLM reports its own confidence. The Decisions API
+    returns a label probability. Hover over or focus a bar in the lower chart for how many confident answers
+    were wrong. All three configurations answered the same items, including all 2,580 on HaluBench.
   </Fragment>
 </Figure>
 

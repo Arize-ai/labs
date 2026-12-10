@@ -25,17 +25,17 @@ const rows = conditions.map(({ label, run, shape, tone, note }) => {
     value,
     display: `${Math.round(value)}%`,
     tone,
-    tip: `${label}\n${note}\nPicked the first response in ${value.toFixed(1)}% of 1,240 judgments\nChanged its verdict on ${flipped} of 620 pairs when the responses swapped`,
+    tip: `${label}\n${note}\nPicked the first response in ${value.toFixed(1)}% of 1,240 answers\nChanged its verdict on ${flipped} of 620 pairs when the responses swapped`,
   };
 });
 ---
 
-<Figure title="How often each judge picked the first response on JudgeBench">
+<Figure title="How often each model picked the first response on JudgeBench">
   <BarList rows={rows} max={100} ticks={[0, 25, 50, 75, 100]} tickFormat={(value) => `${value}%`} />
   <Fragment slot="caption">
     Luna picked whichever response came first 74% of the time. Renaming the labels didn't change that.
     Listing option B before option A, with the responses left in place, brought it to 50%. The correct
-    response is first in exactly half of the 1,240 judgments, because every pair appears in both orders.
+    response is first in exactly half of the 1,240 answers, because every pair appears in both orders.
     Hover over or focus a bar for how many pairs changed verdict when the order swapped.
   </Fragment>
 </Figure>
