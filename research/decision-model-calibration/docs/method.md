@@ -62,13 +62,15 @@ The results files record the model ID returned by the provider, or the requested
 
 The Jev, Luna, Opus 5.5, and Sol 6.1 runs are from November 26, 2026. The Gemini runs, the Luna text-model runs,
 and the repeats are from November 28, 2026. The second HaluBench sample ran on November 29, 2026.
+The Luna LLM runs on the second HaluBench sample, and a repeat of Luna's Decisions API on that sample, are from
+December 10, 2026 (UTC).
 
 ## Runs
 
 | Run | Models | Datasets | What changes |
 | --- | --- | --- | --- |
-| `<model>` | All | All. Only the decision models, `opus-5.5`, and `sol-6.1` answer `halubench-extra`. | Uses the standard prompt and answer order. |
-| `<model>-rep2` | Decision models | `proofwriter`, `judgebench` | Repeats the main run. |
+| `<model>` | All | All | Uses the standard prompt and answer order. |
+| `<model>-rep2` | Decision models | `proofwriter`, `judgebench`. `luna` also repeats `halubench-extra`. | Repeats the main run. |
 | `<model>-dropin` | Decision models | `proofwriter`, `judgebench` | Uses the full prompt as input, a generic question, and labels without descriptions. |
 | `<model>-reversed` | Decision models | `judgebench` | Lists option B before option A and keeps the input text the same. |
 | `<model>-xy` | Decision models | `judgebench` | Renames the responses and labels to X and Y. |
@@ -151,8 +153,8 @@ The study doesn't use an LLM's token probabilities, and it doesn't prompt a deci
 ### Full-range calibration
 
 `analysis/reliability.json` scores every model's main run in each reliability bin and at each cutoff. It pools
-the two HaluBench samples and also reports the first sample alone, which is the only sample the Luna LLM runs
-answered.
+the two HaluBench samples and also reports the first sample alone, which is the sample with label-only
+repeats.
 
 - Accuracy in a bin has a Wilson interval. The error rate at a cutoff has a Wilson interval and a bootstrap
   interval that resamples clusters. When no answer at a cutoff is wrong, the bootstrap interval is zero wide,
@@ -166,6 +168,13 @@ answered.
 This analysis was added on December 9, 2026, after the results were known. It's descriptive and adds no tests.
 
 ### Second HaluBench sample
+
+The plan below has no Luna LLM runs on the second sample. The study added a main run of `luna-llm` and
+`luna-llm-none` on December 10, 2026, so that the comparison of Luna's three configurations uses the same
+2,580 items as the other models. These runs aren't part of the planned tests. On the same day, a repeat of
+Luna's Decisions API returned the label and the probabilities of the November 29 run on all 1,980 items
+(`analysis/stability.json`). Luna's Decisions API also repeats its answers exactly on the other benchmarks,
+so the repeat shows no change in `gpt-6-luna` between the two dates.
 
 The [second sample analysis plan](plans/second_sample.md) specifies Fisher tests on confident errors and
 McNemar tests on paired accuracy. The two planned Fisher families each use a separate Holm adjustment
@@ -195,7 +204,8 @@ The checks also verify that the ProofWriter analysis groups questions by theory.
 - The public benchmarks might appear in model training data.
 - JudgeBench inference groups the two orderings of each response pair. It treats different pairs as independent,
   although some share an underlying question.
-- The study covers one version per model and three days of runs.
+- The study covers one version per model and three days of runs in November 2026, plus the Luna runs of
+  December 10.
 - With five calls on a two-label task, agreement with the majority label has three possible values. The
   repeats use each API's default sampling.
 - Each dataset has one task framing, plus the LLM-judge prompt form. The study didn't tune prompts or thresholds.

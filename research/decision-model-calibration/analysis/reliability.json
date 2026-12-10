@@ -4705,6 +4705,476 @@
               ]
             }
           }
+        },
+        "luna-llm": {
+          "kind": "llm",
+          "confidence": "self-reported",
+          "n": 2580,
+          "num_failed_calls": 0,
+          "accuracy": 0.834884,
+          "mean_confidence": 0.982461,
+          "mean_confidence_minus_accuracy": {
+            "value": 0.147578,
+            "ci95": [
+              0.1338,
+              0.1612
+            ]
+          },
+          "calibration_error": {
+            "value": 0.1478,
+            "if_calibrated": {
+              "mean": 0.003,
+              "p95": 0.0059
+            }
+          },
+          "brier_score": 0.155093,
+          "num_distinct_confidences": 22,
+          "bins": [
+            {
+              "low": 0.0,
+              "high": 0.5,
+              "n": 0,
+              "num_wrong": 0,
+              "mean_confidence": null,
+              "expected_wrong_if_calibrated": 0.0,
+              "accuracy": null,
+              "accuracy_ci95_wilson": null
+            },
+            {
+              "low": 0.5,
+              "high": 0.6,
+              "n": 0,
+              "num_wrong": 0,
+              "mean_confidence": null,
+              "expected_wrong_if_calibrated": 0.0,
+              "accuracy": null,
+              "accuracy_ci95_wilson": null
+            },
+            {
+              "low": 0.6,
+              "high": 0.7,
+              "n": 1,
+              "num_wrong": 0,
+              "mean_confidence": 0.69,
+              "expected_wrong_if_calibrated": 0.31,
+              "accuracy": 1.0,
+              "accuracy_ci95_wilson": [
+                0.2065,
+                1.0
+              ]
+            },
+            {
+              "low": 0.7,
+              "high": 0.8,
+              "n": 4,
+              "num_wrong": 3,
+              "mean_confidence": 0.755,
+              "expected_wrong_if_calibrated": 0.98,
+              "accuracy": 0.25,
+              "accuracy_ci95_wilson": [
+                0.0456,
+                0.6994
+              ]
+            },
+            {
+              "low": 0.8,
+              "high": 0.9,
+              "n": 58,
+              "num_wrong": 24,
+              "mean_confidence": 0.866552,
+              "expected_wrong_if_calibrated": 7.74,
+              "accuracy": 0.586207,
+              "accuracy_ci95_wilson": [
+                0.458,
+                0.7037
+              ]
+            },
+            {
+              "low": 0.9,
+              "high": 0.95,
+              "n": 126,
+              "num_wrong": 57,
+              "mean_confidence": 0.923016,
+              "expected_wrong_if_calibrated": 9.7,
+              "accuracy": 0.547619,
+              "accuracy_ci95_wilson": [
+                0.4606,
+                0.6318
+              ]
+            },
+            {
+              "low": 0.95,
+              "high": 0.99,
+              "n": 336,
+              "num_wrong": 146,
+              "mean_confidence": 0.974673,
+              "expected_wrong_if_calibrated": 8.51,
+              "accuracy": 0.565476,
+              "accuracy_ci95_wilson": [
+                0.512,
+                0.6174
+              ]
+            },
+            {
+              "low": 0.99,
+              "high": 1.0,
+              "n": 2055,
+              "num_wrong": 196,
+              "mean_confidence": 0.991236,
+              "expected_wrong_if_calibrated": 18.01,
+              "accuracy": 0.904623,
+              "accuracy_ci95_wilson": [
+                0.8912,
+                0.9166
+              ]
+            }
+          ],
+          "at_or_above": {
+            "0.5": {
+              "n": 2580,
+              "num_wrong": 426,
+              "mean_confidence": 0.982461,
+              "expected_wrong_if_calibrated": 45.25,
+              "share_of_answers": 1.0,
+              "error_rate": 0.165116,
+              "error_rate_ci95_wilson": [
+                0.1513,
+                0.1799
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.1508,
+                0.1791
+              ]
+            },
+            "0.6": {
+              "n": 2580,
+              "num_wrong": 426,
+              "mean_confidence": 0.982461,
+              "expected_wrong_if_calibrated": 45.25,
+              "share_of_answers": 1.0,
+              "error_rate": 0.165116,
+              "error_rate_ci95_wilson": [
+                0.1513,
+                0.1799
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.1508,
+                0.1791
+              ]
+            },
+            "0.7": {
+              "n": 2579,
+              "num_wrong": 426,
+              "mean_confidence": 0.982575,
+              "expected_wrong_if_calibrated": 44.94,
+              "share_of_answers": 0.999612,
+              "error_rate": 0.16518,
+              "error_rate_ci95_wilson": [
+                0.1513,
+                0.18
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.1509,
+                0.1792
+              ]
+            },
+            "0.8": {
+              "n": 2575,
+              "num_wrong": 423,
+              "mean_confidence": 0.982928,
+              "expected_wrong_if_calibrated": 43.96,
+              "share_of_answers": 0.998062,
+              "error_rate": 0.164272,
+              "error_rate_ci95_wilson": [
+                0.1505,
+                0.1791
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.1503,
+                0.1779
+              ]
+            },
+            "0.9": {
+              "n": 2517,
+              "num_wrong": 399,
+              "mean_confidence": 0.98561,
+              "expected_wrong_if_calibrated": 36.22,
+              "share_of_answers": 0.975581,
+              "error_rate": 0.158522,
+              "error_rate_ci95_wilson": [
+                0.1448,
+                0.1733
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.1445,
+                0.1725
+              ]
+            },
+            "0.95": {
+              "n": 2391,
+              "num_wrong": 342,
+              "mean_confidence": 0.988908,
+              "expected_wrong_if_calibrated": 26.52,
+              "share_of_answers": 0.926744,
+              "error_rate": 0.143036,
+              "error_rate_ci95_wilson": [
+                0.1296,
+                0.1576
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.1293,
+                0.1567
+              ]
+            },
+            "0.99": {
+              "n": 2055,
+              "num_wrong": 196,
+              "mean_confidence": 0.991236,
+              "expected_wrong_if_calibrated": 18.01,
+              "share_of_answers": 0.796512,
+              "error_rate": 0.0953771,
+              "error_rate_ci95_wilson": [
+                0.0834,
+                0.1088
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.0825,
+                0.1078
+              ]
+            }
+          }
+        },
+        "luna-llm-none": {
+          "kind": "llm",
+          "confidence": "self-reported",
+          "n": 2580,
+          "num_failed_calls": 0,
+          "accuracy": 0.75,
+          "mean_confidence": 0.987791,
+          "mean_confidence_minus_accuracy": {
+            "value": 0.237791,
+            "ci95": [
+              0.222,
+              0.2547
+            ]
+          },
+          "calibration_error": {
+            "value": 0.2379,
+            "if_calibrated": {
+              "mean": 0.0018,
+              "p95": 0.0044
+            }
+          },
+          "brier_score": 0.242584,
+          "num_distinct_confidences": 11,
+          "bins": [
+            {
+              "low": 0.0,
+              "high": 0.5,
+              "n": 0,
+              "num_wrong": 0,
+              "mean_confidence": null,
+              "expected_wrong_if_calibrated": 0.0,
+              "accuracy": null,
+              "accuracy_ci95_wilson": null
+            },
+            {
+              "low": 0.5,
+              "high": 0.6,
+              "n": 0,
+              "num_wrong": 0,
+              "mean_confidence": null,
+              "expected_wrong_if_calibrated": 0.0,
+              "accuracy": null,
+              "accuracy_ci95_wilson": null
+            },
+            {
+              "low": 0.6,
+              "high": 0.7,
+              "n": 0,
+              "num_wrong": 0,
+              "mean_confidence": null,
+              "expected_wrong_if_calibrated": 0.0,
+              "accuracy": null,
+              "accuracy_ci95_wilson": null
+            },
+            {
+              "low": 0.7,
+              "high": 0.8,
+              "n": 0,
+              "num_wrong": 0,
+              "mean_confidence": null,
+              "expected_wrong_if_calibrated": 0.0,
+              "accuracy": null,
+              "accuracy_ci95_wilson": null
+            },
+            {
+              "low": 0.8,
+              "high": 0.9,
+              "n": 1,
+              "num_wrong": 0,
+              "mean_confidence": 0.89,
+              "expected_wrong_if_calibrated": 0.11,
+              "accuracy": 1.0,
+              "accuracy_ci95_wilson": [
+                0.2065,
+                1.0
+              ]
+            },
+            {
+              "low": 0.9,
+              "high": 0.95,
+              "n": 31,
+              "num_wrong": 19,
+              "mean_confidence": 0.930968,
+              "expected_wrong_if_calibrated": 2.14,
+              "accuracy": 0.387097,
+              "accuracy_ci95_wilson": [
+                0.2373,
+                0.5618
+              ]
+            },
+            {
+              "low": 0.95,
+              "high": 0.99,
+              "n": 372,
+              "num_wrong": 167,
+              "mean_confidence": 0.975672,
+              "expected_wrong_if_calibrated": 9.05,
+              "accuracy": 0.551075,
+              "accuracy_ci95_wilson": [
+                0.5003,
+                0.6008
+              ]
+            },
+            {
+              "low": 0.99,
+              "high": 1.0,
+              "n": 2176,
+              "num_wrong": 459,
+              "mean_confidence": 0.990717,
+              "expected_wrong_if_calibrated": 20.2,
+              "accuracy": 0.789062,
+              "accuracy_ci95_wilson": [
+                0.7714,
+                0.8057
+              ]
+            }
+          ],
+          "at_or_above": {
+            "0.5": {
+              "n": 2580,
+              "num_wrong": 645,
+              "mean_confidence": 0.987791,
+              "expected_wrong_if_calibrated": 31.5,
+              "share_of_answers": 1.0,
+              "error_rate": 0.25,
+              "error_rate_ci95_wilson": [
+                0.2337,
+                0.2671
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.2341,
+                0.2671
+              ]
+            },
+            "0.6": {
+              "n": 2580,
+              "num_wrong": 645,
+              "mean_confidence": 0.987791,
+              "expected_wrong_if_calibrated": 31.5,
+              "share_of_answers": 1.0,
+              "error_rate": 0.25,
+              "error_rate_ci95_wilson": [
+                0.2337,
+                0.2671
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.2341,
+                0.2671
+              ]
+            },
+            "0.7": {
+              "n": 2580,
+              "num_wrong": 645,
+              "mean_confidence": 0.987791,
+              "expected_wrong_if_calibrated": 31.5,
+              "share_of_answers": 1.0,
+              "error_rate": 0.25,
+              "error_rate_ci95_wilson": [
+                0.2337,
+                0.2671
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.2341,
+                0.2671
+              ]
+            },
+            "0.8": {
+              "n": 2580,
+              "num_wrong": 645,
+              "mean_confidence": 0.987791,
+              "expected_wrong_if_calibrated": 31.5,
+              "share_of_answers": 1.0,
+              "error_rate": 0.25,
+              "error_rate_ci95_wilson": [
+                0.2337,
+                0.2671
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.2341,
+                0.2671
+              ]
+            },
+            "0.9": {
+              "n": 2579,
+              "num_wrong": 645,
+              "mean_confidence": 0.987829,
+              "expected_wrong_if_calibrated": 31.39,
+              "share_of_answers": 0.999612,
+              "error_rate": 0.250097,
+              "error_rate_ci95_wilson": [
+                0.2338,
+                0.2672
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.2343,
+                0.2671
+              ]
+            },
+            "0.95": {
+              "n": 2548,
+              "num_wrong": 626,
+              "mean_confidence": 0.98852,
+              "expected_wrong_if_calibrated": 29.25,
+              "share_of_answers": 0.987597,
+              "error_rate": 0.245683,
+              "error_rate_ci95_wilson": [
+                0.2294,
+                0.2628
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.2299,
+                0.2624
+              ]
+            },
+            "0.99": {
+              "n": 2176,
+              "num_wrong": 459,
+              "mean_confidence": 0.990717,
+              "expected_wrong_if_calibrated": 20.2,
+              "share_of_answers": 0.843411,
+              "error_rate": 0.210938,
+              "error_rate_ci95_wilson": [
+                0.1943,
+                0.2286
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.1939,
+                0.2282
+              ]
+            }
+          }
         }
       }
     },
@@ -7181,6 +7651,476 @@
               ]
             }
           }
+        },
+        "luna-llm": {
+          "kind": "llm",
+          "confidence": "self-reported",
+          "n": 2378,
+          "num_failed_calls": 0,
+          "accuracy": 0.897393,
+          "mean_confidence": 0.983364,
+          "mean_confidence_minus_accuracy": {
+            "value": 0.0859714,
+            "ci95": [
+              0.0733,
+              0.0982
+            ]
+          },
+          "calibration_error": {
+            "value": 0.0862,
+            "if_calibrated": {
+              "mean": 0.003,
+              "p95": 0.0059
+            }
+          },
+          "brier_score": 0.0952083,
+          "num_distinct_confidences": 22,
+          "bins": [
+            {
+              "low": 0.0,
+              "high": 0.5,
+              "n": 0,
+              "num_wrong": 0,
+              "mean_confidence": null,
+              "expected_wrong_if_calibrated": 0.0,
+              "accuracy": null,
+              "accuracy_ci95_wilson": null
+            },
+            {
+              "low": 0.5,
+              "high": 0.6,
+              "n": 0,
+              "num_wrong": 0,
+              "mean_confidence": null,
+              "expected_wrong_if_calibrated": 0.0,
+              "accuracy": null,
+              "accuracy_ci95_wilson": null
+            },
+            {
+              "low": 0.6,
+              "high": 0.7,
+              "n": 1,
+              "num_wrong": 0,
+              "mean_confidence": 0.69,
+              "expected_wrong_if_calibrated": 0.31,
+              "accuracy": 1.0,
+              "accuracy_ci95_wilson": [
+                0.2065,
+                1.0
+              ]
+            },
+            {
+              "low": 0.7,
+              "high": 0.8,
+              "n": 4,
+              "num_wrong": 3,
+              "mean_confidence": 0.755,
+              "expected_wrong_if_calibrated": 0.98,
+              "accuracy": 0.25,
+              "accuracy_ci95_wilson": [
+                0.0456,
+                0.6994
+              ]
+            },
+            {
+              "low": 0.8,
+              "high": 0.9,
+              "n": 42,
+              "num_wrong": 17,
+              "mean_confidence": 0.865476,
+              "expected_wrong_if_calibrated": 5.65,
+              "accuracy": 0.595238,
+              "accuracy_ci95_wilson": [
+                0.4449,
+                0.7296
+              ]
+            },
+            {
+              "low": 0.9,
+              "high": 0.95,
+              "n": 114,
+              "num_wrong": 45,
+              "mean_confidence": 0.923333,
+              "expected_wrong_if_calibrated": 8.74,
+              "accuracy": 0.605263,
+              "accuracy_ci95_wilson": [
+                0.5135,
+                0.6902
+              ]
+            },
+            {
+              "low": 0.95,
+              "high": 0.99,
+              "n": 278,
+              "num_wrong": 92,
+              "mean_confidence": 0.974892,
+              "expected_wrong_if_calibrated": 6.98,
+              "accuracy": 0.669065,
+              "accuracy_ci95_wilson": [
+                0.6118,
+                0.7217
+              ]
+            },
+            {
+              "low": 0.99,
+              "high": 1.0,
+              "n": 1939,
+              "num_wrong": 87,
+              "mean_confidence": 0.991284,
+              "expected_wrong_if_calibrated": 16.9,
+              "accuracy": 0.955132,
+              "accuracy_ci95_wilson": [
+                0.945,
+                0.9635
+              ]
+            }
+          ],
+          "at_or_above": {
+            "0.5": {
+              "n": 2378,
+              "num_wrong": 244,
+              "mean_confidence": 0.983364,
+              "expected_wrong_if_calibrated": 39.56,
+              "share_of_answers": 1.0,
+              "error_rate": 0.102607,
+              "error_rate_ci95_wilson": [
+                0.091,
+                0.1155
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.09,
+                0.1148
+              ]
+            },
+            "0.6": {
+              "n": 2378,
+              "num_wrong": 244,
+              "mean_confidence": 0.983364,
+              "expected_wrong_if_calibrated": 39.56,
+              "share_of_answers": 1.0,
+              "error_rate": 0.102607,
+              "error_rate_ci95_wilson": [
+                0.091,
+                0.1155
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.09,
+                0.1148
+              ]
+            },
+            "0.7": {
+              "n": 2377,
+              "num_wrong": 244,
+              "mean_confidence": 0.983488,
+              "expected_wrong_if_calibrated": 39.25,
+              "share_of_answers": 0.999579,
+              "error_rate": 0.10265,
+              "error_rate_ci95_wilson": [
+                0.0911,
+                0.1155
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.09,
+                0.1149
+              ]
+            },
+            "0.8": {
+              "n": 2373,
+              "num_wrong": 241,
+              "mean_confidence": 0.983873,
+              "expected_wrong_if_calibrated": 38.27,
+              "share_of_answers": 0.997897,
+              "error_rate": 0.101559,
+              "error_rate_ci95_wilson": [
+                0.09,
+                0.1144
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.0886,
+                0.1136
+              ]
+            },
+            "0.9": {
+              "n": 2331,
+              "num_wrong": 224,
+              "mean_confidence": 0.986006,
+              "expected_wrong_if_calibrated": 32.62,
+              "share_of_answers": 0.980235,
+              "error_rate": 0.0960961,
+              "error_rate_ci95_wilson": [
+                0.0848,
+                0.1087
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.0837,
+                0.1082
+              ]
+            },
+            "0.95": {
+              "n": 2217,
+              "num_wrong": 179,
+              "mean_confidence": 0.989229,
+              "expected_wrong_if_calibrated": 23.88,
+              "share_of_answers": 0.932296,
+              "error_rate": 0.0807397,
+              "error_rate_ci95_wilson": [
+                0.0701,
+                0.0928
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.069,
+                0.0921
+              ]
+            },
+            "0.99": {
+              "n": 1939,
+              "num_wrong": 87,
+              "mean_confidence": 0.991284,
+              "expected_wrong_if_calibrated": 16.9,
+              "share_of_answers": 0.815391,
+              "error_rate": 0.0448685,
+              "error_rate_ci95_wilson": [
+                0.0365,
+                0.055
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.0352,
+                0.0546
+              ]
+            }
+          }
+        },
+        "luna-llm-none": {
+          "kind": "llm",
+          "confidence": "self-reported",
+          "n": 2378,
+          "num_failed_calls": 0,
+          "accuracy": 0.799832,
+          "mean_confidence": 0.988011,
+          "mean_confidence_minus_accuracy": {
+            "value": 0.188179,
+            "ci95": [
+              0.1725,
+              0.2039
+            ]
+          },
+          "calibration_error": {
+            "value": 0.1883,
+            "if_calibrated": {
+              "mean": 0.0019,
+              "p95": 0.0045
+            }
+          },
+          "brier_score": 0.194162,
+          "num_distinct_confidences": 11,
+          "bins": [
+            {
+              "low": 0.0,
+              "high": 0.5,
+              "n": 0,
+              "num_wrong": 0,
+              "mean_confidence": null,
+              "expected_wrong_if_calibrated": 0.0,
+              "accuracy": null,
+              "accuracy_ci95_wilson": null
+            },
+            {
+              "low": 0.5,
+              "high": 0.6,
+              "n": 0,
+              "num_wrong": 0,
+              "mean_confidence": null,
+              "expected_wrong_if_calibrated": 0.0,
+              "accuracy": null,
+              "accuracy_ci95_wilson": null
+            },
+            {
+              "low": 0.6,
+              "high": 0.7,
+              "n": 0,
+              "num_wrong": 0,
+              "mean_confidence": null,
+              "expected_wrong_if_calibrated": 0.0,
+              "accuracy": null,
+              "accuracy_ci95_wilson": null
+            },
+            {
+              "low": 0.7,
+              "high": 0.8,
+              "n": 0,
+              "num_wrong": 0,
+              "mean_confidence": null,
+              "expected_wrong_if_calibrated": 0.0,
+              "accuracy": null,
+              "accuracy_ci95_wilson": null
+            },
+            {
+              "low": 0.8,
+              "high": 0.9,
+              "n": 1,
+              "num_wrong": 0,
+              "mean_confidence": 0.89,
+              "expected_wrong_if_calibrated": 0.11,
+              "accuracy": 1.0,
+              "accuracy_ci95_wilson": [
+                0.2065,
+                1.0
+              ]
+            },
+            {
+              "low": 0.9,
+              "high": 0.95,
+              "n": 26,
+              "num_wrong": 14,
+              "mean_confidence": 0.931154,
+              "expected_wrong_if_calibrated": 1.79,
+              "accuracy": 0.461538,
+              "accuracy_ci95_wilson": [
+                0.2876,
+                0.6454
+              ]
+            },
+            {
+              "low": 0.95,
+              "high": 0.99,
+              "n": 321,
+              "num_wrong": 129,
+              "mean_confidence": 0.975576,
+              "expected_wrong_if_calibrated": 7.84,
+              "accuracy": 0.598131,
+              "accuracy_ci95_wilson": [
+                0.5436,
+                0.6503
+              ]
+            },
+            {
+              "low": 0.99,
+              "high": 1.0,
+              "n": 2030,
+              "num_wrong": 333,
+              "mean_confidence": 0.990754,
+              "expected_wrong_if_calibrated": 18.77,
+              "accuracy": 0.835961,
+              "accuracy_ci95_wilson": [
+                0.8192,
+                0.8514
+              ]
+            }
+          ],
+          "at_or_above": {
+            "0.5": {
+              "n": 2378,
+              "num_wrong": 476,
+              "mean_confidence": 0.988011,
+              "expected_wrong_if_calibrated": 28.51,
+              "share_of_answers": 1.0,
+              "error_rate": 0.200168,
+              "error_rate_ci95_wilson": [
+                0.1846,
+                0.2167
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.1846,
+                0.2157
+              ]
+            },
+            "0.6": {
+              "n": 2378,
+              "num_wrong": 476,
+              "mean_confidence": 0.988011,
+              "expected_wrong_if_calibrated": 28.51,
+              "share_of_answers": 1.0,
+              "error_rate": 0.200168,
+              "error_rate_ci95_wilson": [
+                0.1846,
+                0.2167
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.1846,
+                0.2157
+              ]
+            },
+            "0.7": {
+              "n": 2378,
+              "num_wrong": 476,
+              "mean_confidence": 0.988011,
+              "expected_wrong_if_calibrated": 28.51,
+              "share_of_answers": 1.0,
+              "error_rate": 0.200168,
+              "error_rate_ci95_wilson": [
+                0.1846,
+                0.2167
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.1846,
+                0.2157
+              ]
+            },
+            "0.8": {
+              "n": 2378,
+              "num_wrong": 476,
+              "mean_confidence": 0.988011,
+              "expected_wrong_if_calibrated": 28.51,
+              "share_of_answers": 1.0,
+              "error_rate": 0.200168,
+              "error_rate_ci95_wilson": [
+                0.1846,
+                0.2167
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.1846,
+                0.2157
+              ]
+            },
+            "0.9": {
+              "n": 2377,
+              "num_wrong": 476,
+              "mean_confidence": 0.988052,
+              "expected_wrong_if_calibrated": 28.4,
+              "share_of_answers": 0.999579,
+              "error_rate": 0.200252,
+              "error_rate_ci95_wilson": [
+                0.1847,
+                0.2168
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.1846,
+                0.216
+              ]
+            },
+            "0.95": {
+              "n": 2351,
+              "num_wrong": 462,
+              "mean_confidence": 0.988681,
+              "expected_wrong_if_calibrated": 26.61,
+              "share_of_answers": 0.988646,
+              "error_rate": 0.196512,
+              "error_rate_ci95_wilson": [
+                0.181,
+                0.2131
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.181,
+                0.2124
+              ]
+            },
+            "0.99": {
+              "n": 2030,
+              "num_wrong": 333,
+              "mean_confidence": 0.990754,
+              "expected_wrong_if_calibrated": 18.77,
+              "share_of_answers": 0.853659,
+              "error_rate": 0.164039,
+              "error_rate_ci95_wilson": [
+                0.1486,
+                0.1808
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.1486,
+                0.1797
+              ]
+            }
+          }
         }
       }
     },
@@ -7948,6 +8888,476 @@
               "error_rate_ci95_wilson": [
                 0.0126,
                 0.0292
+              ]
+            }
+          }
+        },
+        "luna-llm": {
+          "kind": "llm",
+          "confidence": "self-reported",
+          "n": 2167,
+          "num_failed_calls": 0,
+          "accuracy": 0.956161,
+          "mean_confidence": 0.983992,
+          "mean_confidence_minus_accuracy": {
+            "value": 0.0278311,
+            "ci95": [
+              0.0201,
+              0.036
+            ]
+          },
+          "calibration_error": {
+            "value": 0.0281,
+            "if_calibrated": {
+              "mean": 0.0032,
+              "p95": 0.0063
+            }
+          },
+          "brier_score": 0.038881,
+          "num_distinct_confidences": 22,
+          "bins": [
+            {
+              "low": 0.0,
+              "high": 0.5,
+              "n": 0,
+              "num_wrong": 0,
+              "mean_confidence": null,
+              "expected_wrong_if_calibrated": 0.0,
+              "accuracy": null,
+              "accuracy_ci95_wilson": null
+            },
+            {
+              "low": 0.5,
+              "high": 0.6,
+              "n": 0,
+              "num_wrong": 0,
+              "mean_confidence": null,
+              "expected_wrong_if_calibrated": 0.0,
+              "accuracy": null,
+              "accuracy_ci95_wilson": null
+            },
+            {
+              "low": 0.6,
+              "high": 0.7,
+              "n": 1,
+              "num_wrong": 0,
+              "mean_confidence": 0.69,
+              "expected_wrong_if_calibrated": 0.31,
+              "accuracy": 1.0,
+              "accuracy_ci95_wilson": [
+                0.2065,
+                1.0
+              ]
+            },
+            {
+              "low": 0.7,
+              "high": 0.8,
+              "n": 4,
+              "num_wrong": 3,
+              "mean_confidence": 0.755,
+              "expected_wrong_if_calibrated": 0.98,
+              "accuracy": 0.25,
+              "accuracy_ci95_wilson": [
+                0.0456,
+                0.6994
+              ]
+            },
+            {
+              "low": 0.8,
+              "high": 0.9,
+              "n": 41,
+              "num_wrong": 16,
+              "mean_confidence": 0.865122,
+              "expected_wrong_if_calibrated": 5.53,
+              "accuracy": 0.609756,
+              "accuracy_ci95_wilson": [
+                0.4573,
+                0.7434
+              ]
+            },
+            {
+              "low": 0.9,
+              "high": 0.95,
+              "n": 91,
+              "num_wrong": 29,
+              "mean_confidence": 0.922637,
+              "expected_wrong_if_calibrated": 7.04,
+              "accuracy": 0.681319,
+              "accuracy_ci95_wilson": [
+                0.5799,
+                0.768
+              ]
+            },
+            {
+              "low": 0.95,
+              "high": 0.99,
+              "n": 201,
+              "num_wrong": 33,
+              "mean_confidence": 0.975025,
+              "expected_wrong_if_calibrated": 5.02,
+              "accuracy": 0.835821,
+              "accuracy_ci95_wilson": [
+                0.7784,
+                0.8806
+              ]
+            },
+            {
+              "low": 0.99,
+              "high": 1.0,
+              "n": 1829,
+              "num_wrong": 14,
+              "mean_confidence": 0.991356,
+              "expected_wrong_if_calibrated": 15.81,
+              "accuracy": 0.992346,
+              "accuracy_ci95_wilson": [
+                0.9872,
+                0.9954
+              ]
+            }
+          ],
+          "at_or_above": {
+            "0.5": {
+              "n": 2167,
+              "num_wrong": 95,
+              "mean_confidence": 0.983992,
+              "expected_wrong_if_calibrated": 34.69,
+              "share_of_answers": 1.0,
+              "error_rate": 0.0438394,
+              "error_rate_ci95_wilson": [
+                0.036,
+                0.0533
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.0355,
+                0.0526
+              ]
+            },
+            "0.6": {
+              "n": 2167,
+              "num_wrong": 95,
+              "mean_confidence": 0.983992,
+              "expected_wrong_if_calibrated": 34.69,
+              "share_of_answers": 1.0,
+              "error_rate": 0.0438394,
+              "error_rate_ci95_wilson": [
+                0.036,
+                0.0533
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.0355,
+                0.0526
+              ]
+            },
+            "0.7": {
+              "n": 2166,
+              "num_wrong": 95,
+              "mean_confidence": 0.984127,
+              "expected_wrong_if_calibrated": 34.38,
+              "share_of_answers": 0.999539,
+              "error_rate": 0.0438596,
+              "error_rate_ci95_wilson": [
+                0.036,
+                0.0533
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.0355,
+                0.0526
+              ]
+            },
+            "0.8": {
+              "n": 2162,
+              "num_wrong": 92,
+              "mean_confidence": 0.984551,
+              "expected_wrong_if_calibrated": 33.4,
+              "share_of_answers": 0.997693,
+              "error_rate": 0.0425532,
+              "error_rate_ci95_wilson": [
+                0.0348,
+                0.0519
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.0346,
+                0.0509
+              ]
+            },
+            "0.9": {
+              "n": 2121,
+              "num_wrong": 76,
+              "mean_confidence": 0.98686,
+              "expected_wrong_if_calibrated": 27.87,
+              "share_of_answers": 0.978772,
+              "error_rate": 0.0358322,
+              "error_rate_ci95_wilson": [
+                0.0287,
+                0.0446
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.028,
+                0.0441
+              ]
+            },
+            "0.95": {
+              "n": 2030,
+              "num_wrong": 47,
+              "mean_confidence": 0.989739,
+              "expected_wrong_if_calibrated": 20.83,
+              "share_of_answers": 0.936779,
+              "error_rate": 0.0231527,
+              "error_rate_ci95_wilson": [
+                0.0175,
+                0.0307
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.0171,
+                0.0299
+              ]
+            },
+            "0.99": {
+              "n": 1829,
+              "num_wrong": 14,
+              "mean_confidence": 0.991356,
+              "expected_wrong_if_calibrated": 15.81,
+              "share_of_answers": 0.844024,
+              "error_rate": 0.00765446,
+              "error_rate_ci95_wilson": [
+                0.0046,
+                0.0128
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.0039,
+                0.0119
+              ]
+            }
+          }
+        },
+        "luna-llm-none": {
+          "kind": "llm",
+          "confidence": "self-reported",
+          "n": 2167,
+          "num_failed_calls": 0,
+          "accuracy": 0.847254,
+          "mean_confidence": 0.988616,
+          "mean_confidence_minus_accuracy": {
+            "value": 0.141361,
+            "ci95": [
+              0.1265,
+              0.1559
+            ]
+          },
+          "calibration_error": {
+            "value": 0.1415,
+            "if_calibrated": {
+              "mean": 0.002,
+              "p95": 0.0045
+            }
+          },
+          "brier_score": 0.148651,
+          "num_distinct_confidences": 11,
+          "bins": [
+            {
+              "low": 0.0,
+              "high": 0.5,
+              "n": 0,
+              "num_wrong": 0,
+              "mean_confidence": null,
+              "expected_wrong_if_calibrated": 0.0,
+              "accuracy": null,
+              "accuracy_ci95_wilson": null
+            },
+            {
+              "low": 0.5,
+              "high": 0.6,
+              "n": 0,
+              "num_wrong": 0,
+              "mean_confidence": null,
+              "expected_wrong_if_calibrated": 0.0,
+              "accuracy": null,
+              "accuracy_ci95_wilson": null
+            },
+            {
+              "low": 0.6,
+              "high": 0.7,
+              "n": 0,
+              "num_wrong": 0,
+              "mean_confidence": null,
+              "expected_wrong_if_calibrated": 0.0,
+              "accuracy": null,
+              "accuracy_ci95_wilson": null
+            },
+            {
+              "low": 0.7,
+              "high": 0.8,
+              "n": 0,
+              "num_wrong": 0,
+              "mean_confidence": null,
+              "expected_wrong_if_calibrated": 0.0,
+              "accuracy": null,
+              "accuracy_ci95_wilson": null
+            },
+            {
+              "low": 0.8,
+              "high": 0.9,
+              "n": 1,
+              "num_wrong": 0,
+              "mean_confidence": 0.89,
+              "expected_wrong_if_calibrated": 0.11,
+              "accuracy": 1.0,
+              "accuracy_ci95_wilson": [
+                0.2065,
+                1.0
+              ]
+            },
+            {
+              "low": 0.9,
+              "high": 0.95,
+              "n": 18,
+              "num_wrong": 8,
+              "mean_confidence": 0.931111,
+              "expected_wrong_if_calibrated": 1.24,
+              "accuracy": 0.555556,
+              "accuracy_ci95_wilson": [
+                0.3372,
+                0.7544
+              ]
+            },
+            {
+              "low": 0.95,
+              "high": 0.99,
+              "n": 239,
+              "num_wrong": 67,
+              "mean_confidence": 0.9759,
+              "expected_wrong_if_calibrated": 5.76,
+              "accuracy": 0.719665,
+              "accuracy_ci95_wilson": [
+                0.6596,
+                0.7728
+              ]
+            },
+            {
+              "low": 0.99,
+              "high": 1.0,
+              "n": 1909,
+              "num_wrong": 256,
+              "mean_confidence": 0.990801,
+              "expected_wrong_if_calibrated": 17.56,
+              "accuracy": 0.865898,
+              "accuracy_ci95_wilson": [
+                0.8499,
+                0.8805
+              ]
+            }
+          ],
+          "at_or_above": {
+            "0.5": {
+              "n": 2167,
+              "num_wrong": 331,
+              "mean_confidence": 0.988616,
+              "expected_wrong_if_calibrated": 24.67,
+              "share_of_answers": 1.0,
+              "error_rate": 0.152746,
+              "error_rate_ci95_wilson": [
+                0.1382,
+                0.1685
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.138,
+                0.1675
+              ]
+            },
+            "0.6": {
+              "n": 2167,
+              "num_wrong": 331,
+              "mean_confidence": 0.988616,
+              "expected_wrong_if_calibrated": 24.67,
+              "share_of_answers": 1.0,
+              "error_rate": 0.152746,
+              "error_rate_ci95_wilson": [
+                0.1382,
+                0.1685
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.138,
+                0.1675
+              ]
+            },
+            "0.7": {
+              "n": 2167,
+              "num_wrong": 331,
+              "mean_confidence": 0.988616,
+              "expected_wrong_if_calibrated": 24.67,
+              "share_of_answers": 1.0,
+              "error_rate": 0.152746,
+              "error_rate_ci95_wilson": [
+                0.1382,
+                0.1685
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.138,
+                0.1675
+              ]
+            },
+            "0.8": {
+              "n": 2167,
+              "num_wrong": 331,
+              "mean_confidence": 0.988616,
+              "expected_wrong_if_calibrated": 24.67,
+              "share_of_answers": 1.0,
+              "error_rate": 0.152746,
+              "error_rate_ci95_wilson": [
+                0.1382,
+                0.1685
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.138,
+                0.1675
+              ]
+            },
+            "0.9": {
+              "n": 2166,
+              "num_wrong": 331,
+              "mean_confidence": 0.988661,
+              "expected_wrong_if_calibrated": 24.56,
+              "share_of_answers": 0.999539,
+              "error_rate": 0.152816,
+              "error_rate_ci95_wilson": [
+                0.1383,
+                0.1686
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.138,
+                0.1675
+              ]
+            },
+            "0.95": {
+              "n": 2148,
+              "num_wrong": 323,
+              "mean_confidence": 0.989143,
+              "expected_wrong_if_calibrated": 23.32,
+              "share_of_answers": 0.991232,
+              "error_rate": 0.150372,
+              "error_rate_ci95_wilson": [
+                0.1359,
+                0.1661
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.1353,
+                0.1648
+              ]
+            },
+            "0.99": {
+              "n": 1909,
+              "num_wrong": 256,
+              "mean_confidence": 0.990801,
+              "expected_wrong_if_calibrated": 17.56,
+              "share_of_answers": 0.880941,
+              "error_rate": 0.134102,
+              "error_rate_ci95_wilson": [
+                0.1195,
+                0.1501
+              ],
+              "error_rate_ci95_cluster_bootstrap": [
+                0.1197,
+                0.1494
               ]
             }
           }
