@@ -3,7 +3,7 @@ from typing import Any
 from src import runs
 from src.study.design import REPEAT, decision_models_with_run, write_summary
 
-DATASETS = ["proofwriter", "judgebench"]
+DATASETS = ["proofwriter", "judgebench", "halubench-extra"]
 
 
 def compare_with_repeat(*, dataset: str, model: str) -> dict[str, Any]:
@@ -22,12 +22,11 @@ def compare_with_repeat(*, dataset: str, model: str) -> dict[str, Any]:
 
 
 def main() -> None:
-    summary = {
-        dataset: {
-            model: compare_with_repeat(dataset=dataset, model=model)
-            for model in decision_models_with_run(dataset)
-            if runs.exists(dataset, f"{model}{REPEAT.tag}")
-        }
-        for dataset in DATASETS
-    }
+    summary = {}
+    for dataset in DATASETS:
+        repeated = [
+            model for model in decision_models_with_run(dataset) if runs.exists(dataset, f"{model}{REPEAT.tag}")
+        ]
+        if repeated:
+            summary[dataset] = {model: compare_with_repeat(dataset=dataset, model=model) for model in repeated}
     write_summary("stability.json", summary)

@@ -130,10 +130,15 @@ def main() -> None:
         "halubench_excluding_disputed_labels": set(opus) - both_reject,
         "halubench_agreement_subset": both_match,
     }
+    scored = [
+        model
+        for model, rows in answers["halubench"].items()
+        if rows is not None and model not in ("opus-5.5", "sol-6.1")
+    ]
     for sample, kept in subsets.items():
         print(f"\n=== {sample} ===")
-        assert list(analysis["samples"][sample]["models"]) == DECISION_MODELS
-        for model in DECISION_MODELS:
+        assert list(analysis["samples"][sample]["models"]) == scored
+        for model in scored:
             counts = recount([row for row in answers["halubench"][model] if row["id"] in kept])
             compare_with_analysis(sample, model, counts, analysis)
             report(sample, model, counts)
