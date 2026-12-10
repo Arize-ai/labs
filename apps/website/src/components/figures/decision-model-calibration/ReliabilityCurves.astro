@@ -1,0 +1,166 @@
+---
+import reliability from "../../../../../../research/decision-model-calibration/analysis/reliability.json";
+import Figure from "../../figure/Figure.astro";
+import VariantControl from "../../figure/chart/VariantControl.astro";
+
+// Bins with fewer answers than this are left out: their intervals span most of the chart.
+const MIN_BIN = 15;
+const [xMin, xMax] = [40, 100];
+const [yMin, yMax] = [20, 100];
+const x = (value: number) => ((value - xMin) / (xMax - xMin)) * 100;
+const y = (value: number) => ((value - yMin) / (yMax - yMin)) * 100;
+const xTicks = [40, 50, 60, 70, 80, 90, 100];
+const yTicks = [20, 40, 60, 80, 100];
+
+const models = [
+  { id: "jev", label: "Jev", tone: "ink" },
+  { id: "gemini", label: "Gemini", tone: "ring" },
+  { id: "luna", label: "Luna", tone: "accent" },
+] as const;
+
+const benchmarks = [
+  { id: "proofwriter", label: "ProofWriter", name: "ProofWriter, 540 questions" },
+  { id: "judgebench", label: "JudgeBench", name: "JudgeBench, 1,240 judgments" },
+  { id: "halubench", label: "HaluBench", name: "HaluBench, 2,580 items" },
+] as const;
+
+const pct = (value: number) => `${(100 * value).toFixed(0)}%`;
+const range = (low: number, high: number) => `${(100 * low).toFixed(0)}% to ${high === 1 ? "100" : (100 * high).toFixed(0)}%`;
+
+const panels = benchmarks.map(({ id, label, name }) => ({
+  id,
+  label,
+  name,
+  series: models.map(({ id: model, label: modelLabel, tone }) => {
+    const result = reliability.samples[id].models[model];
+    const points = result.bins
+      .filter((bin) => bin.n >= MIN_BIN && bin.accuracy !== null && bin.mean_confidence !== null)
+      .map((bin) => {
+        const [lo, hi] = bin.accuracy_ci95_wilson as number[];
+        const conf = 100 * (bin.mean_confidence as number);
+        const acc = 100 * (bin.accuracy as number);
+        return {
+          x: x(conf),
+          y: y(acc),
+          lo: y(100 * lo),
+          hi: y(100 * hi),
+          tip: `${modelLabel}, ${label}, confidence ${range(bin.low, bin.high)}\n${bin.n - bin.num_wrong} right of ${bin.n.toLocaleString("en-US")} (${pct(bin.accuracy as number)})\nMean confidence ${conf.toFixed(1)}%\n95% interval ${pct(lo)} to ${pct(hi)}`,
+        };
+      });
+    return {
+      label: modelLabel,
+      tone,
+      points,
+      error: (100 * result.calibration_error.value).toFixed(1),
+      line: points.map((p) => `${p.x.toFixed(2)},${(100 - p.y).toFixed(2)}`).join(" "),
+    };
+  }),
+}));
+---
+
+<Figure title="Accuracy at each confidence level">
+  <VariantControl label="Benchmark" options={benchmarks.map(({ id, label }) => ({ id, label }))} />
+  <div data-variants>
+    {panels.map(({ id, name, series }, index) => (
+      <div class="rel-panel" data-variant={id} hidden={index !== 0}>
+        <div class="rel-chart" role="group" aria-label={`Accuracy against mean confidence on ${name}`}>
+          <span class="rel-y-title">Accuracy</span>
+          <div class="rel-y" aria-hidden="true">
+            {yTicks.map((t) => <span class="ch-num" style={`bottom: ${y(t)}%`}>{t}%</span>)}
+          </div>
+          <div class="rel-plot">
+            {yTicks.map((t) => <span class="rel-hline" style={`bottom: ${y(t)}%`} aria-hidden="true"></span>)}
+            {xTicks.map((t) => <span class="rel-vline" style={`left: ${x(t)}%`} aria-hidden="true"></span>)}
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <line class="rel-diagonal" x1="0" y1={100 - y(xMin)} x2="100" y2="0" />
+              {series.map((s) => <polyline class="rel-line" data-tone={s.tone} points={s.line} />)}
+            </svg>
+            {series.map((s) =>
+              s.points.map((p) => (
+                <>
+                  <span class="rel-whisker" data-tone={s.tone} style={`left: ${p.x}%; bottom: ${p.lo}%; height: ${p.hi - p.lo}%`} aria-hidden="true"></span>
+                  <span class="rel-dot" data-tone={s.tone} style={`left: ${p.x}%; bottom: ${p.y}%`} tabindex="0" data-tip={p.tip} aria-label={p.tip.replaceAll("\n", ", ")}></span>
+                </>
+              ))
+            )}
+          </div>
+          <div class="rel-x" aria-hidden="true">
+            {xTicks.map((t) => <span class="ch-num" style={`left: ${x(t)}%`}>{t}%</span>)}
+          </div>
+          <span class="rel-x-title">Mean confidence in the bin</span>
+        </div>
+        <p class="rel-key">
+          {series.map((s) => (
+            <span><i data-tone={s.tone} aria-hidden="true"></i>{s.label}, calibration error {s.error} pts</span>
+          ))}
+        </p>
+      </div>
+    ))}
+  </div>
+  <Fragment slot="caption">
+    On ProofWriter and JudgeBench, Jev's and Gemini's accuracy tracked their confidence at every level. Luna's sat
+    below the dashed diagonal, where a calibrated model's points fall, at every level above 60%. On HaluBench all
+    three fall below it, mostly on items whose benchmark label Opus and Sol both reject. Each point is one
+    confidence bin (50% to 60%, ..., 95% to 99%, 99% and up) at its judgments' mean confidence and accuracy. Bins
+    with fewer than 15 judgments are left out. Lines are 95% Wilson intervals. Calibration error is the average
+    gap between confidence and accuracy over 10 equal-width bins. Hover over or focus a point for its counts.
+  </Fragment>
+</Figure>
+
+<style>
+  .rel-panel:not([hidden]) { display: grid; gap: var(--space-3); }
+  .rel-chart {
+    display: grid;
+    grid-template-columns: auto 2.75rem 1fr;
+    grid-template-rows: auto auto auto;
+    column-gap: var(--space-1);
+  }
+  .rel-y-title {
+    grid-row: 1;
+    grid-column: 1;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    align-self: center;
+    font-size: 13px;
+    color: var(--soft);
+  }
+  .rel-y { grid-row: 1; grid-column: 2; position: relative; }
+  .rel-y span { position: absolute; right: var(--space-1); transform: translateY(50%); color: var(--dim); }
+  .rel-plot {
+    grid-row: 1;
+    grid-column: 3;
+    position: relative;
+    aspect-ratio: 16 / 10;
+    margin-right: var(--space-3);
+  }
+  .rel-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .rel-hline, .rel-vline { position: absolute; background: var(--fig-line); }
+  .rel-hline { left: 0; right: 0; height: 1px; }
+  .rel-vline { top: 0; bottom: 0; width: 1px; }
+  .rel-diagonal { stroke: var(--fig-line-strong); stroke-width: 1; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+  .rel-line { fill: none; stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .rel-line[data-tone="ink"] { stroke: var(--fg); }
+  .rel-line[data-tone="ring"] { stroke: var(--fig-line-strong); }
+  .rel-line[data-tone="accent"] { stroke: var(--accent); stroke-width: 2.5; }
+  .rel-whisker { position: absolute; width: 1.5px; margin-left: -0.75px; opacity: 0.45; }
+  .rel-whisker[data-tone="ink"] { background: var(--fg); }
+  .rel-whisker[data-tone="ring"] { background: var(--fig-line-strong); }
+  .rel-whisker[data-tone="accent"] { background: var(--accent); }
+  .rel-dot, .rel-key i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+  .rel-dot { position: absolute; margin: 0 0 -5px -5px; cursor: default; }
+  .rel-dot:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  [data-tone="ink"].rel-dot, .rel-key i[data-tone="ink"] { background: var(--fg); }
+  [data-tone="ring"].rel-dot, .rel-key i[data-tone="ring"] { background: var(--fig-ground); box-shadow: inset 0 0 0 2px var(--fig-line-strong); }
+  [data-tone="accent"].rel-dot, .rel-key i[data-tone="accent"] { background: var(--accent); }
+  .rel-x { grid-row: 2; grid-column: 3; position: relative; height: 1.5rem; margin-right: var(--space-3); }
+  .rel-x span { position: absolute; top: var(--space-1); transform: translateX(-50%); color: var(--dim); white-space: nowrap; }
+  .rel-x-title { grid-row: 3; grid-column: 3; font-size: 13px; color: var(--soft); }
+  .rel-key { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0; font-size: 13px; color: var(--soft); }
+  .rel-key span { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .rel-key i { display: inline-block; }
+  @media (max-width: 520px) { .rel-x span:nth-child(even) { display: none; } }
+</style>

@@ -62,8 +62,7 @@ const percent = (value: number) => `${value}%`;
     Luna's 95% was wrong about one time in six on ProofWriter and JudgeBench, and one time in eight on
     HaluBench. Gemini and Jev were wrong 0% to 7% of the time at the same cutoff. Each point is the share of
     a model's judgments at 95% confidence or higher that disagreed with the benchmark label; the count
-    beside it is wrong of confident. Lines are 95% intervals, from a bootstrap over theories and response
-    pairs on ProofWriter and JudgeBench and Wilson intervals on HaluBench. Hover over or focus a row for how
+    beside it is wrong of confident. Lines are 95% Wilson intervals. Hover over or focus a row for how
     many judgments cleared the cutoff.
   </Fragment>
 </Figure>

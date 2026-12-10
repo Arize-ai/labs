@@ -12,6 +12,7 @@ import ConfidentErrors from "../../components/figures/decision-model-calibration
 import DepthConfidence from "../../components/figures/decision-model-calibration/DepthConfidence.astro";
 import AnswerOrder from "../../components/figures/decision-model-calibration/AnswerOrder.astro";
 import LunaConfigurations from "../../components/figures/decision-model-calibration/LunaConfigurations.astro";
+import ReliabilityCurves from "../../components/figures/decision-model-calibration/ReliabilityCurves.astro";
 
 <CoverArt seed="decision-model-calibration-hero" kind="calibration" />
 
@@ -39,9 +40,11 @@ I gave three decision models the same three benchmarks: [Jev](/blog/jev-llm-judg
 
 Proof depth is the number of rule applications the answer needs. "Charlie is big." has depth 2.
 
-The decision models' confidence is the probability on the label they chose. For each model I counted the judgments at 95% or higher, which I'll call confident judgments, and the share of those that disagreed with the benchmark label. As references, Claude Opus 5.5 and GPT-6.1 Sol, Opus and Sol below, answered the same items as text-prompted judges with high reasoning and reported their own confidence.
+The decision models' confidence is the probability on the label they chose. Jev's and Luna's APIs also return a separate `confidence` field, rescaled so that 0 means chance. I used the probability for all three models so they stay comparable, and "95% confidence" in this post always means a label probability of 0.95 or more. Cutting Luna's own field at 0.95 instead leaves the result in place, with 14 of 69 such judgments wrong on ProofWriter and 24 of 197 on JudgeBench.
 
-The [study method](https://github.com/Arize-ai/labs/tree/b7af17b871bb16e4367e7df946e61d8eaf46fcdf/research/decision-model-calibration/docs/method.md) has the prompts, model versions, run dates and statistical tests.
+For each model I counted the judgments at 95% or higher, which I'll call confident judgments, and the share of those that disagreed with the benchmark label. I also sorted every judgment into confidence bins to check calibration across the whole range. As references, Claude Opus 5.5 and GPT-6.1 Sol, Opus and Sol below, answered the same items as LLM judges. [How they compare](#how-the-decision-models-compare-with-llm-judges) has the details.
+
+The [study method](https://github.com/Arize-ai/labs/tree/875f8a27bdd49e71f7189464ee3759dfb45f13d3/research/decision-model-calibration/docs/method.md) has the prompts, model versions, run dates and statistical tests.
 
 ## Lower accuracy doesn't explain it
 
@@ -52,6 +55,20 @@ Luna was the least accurate decision model, at 66% on ProofWriter and 64% on Jud
 The difference is in how confidence moved as the questions got harder. Gemini's mean confidence fell from 88% at depth 0 to 64% at depth 5, roughly with its accuracy. Luna's stopped falling at depth 2 and stayed between 71% and 77% while its accuracy dropped as low as 44%. "Charlie is big." sits at the first depth where that happens.
 
 AUROC puts a number on this. Area under the ROC curve, or AUROC, measures how well a score puts correct judgments ahead of wrong ones. A score of 0.5 is chance and 1.0 is perfect. Luna's probability scored 0.60 on ProofWriter and 0.68 on JudgeBench. Gemini's scored 0.77 and 0.74, and Jev's 0.90 and 0.76. Luna's high probabilities were only a little more likely than its low ones to be right.
+
+## Luna is overconfident across the whole range
+
+The 95% cutoff is one point on a curve. To see the rest, I sorted each model's judgments into confidence bins and checked how often the judgments in each bin were right. A calibrated model's 70% judgments are right about 70% of the time, so its points sit on the diagonal in Figure 3.
+
+<ReliabilityCurves />
+
+On ProofWriter and JudgeBench, Jev and Gemini stayed close to the diagonal from 50% to 100%. Calibration error, the average gap between confidence and accuracy over 10 equal-width bins, was 1.9 to 3.4 points for the two of them. A model that is calibrated by construction still scores above zero on a finite sample, so I simulated one with the same confidences. It scored about the same, 1.9 to 3.5 points on average. Luna scored 16.5 points on ProofWriter and 17.3 on JudgeBench, against 3.3 and 1.8 for its simulated calibrated twin.
+
+Luna's gap isn't confined to the top. On JudgeBench, its judgments between 50% and 80% confidence were right 48% to 51% of the time, which is chance for a choice between two responses. Its 99% bin was right 90% of the time. No cutoff got its JudgeBench error rate below 9.6%, even at 99%.
+
+This also sharpens the comparison at 95%. A calibrated model's confident judgments are wrong less than 5% of the time, because most of them sit well above 0.95. Adding up one minus each confidence gives the number of errors a calibrated model would make on the same judgments: 2.4 of Luna's 100 confident ProofWriter judgments and 6.1 of its 317 on JudgeBench. Luna made 17 and 53.
+
+HaluBench is the exception for all three models. Against the benchmark labels, Jev's confidence ran 10.4 points above its accuracy on average, Gemini's 4.1 and Luna's 15.1. Much of that sits on labels the LLM judges dispute (see [Where this stops holding](#where-this-stops-holding)). On the items where Opus and Sol both agree with the label, Jev's gap fell to 2.4 points and Gemini's to 1.2, while Luna's stayed at 7.2.
 
 ## Luna's confident errors come from two habits
 
@@ -76,7 +93,7 @@ If a model is overconfident by a steady amount, you can learn a correction from 
 | JudgeBench, Platt | 3.4 pts | 0.67 | 81 of 1,240 | 8 |
 | JudgeBench, isotonic | 2.8 pts | 0.67 | 0 of 1,240 | 0 |
 
-Calibration error is the average gap between confidence and accuracy across 10 confidence bins. Recalibration closed it. It couldn't raise AUROC, because both methods keep the order of the scores, and Luna's order was the problem. A wrong "Unknown" at 0.98 and a correct one at 0.98 look the same to any monotone correction. After isotonic regression, no JudgeBench judgment reached 95%. After Platt scaling, 81 did, and 8 of those were wrong, still twice the 5% a 95% cutoff promises. Gemini's and Jev's calibration error, already 2 to 3 points, barely moved.
+Recalibration closed the calibration error. It couldn't raise AUROC, because both methods keep the order of the scores, and Luna's order was the problem. A wrong "Unknown" at 0.98 and a correct one at 0.98 look the same to any monotone correction. After isotonic regression, no JudgeBench judgment reached 95%. After Platt scaling, 81 did, and 8 of those were wrong, still twice the 5% a 95% cutoff promises. Gemini's and Jev's calibration error, already 2 to 3 points, barely moved.
 
 ## Reasoning improves Luna's answers, not its ability to flag them
 
@@ -84,9 +101,25 @@ Luna is also available as a text model through OpenAI's Responses API, where it 
 
 <LunaConfigurations />
 
-The confidence didn't get more useful. The text model put 95% or more on every ProofWriter item in both settings, and on 84% to 99% of items on the other two benchmarks. On ProofWriter and JudgeBench, high reasoning was accurate enough that its confident judgments were mostly right, 11 wrong of 540 and 52 of 1,046. On the same 600 HaluBench items, where its accuracy reached only 84%, 80 of 556 confident judgments were wrong, 14.4%, against 49 of 390, 12.6%, for the Decisions API on the same items. A cutoff that 84% to 100% of judgments clear sends very little to review.
+The confidence didn't get more useful. The text model put 95% or more on every ProofWriter item in both settings, and on 84% to 99% of items on the other two benchmarks. On ProofWriter and JudgeBench, high reasoning was accurate enough that its confident judgments were mostly right, 11 wrong of 540 and 52 of 1,046. On all 2,580 HaluBench items, where its accuracy reached only 83%, 342 of 2,391 confident judgments were wrong, 14.3%, against 220 of 1,669, 13.2%, for the Decisions API on the same items. With reasoning off, 626 of 2,548 were wrong, 24.6%. A cutoff that 84% to 100% of judgments clear sends very little to review.
 
 High reasoning also cost about four times as much per JudgeBench judgment as the Decisions API, $0.53 against $0.13 per 1,000, and took 6.0 seconds per call instead of 0.19.
+
+## How the decision models compare with LLM judges
+
+Opus and Sol answered every item once, with high reasoning, as a check on the decision models. Each got the same instructions, input, labels and label descriptions as the decision models, joined into one prompt instead of sent as separate fields. The prompt ended by asking for the label and "your confidence: the probability, from 0 to 1, that your label is correct", and the model returned both in one structured answer. So the two kinds of confidence come from different places. A decision model's is a probability it computes over the labels. An LLM's is a number it writes down. The LLM numbers are also coarse: each LLM used between 1 and 46 distinct values on a benchmark, and Sol wrote 1.0 for every ProofWriter item.
+
+The LLMs were more accurate, 90% to 99% for Opus and 87% to 100% for Sol, against 64% to 91% for the decision models. Their confidence was no better calibrated, in different directions. Opus was underconfident. Its judgments at 80% to 90% confidence were right 96% of the time on JudgeBench and every time on ProofWriter, and it was never wrong at 95% or higher on either benchmark. Sol leaned the other way and put 95% or more on almost everything. On HaluBench, 94% of its judgments cleared the cutoff and 11.5% of those were wrong, close to Luna's 13.2%.
+
+| Wrong at 95% or higher | ProofWriter | JudgeBench | HaluBench | Cost per 1,000 JudgeBench judgments |
+| --- | ---: | ---: | ---: | ---: |
+| Jev | 1 of 313 | 6 of 202 | 99 of 1,397 | $0.07 |
+| Gemini | 1 of 103 | 0 of 88 | 38 of 1,118 | $0.14 |
+| Luna | 17 of 100 | 53 of 317 | 220 of 1,669 | $0.13 |
+| Opus | 0 of 378 | 0 of 581 | 35 of 1,339 | $13.87 |
+| Sol | 0 of 540 | 19 of 1,086 | 281 of 2,434 | $4.94 |
+
+At the 95% cutoff, Jev's and Gemini's confident judgments on ProofWriter and JudgeBench were wrong 0% to 3% of the time, close to Opus's 0% and Sol's 0% to 1.7%. They cost 0.5% to 3% as much as Opus and Sol per judgment. The catch is coverage. Because they're less accurate, fewer of their judgments clear the cutoff, 7% to 58% against 47% to 100% for the LLMs, so more of the work still goes to review. I didn't run a paired test between a decision model and Opus or Sol, so read these as counts side by side, not tested differences.
 
 ## A second judge catches the errors a rerun repeats
 
@@ -96,10 +129,10 @@ That's an argument for sending Luna's confident judgments to a second model rath
 
 ## Where this stops holding
 
-- **Label noise on HaluBench.** HaluBench labels are sometimes disputed. On the 2,167 items where Opus and Sol both independently matched the benchmark label, Luna's confident error rate fell from 13.2% to 4.5%, Gemini's from 3.4% to 1.9% and Jev's from 7.1% to 0.9%. Luna was still the highest, and the difference from Gemini was significant after correction for three comparisons, p = 0.0007. On these cleaner labels, Luna's confident judgments were right 95.5% of the time.
+- **Label noise on HaluBench.** HaluBench labels are sometimes disputed. Opus and Sol both rejected the benchmark label on 202 of the 2,580 items, and split on another 194. Leaving out only the 202, Luna's confident error rate fell from 13.2% to 8.1%, Jev's from 7.1% to 3.0% and Gemini's from 3.4% to 2.2%. Keeping only the 2,167 items where both matched the label, which also drops hard items that may be labeled correctly, Luna's fell to 4.5%, Gemini's to 1.9% and Jev's to 0.9%. So Luna was wrong on somewhere between 4.5% and 13.2% of its confident HaluBench judgments, depending on how many disputed labels are wrong. It was the highest of the three either way, and on the agreement subset the difference from Gemini was significant after correction for three comparisons, p = 0.0007.
 - **The other models have their own weak slices.** Jev missed 39 of 86 negated statements whose answer is Unknown, such as "Rae is not quiet" when the theory says nothing about Rae, against 6 of 94 positive ones. On the HaluBench agreement subset, 11 of Jev's 12 confident errors came from DROP, whose questions need arithmetic over a passage, and 14 of Gemini's 21 came from FinanceBench.
 - **Gemini's zero on JudgeBench is a small set.** Gemini cleared the cutoff on only 7% of JudgeBench judgments. A low error rate on a small confident set sends most judgments to review anyway.
-- **Hard benchmarks, one version, no tuning.** I chose ProofWriter and JudgeBench for difficulty. Each model was tested at one version, over three days in late November 2026, with one prompt per task. A different task mix or prompt could change both the error rates and the ranking.
+- **Hard benchmarks, one version, no tuning.** I chose ProofWriter and JudgeBench for difficulty. Each model was tested at one version, over three days in late November 2026, with one prompt per task. The Luna text-model runs on the last 1,980 HaluBench items came on December 10. A repeat of Luna's Decisions API that day matched its November answers on all 1,980. A different task mix or prompt could change both the error rates and the ranking.
 
 ## Open questions
 
@@ -128,6 +161,26 @@ Each model answered once per item in its main configuration.
 | Jev | 58.0% | 16.3% | 54.1% |
 | Gemini Decision 1 | 19.1% | 7.1% | 43.3% |
 | Luna Decisions API | 18.5% | 25.6% | 64.7% |
+| Opus 5.5 | 70.0% | 46.9% | 52.2% |
+| Sol 6.1 | 100.0% | 87.6% | 94.3% |
+| Luna text model, high reasoning | 100.0% | 84.4% | 92.7% |
+| Luna text model, reasoning off | 100.0% | 88.0% | 98.8% |
+
+### Calibration error
+
+The average gap between confidence and accuracy over 10 equal-width bins, in points. In parentheses is the mean a calibrated model scores on the same confidences, from 2,000 simulations.
+
+| Model | ProofWriter | JudgeBench | HaluBench | HaluBench, agreement subset |
+| --- | ---: | ---: | ---: | ---: |
+| Jev | 2.5 (2.4) | 1.9 (1.9) | 10.5 (1.0) | 2.8 (1.0) |
+| Gemini Decision 1 | 3.4 (3.5) | 2.8 (2.1) | 4.4 (1.1) | 2.4 (1.0) |
+| Luna Decisions API | 16.5 (3.3) | 17.3 (1.8) | 15.1 (0.9) | 7.2 (0.9) |
+| Opus 5.5 | 5.1 (1.4) | 7.7 (1.4) | 1.9 (0.9) | |
+| Sol 6.1 | 0.0 (0.0) | 3.2 (0.8) | 12.5 (0.2) | |
+| Luna text model, high reasoning | 1.7 (0.2) | 5.1 (0.9) | 14.8 (0.3) | 2.8 (0.3) |
+| Luna text model, reasoning off | 31.8 (0.3) | 27.2 (0.8) | 23.8 (0.2) | 14.1 (0.2) |
+
+Opus and Sol define the agreement subset, so it doesn't score them.
 
 ### Cost and latency on JudgeBench
 
@@ -145,4 +198,4 @@ Estimates at study-time list prices, with latency measured under the study's con
 
 ### Code and data
 
-The [study code](https://github.com/Arize-ai/labs/tree/b7af17b871bb16e4367e7df946e61d8eaf46fcdf/research/decision-model-calibration) rebuilds every number in this post from the [published model answers](https://huggingface.co/datasets/arize-ai/labs-decision-model-calibration/tree/ae0b7117415ebd86c9a05b9d95103b5a441c4472) with `make check`, without API keys or benchmark text.
+The [study code](https://github.com/Arize-ai/labs/tree/875f8a27bdd49e71f7189464ee3759dfb45f13d3/research/decision-model-calibration) rebuilds every number in this post from the [published model answers](https://huggingface.co/datasets/arize-ai/labs-decision-model-calibration/tree/324c815183c8485b48dc9d1ac64669dfcba0c0e8) with `make check`, without API keys or benchmark text.

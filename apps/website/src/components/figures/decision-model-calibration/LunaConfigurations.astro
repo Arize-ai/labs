@@ -1,7 +1,5 @@
 ---
-import calibration from "../../../../../../research/decision-model-calibration/analysis/calibration.json";
-import faithfulness from "../../../../../../research/decision-model-calibration/analysis/faithfulness.json";
-import repeats from "../../../../../../research/decision-model-calibration/analysis/repeats.json";
+import reliability from "../../../../../../research/decision-model-calibration/analysis/reliability.json";
 import Figure from "../../figure/Figure.astro";
 import BarList from "../../figure/chart/BarList.astro";
 import VariantControl from "../../figure/chart/VariantControl.astro";
@@ -9,20 +7,15 @@ import VariantControl from "../../figure/chart/VariantControl.astro";
 const tasks = [
   { id: "proofwriter", label: "ProofWriter" },
   { id: "judgebench", label: "JudgeBench" },
-  { id: "halubench", label: "HaluBench, 600 items" },
+  { id: "halubench", label: "HaluBench" },
 ] as const;
 
 const panels = tasks.map(({ id, label }) => {
-  const { "luna-llm-none": reasoningOff, "luna-llm": highReasoning } = repeats[id].llms;
-  const decisions = id === "halubench" ? faithfulness.models.luna : calibration[id].models.luna;
-  const [decisionsWrong, decisionsConfident] = "high_confidence" in decisions
-    ? [decisions.high_confidence["abs_0.95"].num_wrong, decisions.high_confidence["abs_0.95"].n]
-    : [decisions["wrong_at_or_above_0.95"], decisions["num_at_or_above_0.95"]];
-  type Condition = { label: string; accuracy: number; n: number; wrong: number; confident: number; tone?: "accent" };
-  const conditions: Condition[] = [
-    { label: "Decisions API", accuracy: decisions.accuracy, n: decisions.n, wrong: decisionsWrong, confident: decisionsConfident },
-    text("Reasoning off", reasoningOff),
-    { ...text("High reasoning", highReasoning), tone: "accent" as const },
+  const { luna, "luna-llm-none": reasoningOff, "luna-llm": highReasoning } = reliability.samples[id].models;
+  const conditions = [
+    condition("Decisions API", luna),
+    condition("Reasoning off", reasoningOff),
+    { ...condition("High reasoning", highReasoning), tone: "accent" as const },
   ];
 
   return {
@@ -36,10 +29,11 @@ const panels = tasks.map(({ id, label }) => {
   };
 });
 
-function text(label: string, run: (typeof repeats)["proofwriter"]["llms"]["luna-llm"]) {
-  const [wrong, confident] = run.self_report["wrong_at_0.95_or_higher"];
-  const n = Math.round(confident / run.self_report["share_at_0.95_or_higher"]);
-  return { label, accuracy: run.accuracy.self_report_run, n, wrong, confident };
+type Run = { n: number; accuracy: number; at_or_above: { "0.95": { n: number; num_wrong: number } } };
+
+function condition(label: string, run: Run): { label: string; accuracy: number; n: number; wrong: number; confident: number; tone?: "accent" } {
+  const { n: confident, num_wrong: wrong } = run.at_or_above["0.95"];
+  return { label, accuracy: run.accuracy, n: run.n, wrong, confident };
 }
 
 function bar(label: string, value: number, tone?: "accent") {
@@ -69,8 +63,8 @@ const percent = (value: number) => `${value}%`;
     High reasoning raised Luna's ProofWriter accuracy from 66% to 98%. As a text model, in either setting, it
     put 95% or more on 84% to 100% of its judgments, so a 95% cutoff sends little to review. The text model
     reports its own confidence. The Decisions API returns a label probability. Hover over or focus a bar in
-    the lower chart for how many confident judgments were wrong. HaluBench uses the same 600 items in all
-    three configurations.
+    the lower chart for how many confident judgments were wrong. All three configurations answered the same
+    items, including all 2,580 on HaluBench.
   </Fragment>
 </Figure>
 
