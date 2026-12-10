@@ -14,7 +14,8 @@ ANALYSIS = pathlib.Path("analysis")
 # The last digits of a p-value differ between CPUs, and `check` compares the files byte for byte.
 SIGNIFICANT_DIGITS = 6
 
-DECISION_MODELS = ["jev", "luna", "gemini"]
+LUNA = "luna"
+DECISION_MODELS = ["jev", LUNA, "gemini"]
 FRONTIER_MODELS = ["opus-5.5", "sol-6.1"]
 REPEATED_LLMS = ["opus-5.5", "sol-6.1", "luna-llm", "luna-llm-none"]
 NUM_REPEATS = 5
@@ -75,14 +76,18 @@ def planned_runs(model: str) -> list[tuple[str, Variant | None]]:
         ]
         planned += [(dataset, variant) for dataset in ("proofwriter", "judgebench") for variant in (REPEAT, DROP_IN)]
         planned += [("judgebench", REVERSED_OPTIONS), ("judgebench", XY_LABELS)]
+        if model == LUNA:
+            # The Luna LLM runs answered this sample later than Luna's Decisions API did. Luna's Decisions API
+            # repeats its answers exactly, so a repeat that differs means that gpt-6-luna changed in between.
+            planned.append(("halubench-extra", REPEAT))
         return planned
     planned = [
         (dataset, variant)
         for dataset in ("proofwriter", "judgebench", "halubench")
         for variant in (None, *LABEL_ONLY_REPEATS)
     ]
-    if model in FRONTIER_MODELS:
-        planned.append(("halubench-extra", None))
+    # The second HaluBench sample has a main run for every model and no label-only repeats.
+    planned.append(("halubench-extra", None))
     return planned
 
 
