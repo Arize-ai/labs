@@ -1,7 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import type { Post } from "../lib/content";
-import { postUrl } from "../lib/content";
+import { postArtSeed, postUrl } from "../lib/content";
 import FormattedDate from "./FormattedDate.astro";
 import Byline from "./Byline.astro";
 import CoverArt from "./art/CoverArt.astro";
@@ -22,7 +22,7 @@ const { title, description, pubDate, authors, cover, art, tags } = post.data;
 
 <article class:list={["post-card", variant]}>
   <div class:list={["thumb", { ruled: !cover }]}>
-    {cover ? <Image src={cover} alt="" widths={[480, 960]} sizes="(max-width: 720px) 104px, 33vw" /> : <CoverArt seed={post.id} kind={art} frame={frame} rulers={rulers} />}
+    {cover ? <Image src={cover} alt="" widths={[480, 960]} sizes="(max-width: 720px) 104px, 33vw" /> : <CoverArt seed={postArtSeed(post)} kind={art} frame={frame} rulers={rulers} />}
   </div>
   <div class="text">
     <p class="eyebrow">

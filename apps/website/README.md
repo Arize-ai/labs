@@ -38,5 +38,11 @@ links and images in Markdown and MDX get the base path automatically.
   Set `title`, `description`, `pubDate`, and `authors`. Each author ID must
   match a team member's filename without the extension.
 
+A post without a `cover` image gets generated cover art. Set `art` to pick
+a style or a drawing from [`src/components/art/drawings`](src/components/art/drawings/README.md),
+`artSeed` to pin the seed it was chosen at, and `header` to `beside`,
+`below` or `text` to choose how the post opens (see the design guide).
+Under `astro dev`, `/dev/post-headers` shows every post with each header.
+
 See [the content schemas](src/content.config.ts) for optional fields and the
 [design guide](DESIGN.md) for page layouts and style tokens.

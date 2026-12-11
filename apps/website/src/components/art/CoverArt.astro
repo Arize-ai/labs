@@ -4,14 +4,15 @@
  * framed by corner ticks or rulers (RulerFrame.astro). It fills its container and
  * crops like `object-fit: cover`.
  */
-import { coverArt, type ArtKind } from "./cover-art";
+import { coverArt } from "./cover-art";
 import type { Frame, Rulers } from "./rulers";
 import RulerFrame from "./RulerFrame.astro";
 
 export interface Props {
   /** Usually the post id, so each post keeps its own drawing. */
   seed: string;
-  kind?: ArtKind;
+  /** A style or drawing name (`art` in frontmatter). */
+  kind?: string;
   frame?: Frame;
   rulers?: Partial<Rulers>;
 }

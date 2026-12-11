@@ -1,0 +1,115 @@
+---
+/**
+ * Dev only (see astro.config.mjs): every post with each of the three header
+ * templates side by side, at a chosen width and theme. The choices live in
+ * the URL, so a review can be linked and survives reloads.
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getPosts } from "../lib/content";
+import { withBase } from "../lib/url";
+
+const posts = (await getPosts()).map((p) => ({ id: p.id, title: p.data.title, header: p.data.header, media: !!(p.data.cover || p.data.video) }));
+const templates = [
+  { id: "beside", name: "Beside", note: "Art printed large beside the title, like the social card. The default." },
+  { id: "below", name: "Below", note: "Plain title block, then the art as the first thing in the post." },
+  { id: "text", name: "Text", note: "Plain title block and no art. The social card still has it." },
+];
+const widths = [
+  { id: "1440", name: "Desktop" },
+  { id: "1024", name: "Laptop" },
+  { id: "820", name: "Tablet" },
+  { id: "390", name: "Phone" },
+];
+const base = withBase("/dev/post-headers");
+---
+
+<BaseLayout title="Post headers" description="Review the post header templates." noindex>
+  <div class="review" data-review data-base={base} data-posts={JSON.stringify(posts)}>
+    <header class="bar">
+      <h1 class="eyebrow">Post headers</h1>
+      <label>Post
+        <select name="post">{posts.map((p) => <option value={p.id}>{p.title}{p.media ? " (cover or video: always plain)" : ""}</option>)}</select>
+      </label>
+      <label>Width
+        <select name="width">{widths.map((w) => <option value={w.id}>{w.name} · {w.id}px</option>)}</select>
+      </label>
+      <label>Theme
+        <select name="theme"><option value="light">Light</option><option value="dark">Dark</option></select>
+      </label>
+      <span class="eyebrow current" data-current></span>
+    </header>
+    <div class="frames">
+      {templates.map((t) => (
+        <section class="frame" data-template={t.id}>
+          <h2 class="eyebrow">{t.name} <code>header: {t.id}</code></h2>
+          <p class="note">{t.note}</p>
+          <div class="viewport"><iframe title={`${t.name} header`} loading="lazy" /></div>
+        </section>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-review]")!;
+  const base = root.dataset.base!;
+  const posts: { id: string; header: string }[] = JSON.parse(root.dataset.posts!);
+  const field = (name: string) => root.querySelector<HTMLSelectElement>(`select[name="${name}"]`)!;
+  const STORE = "dev-post-headers";
+  const keys = ["post", "width", "theme"] as const;
+
+  const fromUrl = new URLSearchParams(location.search);
+  let saved: Record<string, string> = {};
+  try { saved = JSON.parse(localStorage.getItem(STORE) ?? "{}"); } catch {}
+  for (const k of keys) {
+    const v = fromUrl.get(k) ?? saved[k];
+    if (v && [...field(k).options].some((o) => o.value === v)) field(k).value = v;
+  }
+
+  const applyTheme = (frame: HTMLIFrameElement) => {
+    try { frame.contentDocument!.documentElement.dataset.theme = field("theme").value; } catch {}
+  };
+
+  function update() {
+    const state = Object.fromEntries(keys.map((k) => [k, field(k).value]));
+    history.replaceState(null, "", `?${new URLSearchParams(state)}`);
+    try { localStorage.setItem(STORE, JSON.stringify(state)); } catch {}
+    const post = posts.find((p) => p.id === state.post);
+    root.querySelector("[data-current]")!.textContent = post ? `Its own header: ${post.header}` : "";
+    root.style.setProperty("--w", `${state.width}px`);
+    for (const section of root.querySelectorAll<HTMLElement>("[data-template]")) {
+      const frame = section.querySelector("iframe")!;
+      const src = `${base}/${section.dataset.template}/${state.post}`;
+      if (frame.getAttribute("src") !== src) frame.src = src;
+      else applyTheme(frame);
+      frame.onload = () => applyTheme(frame);
+      fit(section);
+    }
+  }
+
+  // Each frame renders at the chosen width and is scaled down to fit its column.
+  function fit(section: HTMLElement) {
+    const viewport = section.querySelector<HTMLElement>(".viewport")!;
+    const w = +field("width").value;
+    viewport.style.setProperty("--scale", String(Math.min(1, viewport.clientWidth / w)));
+  }
+  new ResizeObserver(() => root.querySelectorAll<HTMLElement>("[data-template]").forEach(fit)).observe(root);
+
+  for (const k of keys) field(k).addEventListener("change", update);
+  update();
+</script>
+
+<style>
+  .review { grid-column: full; padding: var(--space-5) var(--gutter) var(--space-8); }
+  .bar { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); align-items: center; margin-bottom: var(--space-6); }
+  .bar h1 { margin: 0; }
+  .bar label { display: flex; gap: var(--space-3); align-items: center; font-size: var(--text-small); }
+  .bar select { font: inherit; max-width: 22rem; }
+  .current { color: var(--dim); }
+  .frames { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: var(--space-6); }
+  .frame h2 { margin: 0; }
+  .frame code { margin-left: var(--space-3); color: var(--dim); }
+  .note { margin: var(--space-2) 0 var(--space-4); color: var(--soft); font-size: var(--text-small); }
+  .viewport { --h: 1400px; position: relative; height: calc(var(--h) * var(--scale, 1)); overflow: hidden; border: 1px solid var(--rule); }
+  .viewport iframe { width: var(--w); height: var(--h); border: 0; transform: scale(var(--scale, 1)); transform-origin: 0 0; background: var(--bg); }
+</style>

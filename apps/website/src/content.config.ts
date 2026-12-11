@@ -1,7 +1,7 @@
 import { defineCollection, reference } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
-import { ART_KINDS } from "./components/art/cover-art";
+import { ART_NAMES } from "./components/art/cover-art";
 
 const team = defineCollection({
   loader: glob({ pattern: "**/*.{md,yaml}", base: "./src/content/team" }),
@@ -60,8 +60,25 @@ const posts = defineCollection({
         .optional(),
       /** A hand-made 1200 × 630 social image, instead of the generated card. */
       ogImage: image().optional(),
-      /** Style of the generated cover art when there's no `cover` image; picked from the post id if omitted. */
-      art: z.enum(ART_KINDS).optional(),
+      /**
+       * The generated cover art when there's no `cover` image: a style from
+       * cover-art.ts or a drawing in components/art/drawings. Picked from the
+       * post id if omitted.
+       */
+      art: z
+        .string()
+        .refine((name) => ART_NAMES.includes(name), { message: `\`art\` must be one of: ${ART_NAMES.join(", ")}` })
+        .optional(),
+      /** The seed the art is drawn with, instead of the post id: the one picked in the graphics studio. */
+      artSeed: z.string().optional(),
+      /**
+       * How a post with generated art opens (a `cover` image or a video
+       * always sits under a plain title block):
+       * - `beside`: the art printed large beside the title, like the social card.
+       * - `below`: a plain title block, with the art as the first thing under it.
+       * - `text`: a plain title block and no art; the social card keeps it.
+       */
+      header: z.enum(["beside", "below", "text"]).default("beside"),
       draft: z.boolean().default(false),
     }),
 });

@@ -28,8 +28,13 @@
  * To add a style, write a function `(g, rand, seed) => void` that calls
  * `g.print()` once with its light and adds any rules, and register it in
  * KINDS below; posts can then ask for it with `art: <name>` in frontmatter.
+ *
+ * Drawings made for a single post live in ./drawings (see its README), and
+ * posts name them the same way. They take the helpers below as a fourth
+ * argument, `k`, and are never picked by a seed.
  */
 import { CENTER, DOT_R, HOLE, HOLE_R, OUTER, OUTER_R, VIEW, markDistance } from "../heroes/hero-mark";
+import { DRAWINGS } from "./drawings";
 
 export const ART_KINDS = ["mark", "pulse", "bloom", "trace", "graph", "signal", "sandbox", "verdicts"] as const;
 export type ArtKind = (typeof ART_KINDS)[number];
@@ -145,13 +150,10 @@ function inPolygon(x: number, y: number, poly: Pt[]) {
   return inside;
 }
 
-/** Parts of the light that the dev explorer can switch off, to show it in stages. */
-const parts = { glow: true, hardEdges: false };
-
 /** 1 inside a shape of signed distance d, 0 outside, over a one-dot edge. */
-const solid = (d: number) => (parts.hardEdges ? (d < 0 ? 1 : 0) : clamp(0.5 - d / P));
+const solid = (d: number) => clamp(0.5 - d / P);
 /** Light falling off with distance d outside a shape, over w. */
-const glow = (d: number, w: number) => (parts.glow ? Math.exp(-Math.max(d, 0) / w) : 0);
+const glow = (d: number, w: number) => Math.exp(-Math.max(d, 0) / w);
 
 function bezier(a: Pt, b: Pt, n = 24): Pt[] {
   const dx = (b[0] - a[0]) * 0.5;
@@ -724,48 +726,27 @@ export const ART_BOX = { width: W, height: H, subject: { x0: X0, x1: X1, y0: Y0,
 /** A viewBox as x, y, width, height in the drawing's units. */
 export type ViewBox = [x: number, y: number, w: number, h: number];
 
-/**
- * The cover art for `seed` (a post id) as an SVG string. Without a `kind`,
- * the seed picks one, so a run of posts gets a mix. `view` reframes it (see
- * the social cards in src/lib/og); by default it is the whole drawing.
- */
-export function coverArt(seed: string, kind?: ArtKind, view?: ViewBox, screen?: Screen): string {
-  const { g, k } = draw(seed, kind, screen);
-  return g.svg(k, view);
-}
+/** What a drawing in ./drawings gets as `k`: the drawing box, the screen pitch and the shape helpers. */
+export const KIT = { W, H, X0, X1, Y0, Y1, P, clamp, smooth, makeNoise, sdBox, sdPolyline, inPolygon, solid, glow, bezier, polyD, num };
+export type Kit = typeof KIT;
+export type Drawing = (g: Graphic, rand: Rand, seed: number, k: Kit) => void;
 
-export interface ToneParts {
-  glow?: boolean;
-  /** Fill shapes exactly to their edge, with no one-dot softening. */
-  hardEdges?: boolean;
-  fade?: boolean;
-  grain?: boolean;
-}
+/** Every name a post's `art` can take: the styles, then the drawings in ./drawings. */
+export const ART_NAMES: readonly string[] = [...ART_KINDS, ...Object.keys(DRAWINGS)];
 
 /**
- * The same drawing before it is screened, for the dev explorer: the SVG, and
- * the continuous tone it printed, optionally without its glow, edge fade or
- * grain.
+ * The cover art for `seed` (a post id, or a post's `artSeed`) as an SVG
+ * string. Without a `kind`, the seed picks one of the styles, so a run of
+ * posts gets a mix. `view` reframes it (see the social cards in src/lib/og);
+ * by default it is the whole drawing.
  */
-export function coverArtField(seed: string, kind?: ArtKind, screen?: Screen) {
-  const { g, k } = draw(seed, kind, screen);
-  const tone = (x: number, y: number, { glow = true, hardEdges = false, ...rest }: ToneParts = {}) => {
-    parts.glow = glow;
-    parts.hardEdges = hardEdges;
-    try {
-      return g.tone(x, y, rest);
-    } finally {
-      parts.glow = true;
-      parts.hardEdges = false;
-    }
-  };
-  return { kind: k, svg: g.svg(k), tone };
-}
-
-function draw(seed: string, kind?: ArtKind, screen?: Screen) {
+export function coverArt(seed: string, kind?: string, view?: ViewBox): string {
   const h = hashString(seed);
   const k = kind ?? ART_KINDS[h % ART_KINDS.length];
-  const g = new Graphic(h.toString(36), h, screen);
-  KINDS[k](g, rng(h), h);
-  return { g, k };
+  const g = new Graphic(h.toString(36), h);
+  const style = KINDS[k as ArtKind];
+  if (style) style(g, rng(h), h);
+  else if (DRAWINGS[k]) (DRAWINGS[k] as unknown as Drawing)(g, rng(h), h, KIT);
+  else throw new Error(`No cover art called "${k}". Styles: ${ART_KINDS.join(", ")}; drawings: ${Object.keys(DRAWINGS).join(", ") || "none"}.`);
+  return g.svg(k, view);
 }

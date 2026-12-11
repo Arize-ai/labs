@@ -1,0 +1,25 @@
+---
+/** One post opened with one header template, for the review page at /dev/post-headers. */
+import type { GetStaticPaths } from "astro";
+import { render } from "astro:content";
+import PostLayout from "../layouts/PostLayout.astro";
+import { getPosts, type Post } from "../lib/content";
+
+export const HEADERS = ["beside", "below", "text"] as const;
+
+export const getStaticPaths = (async () => {
+  const posts = await getPosts();
+  return posts.flatMap((post) => HEADERS.map((header) => ({ params: { header, id: post.id }, props: { post, header } })));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  post: Post;
+  header: (typeof HEADERS)[number];
+}
+const { post, header } = Astro.props;
+const { Content } = await render(post);
+---
+
+<PostLayout post={post} header={header}>
+  <Content />
+</PostLayout>

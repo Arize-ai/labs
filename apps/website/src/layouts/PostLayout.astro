@@ -6,18 +6,24 @@ import BaseLayout from "./BaseLayout.astro";
 import PageHeader from "../components/PageHeader.astro";
 import PostHero from "../components/PostHero.astro";
 import PostMeta from "../components/PostMeta.astro";
+import CoverArt from "../components/art/CoverArt.astro";
 import TagList from "../components/TagList.astro";
 import Citation from "../components/Citation.astro";
 import type { Author, SocialVideo } from "../components/BaseHead.astro";
-import { memberUrl, postUrl, type Post } from "../lib/content";
+import { memberUrl, postArtSeed, postUrl, type Post } from "../lib/content";
 import { postSocialImage } from "../lib/og/cards";
 import { site } from "../site.config";
 
 export interface Props {
   post: Post;
+  /** Overrides the post's `header`, for the dev header review (src/dev). */
+  header?: Post["data"]["header"];
 }
 const { post } = Astro.props;
 const { title, description, pubDate, updatedDate, authors, tags, cover, art } = post.data;
+// A cover image or a video always opens under a plain title block.
+const header = post.data.video || cover ? "media" : (Astro.props.header ?? post.data.header);
+const artSeed = postArtSeed(post);
 // A video's `src` and `captions` may be root-relative files under public/, so they carry the base path.
 const rawVideo = post.data.video;
 const video = rawVideo && {
@@ -83,15 +89,21 @@ const jsonLd = {
   jsonLd={jsonLd}
   markdown
 >
-  <article class="post" data-markdown>
-    {video || cover ? (
+  <article class="post" data-markdown data-header={header}>
+    {header === "beside" ? (
+      <PostHero heading={title} intro={description} seed={artSeed} kind={art}>
+        <Fragment slot="meta"><PostMeta post={post} /></Fragment>
+      </PostHero>
+    ) : (
       <PageHeader heading={title} intro={description} width="prose">
         <Fragment slot="meta"><PostMeta post={post} /></Fragment>
       </PageHeader>
-    ) : (
-      <PostHero heading={title} intro={description} seed={post.id} kind={art}>
-        <Fragment slot="meta"><PostMeta post={post} /></Fragment>
-      </PostHero>
+    )}
+
+    {header === "below" && (
+      <figure class="cover art" aria-hidden="true">
+        <CoverArt seed={artSeed} kind={art} />
+      </figure>
     )}
 
     {video ? (
@@ -138,6 +150,9 @@ const jsonLd = {
   /* A cover image or video keeps the full content width. */
   .cover { margin-bottom: var(--space-7); border: 1px solid var(--rule); }
   .video { background: var(--surface); }
+  /* Generated art under the title: the social card's shape, framed by its
+     corner ticks rather than a border. */
+  .cover.art { aspect-ratio: 40 / 21; border: 0; }
   .video iframe, .video video { display: block; width: 100%; height: 100%; border: 0; }
   .post-footer { display: grid; gap: var(--space-6); margin-top: var(--space-8); padding-top: var(--space-5); border-top: 1px solid var(--rule); }
 </style>

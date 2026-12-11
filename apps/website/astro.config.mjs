@@ -45,8 +45,8 @@ const baseLinks = defineMdastPlugin({
 });
 
 /**
- * Tools that exist only under `astro dev`, such as the cover-art explorer at
- * /dev/cover-art. They are never built or deployed.
+ * Pages that exist only under `astro dev`, such as the post header review at
+ * /dev/post-headers. They are never built or deployed.
  * @type {import("astro").AstroIntegration}
  */
 const devTools = {
@@ -54,8 +54,8 @@ const devTools = {
   hooks: {
     "astro:config:setup": ({ command, injectRoute }) => {
       if (command !== "dev") return;
-      injectRoute({ pattern: "/dev/cover-art", entrypoint: "./src/dev/cover-art.astro" });
-      injectRoute({ pattern: "/dev/cover-art/card.png", entrypoint: "./src/dev/cover-art-card.ts" });
+      injectRoute({ pattern: "/dev/post-headers", entrypoint: "./src/dev/post-headers.astro" });
+      injectRoute({ pattern: "/dev/post-headers/[header]/[id]", entrypoint: "./src/dev/post-header.astro" });
     },
   },
 };

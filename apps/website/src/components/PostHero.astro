@@ -17,13 +17,13 @@
  * the full width and puts the title block in the content column.
  */
 import PageHeader from "./PageHeader.astro";
-import { coverArt, ART_BOX, type ArtKind, type ViewBox } from "./art/cover-art";
+import { coverArt, ART_BOX, type ViewBox } from "./art/cover-art";
 
 export interface Props {
   heading: string;
   intro?: string;
   seed: string;
-  kind?: ArtKind;
+  kind?: string;
 }
 const { heading, intro, seed, kind } = Astro.props;
 
