@@ -7,8 +7,11 @@
  *    size carries the tone. Fills, glows and shading live here. Where there is
  *    no light the page's faint dot ground shows through, so dark areas are
  *    still dot matrix, as in the hero.
- *  - Structure, in crisp 1px rules: outlines, axes, edges. Lines never get
- *    printed as dots, so they stay sharp at thumbnail size.
+ *  - Structure, in 1px rules: outlines, axes, edges. Lines never get printed
+ *    as dots, so they stay sharp at thumbnail size. They are inked like the
+ *    dots, though (see INK): grit thins them, a slow warble moves their
+ *    edges, they overprint the dots, and a faint paper channel parts the
+ *    dots around them.
  *
  * The rules, so new styles stay consistent:
  *  - One subject, centred in the figure box, with the margins left to the
@@ -25,8 +28,13 @@
  * To add a style, write a function `(g, rand, seed) => void` that calls
  * `g.print()` once with its light and adds any rules, and register it in
  * KINDS below; posts can then ask for it with `art: <name>` in frontmatter.
+ *
+ * Drawings made for a single post live in ./drawings (see its README), and
+ * posts name them the same way. They take the helpers below as a fourth
+ * argument, `k`, and are never picked by a seed.
  */
 import { CENTER, DOT_R, HOLE, HOLE_R, OUTER, OUTER_R, VIEW, markDistance } from "../heroes/hero-mark";
+import { DRAWINGS } from "./drawings";
 
 export const ART_KINDS = ["mark", "pulse", "bloom", "trace", "graph", "signal", "sandbox", "verdicts"] as const;
 export type ArtKind = (typeof ART_KINDS)[number];
@@ -37,16 +45,45 @@ const H = 250;
 // square centre crop of phone thumbnails (x 75–325).
 const X0 = 84, X1 = 316, Y0 = 56, Y1 = 194;
 
-// The screen: dots on every other cell of a P grid (cells where i + j is
-// even), which is a square screen turned 45° with P√2 between neighbours.
-// At typical card widths that lands on the hero's 4.4px cell.
-const P = 3.2;
-const COLS = Math.round(W / P), ROWS = Math.round(H / P);
-// Full tone: neighbours just touch, as in the hero's highlights.
-const R_MAX = P * 0.74;
-// Radius steps. Below MIN_LEVEL a dot is left to the ground.
-const LEVELS = 12, MIN_LEVEL = 3;
-const GROUND_R = 0.55;
+/** How the light is printed. The site always uses DEFAULT_SCREEN; other values are for exploring. */
+export interface Screen {
+  /**
+   * Cell size. Dots sit on every other cell of a pitch grid (cells where
+   * i + j is even), which is a square screen turned 45° with pitch × √2
+   * between neighbours.
+   */
+  pitch: number;
+  /** A full-tone dot's radius as a fraction of the pitch. */
+  fullTone: number;
+  /** Radius steps from no tone to full tone. */
+  levels: number;
+  /** Steps below this are left to the ground. */
+  minLevel: number;
+  groundRadius: number;
+  groundOpacity: number;
+  /** Noise added to lit areas so flat tone doesn't look mechanical. */
+  grain: number;
+  /** How far in from the left/right and top/bottom edges the light fades out. */
+  edgeFadeX: number;
+  edgeFadeY: number;
+}
+
+// At typical card widths the pitch lands on the hero's 4.4px cell, and at
+// full tone neighbours just touch, as in the hero's highlights.
+export const DEFAULT_SCREEN: Screen = {
+  pitch: 3.2,
+  fullTone: 0.74,
+  levels: 12,
+  minLevel: 3,
+  groundRadius: 0.55,
+  groundOpacity: 0.16,
+  grain: 0.08,
+  edgeFadeX: 44,
+  edgeFadeY: 30,
+};
+
+// Shapes that drawings print use the default pitch for their one-dot edge.
+const P = DEFAULT_SCREEN.pitch;
 
 // ---------------------------------------------------------------------------
 // Randomness, noise and shape helpers
@@ -150,22 +187,45 @@ const STROKES: Record<Stroke, string> = {
   faint: "stroke:var(--fg);stroke-opacity:.2",
   sig: "stroke:var(--accent)",
 };
+const STROKE_OPACITY: Record<Stroke, number> = { ink: 0.85, soft: 0.45, faint: 0.2, sig: 1 };
+
+/**
+ * How the rules are inked, settled in the stroke-treatment lab
+ * (artifacts/stroke-treatments). `grit` thins ink where fine noise falls
+ * below `amount`, over a ramp `softness` wide, removing up to `depth` of it;
+ * `scale` is the noise frequency per unit. `spread` displaces edges by `amp`
+ * units of slow noise, as on uncoated stock. `knockout` lays a paper-coloured
+ * channel under each rule, `width` times a per-weight base, at `opacity`.
+ * `blend` overprints: multiply on paper, screen on ink (--overprint), and
+ * above 1 a second pass at the remainder builds density.
+ */
+const INK = {
+  grit: { scale: 0.69, amount: 0.5, softness: 0.22, depth: 0.64, octaves: 3 },
+  spread: { freq: 0.02, amp: 1, octaves: 2 },
+  knockout: { width: 0.45, opacity: 0.65 },
+  blend: { strength: 1.2 },
+};
+
+type Rule = { d: string; width: number; opacity: number; style?: string; gradient?: string; dash?: string };
 
 // Small dots read lighter than their size alone suggests against the
 // ground, so the smallest steps are also a little transparent.
-const levelOpacity = (k: number) => (k <= MIN_LEVEL ? 0.55 : k === MIN_LEVEL + 1 ? 0.75 : 0.92);
+const levelOpacity = (k: number, min: number) => (k <= min ? 0.55 : k === min + 1 ? 0.75 : 0.92);
 
 class Graphic {
   private dots = new Map<string, string[]>();
   private last = new Map<string, Pt>();
-  private rules: string[] = [];
+  private rules: Rule[] = [];
   private defs: string[] = [];
   private grain: (x: number, y: number) => number;
   private id: string;
+  private screen: Screen;
+  private light?: Light;
 
   /** `id` keeps pattern ids unique when several covers share a page. */
-  constructor(id: string, seed: number) {
+  constructor(id: string, seed: number, screen: Screen = DEFAULT_SCREEN) {
     this.id = id;
+    this.screen = screen;
     this.grain = makeNoise(seed + 101);
   }
 
@@ -174,7 +234,8 @@ class Graphic {
     const prev = this.last.get(key);
     const d = this.dots.get(key) ?? [];
     // Cell indices keep the relative moves exact.
-    d.push(prev ? `m${num((i - prev[0]) * P)} ${num((j - prev[1]) * P)}h0` : `M${num((i + 0.5) * P)} ${num((j + 0.5) * P)}h0`);
+    const p = this.screen.pitch;
+    d.push(prev ? `m${num((i - prev[0]) * p)} ${num((j - prev[1]) * p)}h0` : `M${num((i + 0.5) * p)} ${num((j + 0.5) * p)}h0`);
     this.dots.set(key, d);
     this.last.set(key, [i, j]);
   }
@@ -184,27 +245,34 @@ class Graphic {
    * little grain keeps flat areas from looking mechanical.
    */
   print(light: Light) {
-    for (let j = 0; j < ROWS; j++) {
-      for (let i = j & 1; i < COLS; i += 2) {
-        const x = (i + 0.5) * P, y = (j + 0.5) * P;
-        const v = light(x, y);
-        let [ink, sig] = typeof v === "number" ? [v, 0] : v;
-        const edge = smooth(clamp(Math.min(x, W - x) / 44)) * smooth(clamp(Math.min(y, H - y) / 30));
-        const grain = (this.grain(x / 5, y / 5) - 0.5) * 0.08;
-        ink = clamp(ink * edge + (ink > 0.02 ? grain : 0));
-        sig = clamp(sig * edge);
+    this.light = light;
+    const { pitch: p, levels, minLevel } = this.screen;
+    const cols = Math.round(W / p), rows = Math.round(H / p);
+    for (let j = 0; j < rows; j++) {
+      for (let i = j & 1; i < cols; i += 2) {
+        const [ink, sig] = this.tone((i + 0.5) * p, (j + 0.5) * p);
         const [color, t] = sig > ink ? (["sig", sig] as const) : (["ink", ink] as const);
         // Dot area tracks tone, so radius goes with its square root.
-        const k = Math.round(Math.sqrt(t) * LEVELS);
-        if (k >= MIN_LEVEL) this.dot(color, k, i, j);
+        const k = Math.round(Math.sqrt(t) * levels);
+        if (k >= minLevel) this.dot(color, k, i, j);
       }
     }
   }
 
+  /** The light that was printed, as unquantized ink and accent at any point. */
+  tone(x: number, y: number, { fade = true, grain: grained = true } = {}): [ink: number, accent: number] {
+    const v = this.light?.(x, y) ?? 0;
+    let [ink, sig] = typeof v === "number" ? [v, 0] : v;
+    const { grain: grainAmount, edgeFadeX, edgeFadeY } = this.screen;
+    const edge = fade ? smooth(clamp(Math.min(x, W - x) / edgeFadeX)) * smooth(clamp(Math.min(y, H - y) / edgeFadeY)) : 1;
+    const grain = grained ? (this.grain(x / 5, y / 5) - 0.5) * grainAmount : 0;
+    ink = clamp(ink * edge + (ink > 0.02 ? grain : 0));
+    sig = clamp(sig * edge);
+    return [ink, sig];
+  }
+
   line(d: string, stroke: Stroke, { width = 1, dash = "", fill = false } = {}) {
-    this.rules.push(
-      `<path d="${d}" style="${fill ? "fill:var(--bg);" : ""}${STROKES[stroke]}" stroke-width="${width}"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`,
-    );
+    this.rules.push({ d, width, dash, opacity: STROKE_OPACITY[stroke], style: `${fill ? "fill:var(--bg);" : ""}${STROKES[stroke]}` });
   }
 
   /**
@@ -213,12 +281,13 @@ class Graphic {
    */
   fadeLine(d: string, color: string, opacity: number, y0: number, y1: number) {
     const gid = `fade-${this.id}-${this.defs.length}`;
-    this.defs.push(
-      `<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="${num(y0)}" x2="0" y2="${num(y1)}">` +
-        `<stop offset=".3" style="stop-color:${color};stop-opacity:${opacity}"/><stop offset="1" style="stop-color:${color};stop-opacity:0"/>` +
-        `</linearGradient>`,
-    );
-    this.rules.push(`<path d="${d}" stroke="url(#${gid})" stroke-width="1"/>`);
+    const gradient = (id: string, c: string, o: number) =>
+      `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${num(y0)}" x2="0" y2="${num(y1)}">` +
+      `<stop offset=".3" style="stop-color:${c};stop-opacity:${o}"/><stop offset="1" style="stop-color:${c};stop-opacity:0"/>` +
+      `</linearGradient>`;
+    // The knockout channel fades with the rule, at full paper.
+    this.defs.push(gradient(gid, color, opacity), gradient(`${gid}-ko`, "var(--bg)", 1));
+    this.rules.push({ d, width: 1, opacity, gradient: gid });
   }
 
   /** A 1px outlined box, on the half pixel so it is crisp. */
@@ -227,19 +296,60 @@ class Graphic {
     this.line(`M${a} ${b}h${Math.round(w) - 1}v${Math.round(h) - 1}h${1 - Math.round(w)}z`, stroke);
   }
 
+  /** The rules, inked as INK says, in one group. */
+  private ink() {
+    const { grit, spread, knockout, blend } = INK;
+    const grid = `grit-${this.id}`, sid = `spread-${this.id}`;
+    const k = 1 / grit.softness, b = 0.5 - grit.amount / grit.softness;
+    const filters =
+      `<filter id="${grid}" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}">` +
+      `<feTurbulence type="fractalNoise" baseFrequency="${grit.scale}" numOctaves="${grit.octaves}" seed="7" result="n"/>` +
+      `<feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  ${num(k)} 0 0 0 ${num(b)}" result="ramp"/>` +
+      `<feComponentTransfer in="ramp" result="a"><feFuncA type="linear" slope="${grit.depth}" intercept="${num(1 - grit.depth)}"/></feComponentTransfer>` +
+      `<feComposite in="SourceGraphic" in2="a" operator="in"/></filter>` +
+      `<filter id="${sid}" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}">` +
+      `<feTurbulence type="fractalNoise" baseFrequency="${spread.freq}" numOctaves="${spread.octaves}" seed="3" result="n"/>` +
+      `<feDisplacementMap in="SourceGraphic" in2="n" scale="${spread.amp}" xChannelSelector="R" yChannelSelector="G"/></filter>`;
+    const channel = this.rules
+      .map((r) => {
+        const extra = knockout.width * (r.opacity >= 0.8 ? 2.2 : r.opacity >= 0.4 ? 1.7 : 1.2);
+        const paint = r.gradient ? `stroke="url(#${r.gradient}-ko)"` : `style="stroke:var(--bg)"`;
+        return `<path d="${r.d}" ${paint} stroke-width="${num(r.width + extra)}"/>`;
+      })
+      .join("");
+    const rules = this.rules
+      .map((r) => {
+        const paint = r.gradient ? `stroke="url(#${r.gradient})"` : `style="${r.style}"`;
+        return `<path d="${r.d}" ${paint} stroke-width="${r.width}"${r.dash ? ` stroke-dasharray="${r.dash}"` : ""}/>`;
+      })
+      .join("");
+    const plate = (attrs: string) =>
+      `<g style="mix-blend-mode:var(--overprint)" filter="url(#${sid})"${attrs}><g filter="url(#${grid})">` +
+      `<g fill="none" stroke-linejoin="round">${rules}</g></g></g>`;
+    const second = blend.strength > 1 ? plate(` opacity="${num(Math.min(blend.strength - 1, 1))}" data-pass="2"`) : "";
+    return (
+      `<g data-rules=""><defs>${filters}</defs>` +
+      `<g fill="none" stroke-linecap="round" opacity="${knockout.opacity}" data-knockout="">${channel}</g>` +
+      plate(' data-plate=""') +
+      second +
+      `</g>`
+    );
+  }
+
   /** `view` widens the viewBox past the drawing (social cards); the ground fills it. */
   svg(kind: string, view: ViewBox = [0, 0, W, H]) {
     const [vx, vy, vw, vh] = view.map(num);
+    const { pitch: p, fullTone, levels, minLevel, groundRadius: gr, groundOpacity } = this.screen;
     const gid = `ground-${this.id}`;
     const ground =
-      `<pattern id="${gid}" width="${2 * P}" height="${2 * P}" patternUnits="userSpaceOnUse" style="fill:var(--fg);fill-opacity:.16">` +
-      `<circle cx="${P / 2}" cy="${P / 2}" r="${GROUND_R}"/><circle cx="${1.5 * P}" cy="${1.5 * P}" r="${GROUND_R}"/></pattern>`;
+      `<pattern id="${gid}" width="${2 * p}" height="${2 * p}" patternUnits="userSpaceOnUse" style="fill:var(--fg);fill-opacity:${String(groundOpacity).replace(/^0\./, ".")}">` +
+      `<circle cx="${p / 2}" cy="${p / 2}" r="${gr}"/><circle cx="${1.5 * p}" cy="${1.5 * p}" r="${gr}"/></pattern>`;
     const dots = [...this.dots]
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([key, d]) => {
         const sig = key.startsWith("sig"), k = +key.slice(3);
-        const style = sig ? "stroke:var(--accent)" : `stroke:var(--fg);stroke-opacity:${levelOpacity(k)}`;
-        return `<path style="${style}" stroke-width="${num((2 * R_MAX * k) / LEVELS)}" d="${d.join("")}"/>`;
+        const style = sig ? "stroke:var(--accent)" : `stroke:var(--fg);stroke-opacity:${levelOpacity(k, minLevel)}`;
+        return `<path style="${style}" stroke-width="${num((2 * p * fullTone * k) / levels)}" d="${d.join("")}"/>`;
       })
       .join("");
     return (
@@ -247,7 +357,7 @@ class Graphic {
       `<defs>${ground}${this.defs.join("")}</defs>` +
       `<rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" fill="url(#${gid})"/>` +
       `<g fill="none" stroke-linecap="round">${dots}</g>` +
-      `<g fill="none" stroke-linejoin="round">${this.rules.join("")}</g>` +
+      this.ink() +
       `</svg>`
     );
   }
@@ -616,15 +726,27 @@ export const ART_BOX = { width: W, height: H, subject: { x0: X0, x1: X1, y0: Y0,
 /** A viewBox as x, y, width, height in the drawing's units. */
 export type ViewBox = [x: number, y: number, w: number, h: number];
 
+/** What a drawing in ./drawings gets as `k`: the drawing box, the screen pitch and the shape helpers. */
+export const KIT = { W, H, X0, X1, Y0, Y1, P, clamp, smooth, makeNoise, sdBox, sdPolyline, inPolygon, solid, glow, bezier, polyD, num };
+export type Kit = typeof KIT;
+export type Drawing = (g: Graphic, rand: Rand, seed: number, k: Kit) => void;
+
+/** Every name a post's `art` can take: the styles, then the drawings in ./drawings. */
+export const ART_NAMES: readonly string[] = [...ART_KINDS, ...Object.keys(DRAWINGS)];
+
 /**
- * The cover art for `seed` (a post id) as an SVG string. Without a `kind`,
- * the seed picks one, so a run of posts gets a mix. `view` reframes it (see
- * the social cards in src/lib/og); by default it is the whole drawing.
+ * The cover art for `seed` (a post id, or a post's `artSeed`) as an SVG
+ * string. Without a `kind`, the seed picks one of the styles, so a run of
+ * posts gets a mix. `view` reframes it (see the social cards in src/lib/og);
+ * by default it is the whole drawing.
  */
-export function coverArt(seed: string, kind?: ArtKind, view?: ViewBox): string {
+export function coverArt(seed: string, kind?: string, view?: ViewBox): string {
   const h = hashString(seed);
   const k = kind ?? ART_KINDS[h % ART_KINDS.length];
   const g = new Graphic(h.toString(36), h);
-  KINDS[k](g, rng(h), h);
+  const style = KINDS[k as ArtKind];
+  if (style) style(g, rng(h), h);
+  else if (DRAWINGS[k]) (DRAWINGS[k] as unknown as Drawing)(g, rng(h), h, KIT);
+  else throw new Error(`No cover art called "${k}". Styles: ${ART_KINDS.join(", ")}; drawings: ${Object.keys(DRAWINGS).join(", ") || "none"}.`);
   return g.svg(k, view);
 }

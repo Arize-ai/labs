@@ -1,0 +1,26 @@
+---
+/**
+ * A post's meta line items: date (and "Updated" date), author, reading time
+ * or running time, and share links. The caller supplies the `.meta-line`
+ * wrapper.
+ */
+import Byline from "./Byline.astro";
+import FormattedDate from "./FormattedDate.astro";
+import ShareLinks from "./ShareLinks.astro";
+import { readingMinutes, type Post } from "../lib/content";
+import { formatDuration } from "../lib/og/render";
+
+export interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+const { title, pubDate, updatedDate, authors, video } = post.data;
+---
+
+<span>
+  <FormattedDate date={pubDate} />
+  {updatedDate && <> · Updated <FormattedDate date={updatedDate} /></>}
+</span>
+<span>By <Byline authors={authors} /></span>
+<span>{video ? `${formatDuration(video.duration)} video` : `${readingMinutes(post)} min read`}</span>
+<ShareLinks title={title} />

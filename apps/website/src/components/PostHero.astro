@@ -1,0 +1,129 @@
+---
+/**
+ * The title block of a post with generated cover art, laid out like its
+ * social card (src/lib/og/render.ts): the title block on the left, and the
+ * cover art printed large on the right. The art's dot ground runs the full
+ * width, entering from the left edge and reaching full strength right of
+ * the title; its top is a hard edge against the nav, and it runs on past the
+ * hero's foot, fading out under the content that follows. The `meta` slot
+ * (the post's meta line) sits under the title block, in the reading column.
+ * Under 840px the art becomes a full-width band above the title block.
+ *
+ * As the hero scrolls away, the art, the title and the meta line fade
+ * together. It's a scroll-driven animation, so without support or with
+ * reduced motion the hero stays still.
+ *
+ * Must be a direct child of a `.page-grid` (or a subgrid of one): it spans
+ * the full width and puts the title block in the content column.
+ */
+import PageHeader from "./PageHeader.astro";
+import { coverArt, ART_BOX, type ViewBox } from "./art/cover-art";
+
+export interface Props {
+  heading: string;
+  intro?: string;
+  seed: string;
+  kind?: string;
+}
+const { heading, intro, seed, kind } = Astro.props;
+
+// A square view around the subject, eight times its width, so the ground
+// fills any window. The CSS sizes and places it: --frame is the subject's
+// width, --at where its centre sits.
+const { subject } = ART_BOX;
+const side = 8 * (subject.x1 - subject.x0);
+const cx = (subject.x0 + subject.x1) / 2, cy = (subject.y0 + subject.y1) / 2;
+const view: ViewBox = [cx - side / 2, cy - side / 2, side, side];
+---
+
+<section class="post-hero">
+  <div class="art" aria-hidden="true"><Fragment set:html={coverArt(seed, kind, view)} /></div>
+  <div class="text">
+    <div class="block">
+      <PageHeader heading={heading} intro={intro} />
+      {Astro.slots.has("meta") && <div class="meta meta-line eyebrow reading-column"><slot name="meta" /></div>}
+    </div>
+  </div>
+</section>
+
+<style>
+  .post-hero {
+    grid-column: full;
+    display: grid;
+    grid-template-columns: subgrid;
+    position: relative;
+    min-height: calc(5 * var(--space-9));
+    view-timeline: --hero block;
+    view-timeline-inset: var(--header-height) 0;
+  }
+  .text { grid-column: content; position: relative; display: flex; align-items: center; }
+  .block { width: 100%; }
+  .block > :global(.page-header) { max-width: 54%; }
+  /* The meta line follows the intro as it would inside PageHeader. */
+  .block:has(.meta) > :global(.page-header) { padding-bottom: var(--space-6); }
+  .meta { margin-bottom: var(--space-7); }
+  @media (max-width: 720px) { .meta { margin-bottom: var(--space-6); } }
+
+  /* Full width, and --tail past the hero's foot, under the content that
+     follows. --cw is the content column's width, so the subject keeps
+     its place beside the title however wide the window is. */
+  .art {
+    --tail: var(--space-9);
+    --cw: min(var(--content-max), 100% - 2 * var(--gutter));
+    --frame: calc(0.48 * var(--cw));
+    --at: calc(50% + 0.36 * var(--cw));
+    --edges:
+      linear-gradient(to right, transparent, #000 calc(50% + var(--cw) / 4)),
+      linear-gradient(to bottom, #000 calc(100% - var(--tail) - var(--space-6)), transparent);
+    position: absolute;
+    inset: 0 0 calc(-1 * var(--tail));
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    mask-image: var(--edges);
+    mask-composite: intersect;
+    -webkit-mask-image: var(--edges);
+    -webkit-mask-composite: source-in;
+  }
+  .art :global(svg) {
+    position: absolute;
+    left: var(--at);
+    top: calc(50% - var(--tail) / 2);
+    width: calc(8 * var(--frame));
+    max-width: none;
+    aspect-ratio: 1;
+    height: auto;
+    translate: -50% -50%;
+  }
+
+  /* Receding: the art and the title fade away together. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .art, .text {
+        animation: hero-fade linear both;
+        animation-timeline: --hero;
+        animation-range: exit 45% exit 100%;
+      }
+    }
+  }
+  @keyframes hero-fade {
+    to { opacity: 0; }
+  }
+
+  @media (max-width: 840px) {
+    .post-hero { min-height: 0; }
+    .art {
+      --tail: 0px;
+      position: relative;
+      grid-column: full;
+      inset: auto;
+      aspect-ratio: 16 / 9;
+      --frame: 64%;
+      --at: 50%;
+      --edges: linear-gradient(to bottom, #000 calc(100% - var(--space-7)), transparent);
+    }
+    .text { display: block; }
+    .block > :global(.page-header) { max-width: none; }
+    .text :global(.page-header) { padding-top: 0; }
+  }
+</style>

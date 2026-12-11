@@ -39,6 +39,10 @@
   --dot-ground: radial-gradient(circle at center, var(--dot) 0 1px, transparent 1.4px);
   --dot-pitch: 24px;
   --marking-opacity: 0.14;
+  /* The corner rulers framing cover art on post cards: line and ticks alike. */
+  --cover-ruler: color-mix(in srgb, var(--fg) 12%, transparent);
+  /* ...and on a card that's hovered or focused, ticks as well. */
+  --cover-ruler-active: color-mix(in srgb, var(--fg) 40%, transparent);
 
   /* Figures (diagrams and charts in posts). Lines, fills and textures that
      are drawn rather than read; text inside figures uses the text tokens. */
@@ -54,6 +58,8 @@
   --fig-line-strong: color-mix(in srgb, var(--fg) 38%, var(--surface));
   --fig-texture: color-mix(in srgb, var(--fg) 55%, transparent);
   --fig-accent-soft: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  /* How cover-art rules print over their dots: ink darkens on paper, lightens on ink. */
+  --overprint: multiply;
 
   /* Full screen viewer (lightbox): the ground over the page, and the lift of the item on it. */
   --lb-veil: color-mix(in srgb, var(--bg) 93%, transparent);
@@ -117,6 +123,7 @@
   --fig-dot: color-mix(in srgb, var(--fg) 6%, transparent);
   --lb-shadow: 0 24px 64px -28px color-mix(in srgb, #000 70%, transparent);
   --marking-opacity: 0.12;
+  --overprint: screen;
   color-scheme: dark;
 }
 
@@ -135,6 +142,7 @@
     --fig-dot: color-mix(in srgb, var(--fg) 6%, transparent);
     --lb-shadow: 0 24px 64px -28px color-mix(in srgb, #000 70%, transparent);
     --marking-opacity: 0.12;
+    --overprint: screen;
     color-scheme: dark;
   }
 }
