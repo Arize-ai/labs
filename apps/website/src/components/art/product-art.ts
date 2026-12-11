@@ -5,6 +5,11 @@
  * content/scene3d.js and the playground's "hidden" style, trimmed to what the
  * product scenes use.
  *
+ * A dial scene instead turns its model about the vertical and shows only an
+ * arc of it, like a gauge: the model enters at the arc's leading end, under
+ * the cut, and fades out at the trailing end, so it moves without ever
+ * starting over.
+ *
  * One transparent WebGL renderer draws every scene in turn and each result is
  * copied into its own 2D canvas, so the page holds a single GL context. The
  * model sways gently about its resting angle rather than spinning, so it
@@ -29,11 +34,18 @@ export interface SceneConfig {
   period: number;
   /** 1 fits the model's bounding sphere to the frame's height. */
   zoom: number;
+  /** Raises the camera, in bounding-sphere radii, to centre a model that is lopsided as seen. */
+  lift?: number;
   /** Line weight in CSS pixels. */
   weight: number;
   /** Edge levels: dihedral angles (degrees) mapped from faint to full ink. */
   lo: number;
   hi: number;
+  /**
+   * Turn the model and show only `span` degrees of it, the gap facing the
+   * reader; one turn takes `period` seconds. The cut stands at the leading end.
+   */
+  dial?: { span: number; period: number; fade: number };
 }
 
 // Framing as in the prototype; it spun the models through full turns, here
@@ -41,8 +53,15 @@ export interface SceneConfig {
 const BASE = { sway: 15, period: 40, zoom: 1.1, weight: 0.8, lo: 10, hi: 14 } as const;
 export const SCENES = {
   phoenix: { ...BASE, model: "phoenix", tilt: 12, yaw: -28, zoom: 1.05 },
-  rack: { ...BASE, model: "rackShort", tilt: 16, yaw: -24, zoom: 0.95 },
+  openinference: { ...BASE, model: "dial", tilt: 60, yaw: 0, sway: 4, zoom: 0.8, lift: 0.06, dial: { span: 270, period: 80, fade: 30 } },
 } satisfies Record<string, SceneConfig>;
+type Dial = Record<"uDial" | "uSpin" | "uTrail" | "uSpan" | "uFade", { value: number }>;
+const TAU = Math.PI * 2;
+
+// The dial's arc, measured about its axis from where it starts to show.
+const DIAL_GLSL = /* glsl */ `
+  uniform float uDial, uSpin, uTrail, uSpan, uFade;
+  float dialArc(vec3 p) { return mod(atan(p.z, p.x) - uSpin - uTrail, ${TAU.toFixed(6)}); }`;
 export type SceneId = keyof typeof SCENES;
 
 const FOV = 28;
@@ -72,39 +91,57 @@ const shared = {
 };
 
 // Faces paint the page ground so they hide what is behind them; the accent
-// parts (the rack's LEDs) and the section cut paint signal orange.
-const occluderMaterial = () =>
+// parts and the section cut paint signal orange.
+const occluderMaterial = (dial: Dial) =>
   new THREE.ShaderMaterial({
     polygonOffset: true,
     polygonOffsetFactor: 1,
     polygonOffsetUnits: 1,
     side: THREE.DoubleSide,
-    uniforms: { ...shared, uCut: { value: -2 }, uCutW: { value: 0 } },
+    // Transparent so the dial's faces can fade with its lines and show the
+    // dot ground; elsewhere their alpha stays 1.
+    transparent: true,
+    premultipliedAlpha: true,
+    uniforms: { ...shared, ...dial, uCut: { value: -2 }, uCutW: { value: 0 } },
     vertexShader: /* glsl */ `
       attribute float accent;
-      varying float vA; varying vec3 vP; varying float vFlat;
+      varying float vA; varying vec3 vP, vN;
       void main() {
         vP = position;
         vA = accent;
-        vFlat = abs(normal.y);
+        vN = normal;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
       }`,
     fragmentShader: /* glsl */ `
-      varying float vA; varying vec3 vP; varying float vFlat;
+      varying float vA; varying vec3 vP, vN;
       uniform vec3 uBg, uSig; uniform float uCut, uCutW, uDpr;
+      ${DIAL_GLSL}
       void main() {
         vec3 c = vA > .5 ? uSig : uBg;
-        // The cut is a line across vertical faces. Horizontal faces have no
-        // height gradient to measure it by, so they never take it.
-        float d = abs(vP.y - uCut) / max(fwidth(vP.y), 1e-6);
-        if (uCutW > 0. && vFlat < .98 && d < uCutW * uDpr) c = uSig;
-        gl_FragColor = vec4(c, 1.);
+        // The cut is a line across the faces that run along its axis (height,
+        // or the dial's turn); faces across the axis have no gradient to
+        // measure it by, so they never take it.
+        float a = vP.y, cut = uCut, across = abs(vN.y), fade = 1.;
+        if (uDial > .5) {
+          a = dialArc(vP);
+          if (a > uSpan) discard;
+          fade = smoothstep(0., uFade, a);
+          cut = uSpan;
+          float phi = atan(vP.z, vP.x);
+          across = abs(dot(normalize(vN.xz), vec2(-sin(phi), cos(phi))));
+          if (abs(vN.y) > .5) across = 0.;
+        }
+        float fw = fwidth(a);
+        // fw jumps where the arc wraps, at its trailing end; no cut there.
+        float d = abs(a - cut) / max(fw, 1e-6);
+        if (uCutW > 0. && across < .98 && fw < 1. && d < uCutW * uDpr) c = uSig;
+        gl_FragColor = vec4(c * fade, fade);
       }`,
   });
 
 // Photoshop-style levels on each edge's dihedral angle: below `lo` an edge is
 // dropped, above `hi` it is full weight and ink.
-type Levels = { uLo: { value: number }; uHi: { value: number } };
+type Levels = { uLo: { value: number }; uHi: { value: number } } & Dial;
 function edgeLevels(m: LineMaterial, uniforms: Levels) {
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms);
@@ -112,12 +149,24 @@ function edgeLevels(m: LineMaterial, uniforms: Levels) {
       .replace("void main() {", `attribute float instanceEdge;
         uniform float uLo, uHi;
         varying float vLevel;
+        varying vec3 vModel;
         void main() {
-          vLevel = clamp((instanceEdge - uLo) / max(uHi - uLo, 1e-3), 0., 1.);`)
+          vLevel = clamp((instanceEdge - uLo) / max(uHi - uLo, 1e-3), 0., 1.);
+          vModel = position.y < .5 ? instanceStart : instanceEnd;`)
       .replace("offset *= linewidth;", "offset *= linewidth * vLevel;");
     s.fragmentShader = s.fragmentShader
-      .replace("void main() {", "varying float vLevel;\nvoid main() {\nif (vLevel < .004) discard;")
-      .replace("float alpha = opacity;", "float alpha = opacity * vLevel;");
+      .replace("void main() {", `varying float vLevel;
+        varying vec3 vModel;
+        ${DIAL_GLSL}
+        void main() {
+          if (vLevel < .004) discard;
+          float dialFade = 1.;
+          if (uDial > .5) {
+            float a = dialArc(vModel);
+            if (a > uSpan) discard;
+            dialFade = smoothstep(0., uFade, a);
+          }`)
+      .replace("float alpha = opacity;", "float alpha = opacity * vLevel * dialFade;");
   };
   m.customProgramCacheKey = () => "edge-levels";
   return m;
@@ -127,18 +176,20 @@ function buildHiddenLine(geometry: THREE.BufferGeometry) {
   const e = featureEdges(geometry, 1);
   const geo = new LineSegmentsGeometry().setPositions(e.positions);
   geo.setAttribute("instanceEdge", new THREE.InstancedBufferAttribute(e.angles, 1));
-  const levels: Levels = { uLo: { value: 0 }, uHi: { value: 1 } };
+  const dial: Dial = { uDial: { value: 0 }, uSpin: { value: 0 }, uTrail: { value: 0 }, uSpan: { value: TAU }, uFade: { value: 0 } };
+  const levels: Levels = { uLo: { value: 0 }, uHi: { value: 1 }, ...dial };
   const front = new LineSegments2(geo, edgeLevels(new LineMaterial({ linewidth: 1, worldUnits: false, transparent: true }), levels));
   const back = new LineSegments2(
     geo,
     edgeLevels(new LineMaterial({ linewidth: 1, worldUnits: false, dashed: true, dashSize: 0.025, gapSize: 0.02, transparent: true, depthWrite: false, depthFunc: THREE.GreaterDepth }), levels),
   );
   back.computeLineDistances();
-  const occ = new THREE.Mesh(geometry, occluderMaterial());
+  const occ = new THREE.Mesh(geometry, occluderMaterial(dial));
   front.renderOrder = 1;
   back.renderOrder = 2;
+  const root = new THREE.Group().add(occ, front, back);
   return {
-    root: new THREE.Group().add(occ, front, back),
+    root,
     update(cfg: SceneConfig, ink: string, light: boolean, dpr: number, pw: number, ph: number, t: number) {
       // On paper full-ink outlines and the section cut read heavier than on
       // ink, so light mode softens the visible edges and halves the cut.
@@ -152,6 +203,19 @@ function buildHiddenLine(geometry: THREE.BufferGeometry) {
       levels.uHi.value = cfg.hi;
       const u = occ.material.uniforms;
       u.uCutW.value = light ? 0.7 : 1.4;
+      if (cfg.dial) {
+        // Arcs run from +x toward +z, the reader's side, where the gap is
+        // centred. The model enters at the arc's end, where the cut is drawn
+        // on one side only, so it is drawn twice as wide.
+        const span = cfg.dial.span * DEG;
+        dial.uDial.value = 1;
+        dial.uSpan.value = span;
+        dial.uTrail.value = TAU / 4 + (TAU - span) / 2;
+        dial.uFade.value = cfg.dial.fade * DEG;
+        dial.uSpin.value = root.rotation.y = (t / cfg.dial.period) * TAU;
+        u.uCutW.value *= 2;
+        return;
+      }
       const b = geometry.boundingBox!;
       u.uCut.value = b.min.y + (b.max.y - b.min.y) * (0.5 + 0.42 * Math.sin(t * 0.6));
     },
@@ -277,7 +341,7 @@ function render(s: Scene, t: number) {
   cam.aspect = w / h;
   cam.near = Math.max(0.02, dist - 2);
   cam.far = dist + 2;
-  cam.position.set(0, 0, dist);
+  cam.position.set(0, cfg.lift ?? 0, dist);
   cam.updateProjectionMatrix();
   cam.updateMatrixWorld();
   const sway = reduced ? 0 : cfg.sway * Math.sin((t / cfg.period) * Math.PI * 2);

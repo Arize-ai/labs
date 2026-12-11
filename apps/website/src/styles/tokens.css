@@ -111,8 +111,8 @@
   --rule: #3a3637;
   --dim: #9b958d;
   --soft: #bdb8b0;
-  --card: rgba(255, 255, 255, 0.045);
-  --card-solid: color-mix(in srgb, var(--bg), #fff 4.5%);
+  --card: rgba(255, 255, 255, 0.0125);
+  --card-solid: color-mix(in srgb, var(--bg), #fff 1.25%);
   --dot: color-mix(in srgb, var(--fg) 13%, transparent);
   --fig-dot: color-mix(in srgb, var(--fg) 6%, transparent);
   --lb-shadow: 0 24px 64px -28px color-mix(in srgb, #000 70%, transparent);
@@ -129,8 +129,8 @@
     --rule: #3a3637;
     --dim: #9b958d;
     --soft: #bdb8b0;
-    --card: rgba(255, 255, 255, 0.045);
-    --card-solid: color-mix(in srgb, var(--bg), #fff 4.5%);
+    --card: rgba(255, 255, 255, 0.0125);
+    --card-solid: color-mix(in srgb, var(--bg), #fff 1.25%);
     --dot: color-mix(in srgb, var(--fg) 13%, transparent);
     --fig-dot: color-mix(in srgb, var(--fg) 6%, transparent);
     --lb-shadow: 0 24px 64px -28px color-mix(in srgb, #000 70%, transparent);
