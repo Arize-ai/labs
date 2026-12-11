@@ -41,7 +41,7 @@ const panels = groups.map(({ id, label }) => ({
       hi: 100 * hi,
       display: `${wrong} of ${n.toLocaleString("en-US")}`,
       tone: "tone" in model ? model.tone : ("muted" as const),
-      tip: `${model.label}, ${label.split(",")[0]}\n${wrong} wrong of ${n.toLocaleString("en-US")} answers at 95% or higher (${value.toFixed(1)}%)\n95% interval ${(100 * lo).toFixed(1)}% to ${(100 * hi).toFixed(1)}%\n${n.toLocaleString("en-US")} of ${answered.toLocaleString("en-US")} answers cleared the cutoff`,
+      tip: `${model.label}, ${label.split(",")[0]}\n${wrong} wrong of ${n.toLocaleString("en-US")} answers at 95% or higher (${value.toFixed(1)}%)\n95% interval ${(100 * lo).toFixed(1)}% to ${(100 * hi).toFixed(1)}%\n${n.toLocaleString("en-US")} of ${answered.toLocaleString("en-US")} answers cleared the cutoff (${((100 * n) / answered).toFixed(0)}%)`,
     };
   }),
 }));
@@ -62,8 +62,10 @@ const percent = (value: number) => `${value}%`;
     Luna was wrong on about one in six of its confident answers on ProofWriter and JudgeBench, and about one
     in eight on HaluBench. Gemini and Jev were wrong on 0% to 3%, except for Jev on HaluBench at 7%, where some
     of the benchmark's labels look wrong. Each point is the share of a model's answers at 95% confidence or
-    higher that disagreed with the benchmark label. The count beside each point is wrong answers out of confident
-    answers. Lines are 95% Wilson intervals. Hover over or focus a row for how many answers cleared the cutoff.
+    higher that disagreed with the benchmark label. The count beside each point is wrong answers out of the
+    answers the model gave at 95% or higher, so Luna gave 100 such answers on ProofWriter's 540 questions and 17
+    were wrong. Lines are 95% Wilson intervals. Hover over or focus a row for the share of answers that cleared
+    the cutoff.
   </Fragment>
 </Figure>
 
