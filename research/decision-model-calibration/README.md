@@ -18,7 +18,7 @@ make check
 
 If `results/` is missing, the check downloads the
 [published model answers][published-results] from Hugging Face at revision
-`ae0b7117415ebd86c9a05b9d95103b5a441c4472`. The check rebuilds `analysis/`
+`324c815183c8485b48dc9d1ac64669dfcba0c0e8`. The check rebuilds `analysis/`
 from those answers and the expected labels in `labels/`. It also runs the
 independent scripts in `checks/` and compares their output with
 `checks/expected/`.
@@ -27,7 +27,7 @@ Arize Labs publishes its original results under CC BY 4.0. The benchmark
 datasets have their own licenses. See the [dataset card][dataset-card] for
 details.
 
-[published-results]: https://huggingface.co/datasets/arize-ai/labs-decision-model-calibration/resolve/ae0b7117415ebd86c9a05b9d95103b5a441c4472/decision-model-calibration-results.zip
+[published-results]: https://huggingface.co/datasets/arize-ai/labs-decision-model-calibration/resolve/324c815183c8485b48dc9d1ac64669dfcba0c0e8/decision-model-calibration-results.zip
 [dataset-card]: https://huggingface.co/datasets/arize-ai/labs-decision-model-calibration
 
 ## Run models on the benchmark samples

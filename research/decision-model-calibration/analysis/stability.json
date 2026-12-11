@@ -50,5 +50,15 @@
       "max_abs_confidence_delta": 0.0,
       "p95_abs_confidence_delta": 0.0
     }
+  },
+  "halubench-extra": {
+    "luna": {
+      "n": 1980,
+      "same_label": 1.0,
+      "identical_confidence": 1.0,
+      "mean_abs_confidence_delta": 0.0,
+      "max_abs_confidence_delta": 0.0,
+      "p95_abs_confidence_delta": 0.0
+    }
   }
 }

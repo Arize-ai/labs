@@ -1,0 +1,76 @@
+---
+import calibration from "../../../../../../research/decision-model-calibration/analysis/calibration.json";
+import haluBenchResults from "../../../../../../research/decision-model-calibration/analysis/second_sample.json";
+import Figure from "../../figure/Figure.astro";
+import IntervalPlot from "../../figure/chart/IntervalPlot.astro";
+
+const models = [
+  { id: "gemini", label: "Gemini" },
+  { id: "jev", label: "Jev" },
+  { id: "luna", label: "Luna", tone: "accent" },
+] as const;
+const haluBench = haluBenchResults.combined_items.all_labels;
+
+function confident(benchmark: "proofwriter" | "judgebench" | "halubench", model: (typeof models)[number]["id"]) {
+  if (benchmark === "halubench") {
+    const result = haluBench[model];
+    const [wrong, n] = result["wrong_at_0.95_or_higher"];
+    const [lo, hi] = result["wrong_at_0.95_or_higher_ci95"];
+    return { wrong, n, answered: result.n, lo, hi };
+  }
+  const result = calibration[benchmark].models[model];
+  const { num_wrong: wrong, n, error_rate_ci: [lo, hi] } = result.high_confidence["abs_0.95"];
+  return { wrong, n, answered: result.n, lo, hi };
+}
+
+const groups = [
+  { id: "proofwriter", label: "ProofWriter, 540 logic questions" },
+  { id: "judgebench", label: "JudgeBench, 620 response pairs in both orders" },
+  { id: "halubench", label: "HaluBench, 2,580 faithfulness checks" },
+] as const;
+
+const panels = groups.map(({ id, label }) => ({
+  label,
+  rows: models.map((model) => {
+    const { wrong, n, answered, lo, hi } = confident(id, model.id);
+    const value = (100 * wrong) / n;
+    return {
+      label: model.label,
+      value,
+      lo: 100 * lo,
+      hi: 100 * hi,
+      display: `${wrong} of ${n.toLocaleString("en-US")}`,
+      tone: "tone" in model ? model.tone : ("muted" as const),
+      tip: `${model.label}, ${label.split(",")[0]}\n${wrong} wrong of ${n.toLocaleString("en-US")} answers at 95% or higher (${value.toFixed(1)}%)\n95% interval ${(100 * lo).toFixed(1)}% to ${(100 * hi).toFixed(1)}%\n${n.toLocaleString("en-US")} of ${answered.toLocaleString("en-US")} answers cleared the cutoff (${((100 * n) / answered).toFixed(0)}%)`,
+    };
+  }),
+}));
+
+const percent = (value: number) => `${value}%`;
+---
+
+<Figure title="Wrong among answers at 95% confidence or higher">
+  <div class="confident-errors">
+    {panels.map(({ label, rows }) => (
+      <section aria-label={label}>
+        <p class="eyebrow">{label}</p>
+        <IntervalPlot rows={rows} domain={[0, 35]} ticks={[0, 5, 10, 15, 20, 25, 30, 35]} minor={[5, 15, 25, 35]} tickFormat={percent} />
+      </section>
+    ))}
+  </div>
+  <Fragment slot="caption">
+    Luna was wrong on about one in six of its confident answers on ProofWriter and JudgeBench, and about one
+    in eight on HaluBench. Gemini and Jev were wrong on 0% to 3%, except for Jev on HaluBench at 7%, where some
+    of the benchmark's labels look wrong. Each point is the share of a model's answers at 95% confidence or
+    higher that disagreed with the benchmark label. The count beside each point is wrong answers out of the
+    answers the model gave at 95% or higher, so Luna gave 100 such answers on ProofWriter's 540 questions and 17
+    were wrong. Lines are 95% Wilson intervals. Hover over or focus a row for the share of answers that cleared
+    the cutoff.
+  </Fragment>
+</Figure>
+
+<style>
+  .confident-errors { display: grid; gap: var(--space-4); }
+  .confident-errors p { margin: 0 0 var(--space-1); }
+  .confident-errors :global(.ch-val) { white-space: nowrap; }
+</style>

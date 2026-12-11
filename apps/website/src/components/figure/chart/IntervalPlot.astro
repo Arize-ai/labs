@@ -2,7 +2,8 @@
 /**
  * Point estimates with intervals on a shared axis, one labelled row each
  * (a forest plot). Points right of zero take the accent, left of zero ink,
- * exactly zero a hollow ring.
+ * exactly zero a hollow ring. A row's tone overrides the sign: "accent" for
+ * the series the figure is about, "muted" for the rest.
  */
 export interface Row {
   label: string;
@@ -11,6 +12,7 @@ export interface Row {
   hi: number;
   /** Text after the interval; omitted when empty. */
   display?: string;
+  tone?: "accent" | "muted";
   tip?: string;
 }
 export interface Props {
@@ -34,7 +36,7 @@ const pos = (v: number) => ((v - domain[0]) / (domain[1] - domain[0])) * 100;
         {ticks.map((t) => <span class="ch-gridline" data-zero={t === 0 ? "" : undefined} style={`left: ${pos(t)}%`}></span>)}
       </div>
       {rows.map((r, i) => (
-        <div class="ch-row" data-grow tabindex="0" data-tip={r.tip} aria-label={r.tip?.replaceAll("\n", ", ") ?? `${r.label}: ${r.value}`} style={`--i: ${i}`}>
+        <div class="ch-row" data-tone={r.tone} data-grow tabindex="0" data-tip={r.tip} aria-label={r.tip?.replaceAll("\n", ", ") ?? `${r.label}: ${r.value}`} style={`--i: ${i}`}>
           <span class="ch-label">{r.label}</span>
           <span class="ch-track" style={`--v: ${pos(r.value)}; --lo: ${pos(r.lo)}; --hi: ${pos(r.hi)}`}>
             <span class="ch-ci"></span>

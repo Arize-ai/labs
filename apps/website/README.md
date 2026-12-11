@@ -20,6 +20,18 @@ Open [the local website](http://localhost:4321/labs/). For other commands, run
 | `build` | Type-check and build to `dist/`. |
 | `preview` | Serve the build locally. |
 
+## Preview a post in VS Code
+
+1. Open the repository folder in VS Code and install the recommended
+   extensions when prompted (Astro and MDX).
+2. Open the post, such as `src/content/posts/SLUG.mdx`.
+3. In **Run and Debug**, start **Website: preview the open post**. It runs the
+   development server and opens `/labs/blog/SLUG/` in your browser.
+4. Edit and save. The page reloads with each save, figures included.
+
+To keep the preview inside VS Code, run **Simple Browser: Show** from the
+Command Palette and paste the same URL.
+
 ## Deploy
 
 The [deployment workflow](../../.github/workflows/deploy-website.yml) publishes

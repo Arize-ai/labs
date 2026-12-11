@@ -22,6 +22,7 @@ from src.study import (
     faithfulness,
     figures,
     order_bias,
+    reliability,
     repeats,
     second_sample,
     significance,
@@ -39,10 +40,11 @@ ANALYSES = [
     repeats,
     second_sample,
     stability,
+    reliability,
 ]
 CHECKS = pathlib.Path("checks")
 RESULTS_REPO = "arize-ai/labs-decision-model-calibration"
-RESULTS_REVISION = "ae0b7117415ebd86c9a05b9d95103b5a441c4472"
+RESULTS_REVISION = "324c815183c8485b48dc9d1ac64669dfcba0c0e8"
 RESULTS_ARCHIVE = "decision-model-calibration-results.zip"
 
 

@@ -367,6 +367,8 @@
 .ch-pt { position: absolute; top: 50%; left: calc(var(--v) * 1%); width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--fg); box-shadow: 0 0 0 2px var(--fig-ground); }
 .ch-pt[data-sign="pos"] { background: var(--accent); }
 .ch-pt[data-sign="zero"] { background: var(--fig-ground); box-shadow: inset 0 0 0 1.5px var(--dim), 0 0 0 2px var(--fig-ground); }
+.ch-row[data-tone="accent"] .ch-pt { background: var(--accent); }
+.ch-row[data-tone="muted"] .ch-pt { background: var(--dim); }
 .ch-ci + .ch-pt + .ch-val { left: calc(var(--hi) * 1%); }
 
 /* Columns (vertical bars) */

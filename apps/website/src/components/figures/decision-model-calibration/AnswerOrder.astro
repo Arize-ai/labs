@@ -1,0 +1,41 @@
+---
+import orderBias from "../../../../../../research/decision-model-calibration/analysis/order_bias.json";
+import repeats from "../../../../../../research/decision-model-calibration/analysis/repeats.json";
+import Figure from "../../figure/Figure.astro";
+import BarList from "../../figure/chart/BarList.astro";
+
+const variants = orderBias.option_variants;
+const shapes = repeats.judgebench.answer_shape;
+const conditions = [
+  { label: "Luna", run: variants.luna.luna, tone: "accent" as const, note: "Options listed A then B" },
+  { label: "Luna, X/Y labels", run: variants.luna["luna-xy"], note: "Responses and labels renamed X and Y" },
+  { label: "Luna, B listed first", run: variants.luna["luna-reversed"], note: "Option B listed before option A, responses unchanged" },
+  { label: "Gemini", run: variants.gemini.gemini, note: "Options listed A then B" },
+  { label: "Jev", run: variants.jev.jev, note: "Options listed A then B" },
+  { label: "Opus 5.5", shape: shapes["opus-5.5, self-report run"], note: "Text prompt, high reasoning" },
+  { label: "Sol 6.1", shape: shapes["sol-6.1, self-report run"], note: "Text prompt, high reasoning" },
+];
+
+const rows = conditions.map(({ label, run, shape, tone, note }) => {
+  const share = run ? run.share_first_response : shape!.share_picking_first_response;
+  const flipped = run ? run.pairs_flipping_with_order : shape!.pairs_same_letter_in_both_orders;
+  const value = 100 * share;
+  return {
+    label,
+    value,
+    display: `${Math.round(value)}%`,
+    tone,
+    tip: `${label}\n${note}\nPicked the first response in ${value.toFixed(1)}% of 1,240 answers\nChanged its verdict on ${flipped} of 620 pairs when the responses swapped`,
+  };
+});
+---
+
+<Figure title="How often each model picked the first response on JudgeBench">
+  <BarList rows={rows} max={100} ticks={[0, 25, 50, 75, 100]} tickFormat={(value) => `${value}%`} />
+  <Fragment slot="caption">
+    Luna picked whichever response came first 74% of the time. Renaming the labels didn't change that.
+    Listing option B before option A, with the responses left in place, brought it to 50%. The correct
+    response is first in exactly half of the 1,240 answers, because every pair appears in both orders.
+    Hover over or focus a bar for how many pairs changed verdict when the order swapped.
+  </Fragment>
+</Figure>

@@ -1,0 +1,61 @@
+---
+import reliability from "../../../../../../research/decision-model-calibration/analysis/reliability.json";
+import Figure from "../../figure/Figure.astro";
+import IntervalPlot from "../../figure/chart/IntervalPlot.astro";
+
+const models = [
+  { id: "gemini", label: "Gemini" },
+  { id: "jev", label: "Jev" },
+  { id: "luna", label: "Luna", tone: "accent" },
+] as const;
+
+const samples = [
+  { id: "halubench", label: "All 2,580 items" },
+  { id: "halubench_excluding_disputed_labels", label: "202 left out" },
+] as const;
+
+const count = (value: number) => value.toLocaleString("en-US");
+
+const panels = models.map((model) => ({
+  label: model.label,
+  rows: samples.map((sample) => {
+    const { n, num_wrong: wrong, error_rate_ci95_wilson: [lo, hi] } = reliability.samples[sample.id].models[model.id].at_or_above["0.95"];
+    const value = (100 * wrong) / n;
+    return {
+      label: sample.label,
+      value,
+      lo: 100 * lo,
+      hi: 100 * hi,
+      display: `${wrong} of ${count(n)}`,
+      tone: "tone" in model ? model.tone : ("muted" as const),
+      tip: `${model.label}, ${sample.label.toLowerCase()}\n${wrong} wrong of ${count(n)} answers at 95% or higher (${value.toFixed(1)}%)\n95% interval ${(100 * lo).toFixed(1)}% to ${(100 * hi).toFixed(1)}%`,
+    };
+  }),
+}));
+
+const percent = (value: number) => `${value}%`;
+---
+
+<Figure title="Wrong among confident HaluBench answers, with and without the disputed items">
+  <div class="disputed-labels">
+    {panels.map(({ label, rows }) => (
+      <section aria-label={label}>
+        <p class="eyebrow">{label}</p>
+        <IntervalPlot rows={rows} domain={[0, 20]} ticks={[0, 5, 10, 15, 20]} minor={[5, 15]} tickFormat={percent} />
+      </section>
+    ))}
+  </div>
+  <Fragment slot="caption">
+    Leaving out the 202 items whose label Opus and Sol both reject cuts Jev's rate of confident errors from
+    7.1% to 3.0%, Gemini's from 3.4% to 2.2%, and Luna's from 13.2% to 8.1%. Luna stays the highest. Each point
+    is the share of a model's answers at 95% confidence or higher that disagreed with the benchmark label. The
+    count beside each point is wrong answers out of confident answers. Lines are 95% Wilson intervals. Nobody has checked the 202 items by
+    hand, so read each pair as a range.
+  </Fragment>
+</Figure>
+
+<style>
+  .disputed-labels { display: grid; gap: var(--space-4); }
+  .disputed-labels p { margin: 0 0 var(--space-1); }
+  .disputed-labels :global(.ch-val) { white-space: nowrap; }
+</style>

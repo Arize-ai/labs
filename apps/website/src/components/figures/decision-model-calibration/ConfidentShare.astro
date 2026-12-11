@@ -1,0 +1,151 @@
+---
+import reliability from "../../../../../../research/decision-model-calibration/analysis/reliability.json";
+import Figure from "../../figure/Figure.astro";
+
+const models = [
+  { id: "gemini", label: "Gemini" },
+  { id: "jev", label: "Jev" },
+  { id: "luna", label: "Luna" },
+] as const;
+
+// HaluBench is scored without the 202 items whose label Opus and Sol both reject. The caption gives the
+// rates with them counted.
+const benchmarks = [
+  { id: "proofwriter", label: "ProofWriter", note: "" },
+  { id: "judgebench", label: "JudgeBench", note: "" },
+  { id: "halubench_excluding_disputed_labels", label: "HaluBench", note: ", disputed items left out" },
+] as const;
+
+const count = (value: number) => value.toLocaleString("en-US");
+const percent = (value: number, digits: number) => `${(100 * value).toFixed(digits)}%`;
+const ticks = [0, 25, 50, 75, 100];
+
+const allItems = reliability.samples.halubench.models;
+const withDisputed = models.map(({ id, label }) => `${percent(allItems[id].at_or_above["0.95"].error_rate, 1)} for ${label}`);
+
+const panels = benchmarks.map(({ id, label, note }) => {
+  const sample = reliability.samples[id].models;
+  return {
+    label,
+    note,
+    answers: sample.jev.n,
+    rows: models.map((model) => {
+      const result = sample[model.id];
+      const confident = result.at_or_above["0.95"];
+      const [lo, hi] = confident.error_rate_ci95_wilson;
+      return {
+        label: model.label,
+        // Bar length: confident answers as a share of all answers. Solid end: the wrong ones, on the same scale.
+        share: (100 * confident.n) / result.n,
+        wrong: (100 * confident.num_wrong) / result.n,
+        shareText: percent(confident.n / result.n, 0),
+        shareCount: `${count(confident.n)} of ${count(result.n)}`,
+        wrongText: confident.num_wrong === 0 ? "0%" : percent(confident.error_rate, 1),
+        wrongCount: `${count(confident.num_wrong)} of ${count(confident.n)}`,
+        tip: `${model.label}, ${label}${note}\n${count(confident.n)} of ${count(result.n)} answers at 95% or higher (${percent(confident.n / result.n, 0)})\n${count(confident.num_wrong)} of those wrong (${percent(confident.error_rate, 1)}), 95% interval ${percent(lo, 1)} to ${percent(hi, 1)}`,
+      };
+    }),
+  };
+});
+---
+
+<Figure title="How often each model was confident, and how often it was then wrong">
+  <div class="cs">
+    <div class="cs-head" aria-hidden="true">
+      <span></span>
+      <span>Answers at 95% confidence or higher, as a share of all answers</span>
+      <span class="cs-right">Confident</span>
+      <span class="cs-right">Of those, wrong</span>
+    </div>
+    {panels.map(({ label, note, answers, rows }) => (
+      <section aria-label={`${label}, ${count(answers)} answers${note}`}>
+        <p class="eyebrow"><b>{label}</b>, {count(answers)} answers{note}</p>
+        <div class="cs-rows">
+          <div class="cs-grid" aria-hidden="true">
+            {ticks.map((t) => <span style={`left: ${t}%`} data-zero={t === 0 ? "" : undefined}></span>)}
+          </div>
+          {rows.map((row) => (
+            <div class="cs-row" tabindex="0" data-tip={row.tip} aria-label={row.tip.replaceAll("\n", ", ")}>
+              <span class="cs-label">{row.label}</span>
+              <span class="cs-track">
+                <span class="cs-bar" style={`width: ${row.share}%`}></span>
+                {row.wrong > 0 && <span class="cs-wrong" style={`left: ${row.share - row.wrong}%; width: ${row.wrong}%`}></span>}
+              </span>
+              <span class="cs-num"><span class="ch-num">{row.shareText}</span><small class="ch-num">{row.shareCount}</small></span>
+              <span class="cs-num cs-err"><span class="ch-num">{row.wrongText}</span><small class="ch-num">{row.wrongCount}</small></span>
+            </div>
+          ))}
+        </div>
+        <div class="cs-axis" aria-hidden="true">
+          <span></span>
+          <span class="cs-ticks">{ticks.map((t) => <span class="ch-num" style={`left: ${t}%`}>{t}%</span>)}</span>
+        </div>
+      </section>
+    ))}
+    <p class="cs-key">
+      <span><i class="cs-key-bar" aria-hidden="true"></i>Confident answers</span>
+      <span><i class="cs-key-wrong" aria-hidden="true"></i>Confident and wrong</span>
+    </p>
+  </div>
+  <Fragment slot="caption">
+    Luna was wrong on 8% to 17% of its confident answers, and Jev and Gemini on 0% to 3%. Each bar is the share
+    of a model's answers that it gave at 95% confidence or higher, and the orange end of the bar is the part of
+    them that was wrong. The numbers beside each bar give the same two shares with their counts. HaluBench
+    leaves out the 202 items with disputed labels. With those counted, the error rates are {withDisputed[0]},
+    {withDisputed[1]}, and {withDisputed[2]}. Hover over or focus a row for the 95% interval.
+  </Fragment>
+</Figure>
+
+<style>
+  .cs { --label-w: 4.25rem; --num-w: 6.5rem; display: grid; gap: var(--space-4); font-size: 13.5px; }
+  .cs p { margin: 0; }
+  .cs .eyebrow { margin-bottom: var(--space-1); }
+  .cs .eyebrow b { color: var(--fg); font-weight: 600; }
+  .cs-head, .cs-row, .cs-axis {
+    display: grid;
+    grid-template-columns: var(--label-w) minmax(0, 1fr) var(--num-w) var(--num-w);
+    column-gap: var(--space-3);
+    align-items: center;
+  }
+  .cs-head { align-items: end; font-size: 12px; line-height: 1.3; color: var(--dim); }
+  .cs-right { text-align: right; }
+  .cs-rows { position: relative; }
+  .cs-grid {
+    position: absolute;
+    inset: 0 calc(2 * var(--num-w) + 2 * var(--space-3)) 0 calc(var(--label-w) + var(--space-3));
+    pointer-events: none;
+  }
+  .cs-grid span { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--fig-line); }
+  .cs-grid span[data-zero] { background: var(--fig-line-strong); }
+  .cs-row { position: relative; min-height: 42px; outline-offset: -2px; }
+  .cs-row:hover, .cs-row:focus-visible { background: var(--fig-zone); }
+  .cs-label { color: var(--fg); }
+  .cs-track { position: relative; height: 14px; }
+  .cs-bar, .cs-wrong { position: absolute; top: 0; bottom: 0; }
+  .cs-bar {
+    left: 0;
+    border-radius: 0 2px 2px 0;
+    background: radial-gradient(circle, var(--fig-texture) 0.9px, transparent 1.2px) 0 0 / 3px 3px, var(--fig-ground);
+    box-shadow: inset 0 0 0 1px var(--fig-line-strong);
+  }
+  .cs-wrong { min-width: 2px; border-radius: 0 2px 2px 0; background: var(--accent); }
+  .cs-num { display: grid; gap: 3px; justify-items: end; color: var(--soft); }
+  .cs-num > span { font-size: 13px; }
+  .cs-num small { font-size: 11px; color: var(--dim); white-space: nowrap; }
+  .cs-err > span { font-weight: 700; color: var(--fg); }
+  .cs-ticks { position: relative; height: 1.25rem; }
+  .cs-ticks span { position: absolute; top: var(--space-1); transform: translateX(-50%); color: var(--dim); }
+  .cs-key { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); font-size: 13px; color: var(--soft); }
+  .cs-key span { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .cs-key i { display: inline-block; width: 18px; height: 10px; border-radius: 0 2px 2px 0; }
+  .cs-key-bar { background: radial-gradient(circle, var(--fig-texture) 0.9px, transparent 1.2px) 0 0 / 3px 3px; box-shadow: inset 0 0 0 1px var(--fig-line-strong); }
+  .cs-key-wrong { background: var(--accent); }
+  @media (max-width: 560px) {
+    .cs { --label-w: 3.25rem; --num-w: 3.6rem; }
+    .cs-head, .cs-row, .cs-axis { column-gap: var(--space-2); }
+    .cs-grid { inset: 0 calc(2 * var(--num-w) + 2 * var(--space-2)) 0 calc(var(--label-w) + var(--space-2)); }
+    .cs-row { min-height: 30px; }
+    .cs-num small { display: none; }
+    .cs-ticks span:nth-child(even) { display: none; }
+  }
+</style>
