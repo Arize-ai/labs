@@ -8,7 +8,6 @@ art: calibration
 ---
 
 import CoverArt from "../../components/art/CoverArt.astro";
-import ConfidentErrors from "../../components/figures/decision-model-calibration/ConfidentErrors.astro";
 import DepthConfidence from "../../components/figures/decision-model-calibration/DepthConfidence.astro";
 import AnswerOrder from "../../components/figures/decision-model-calibration/AnswerOrder.astro";
 import LunaConfigurations from "../../components/figures/decision-model-calibration/LunaConfigurations.astro";
@@ -29,7 +28,7 @@ Given that the Google and OpenAI decision models repurpose existing LLMs, I also
 
 Jev and Gemini were rarely confidently wrong, and their probabilities generally matched how often they were correct. Luna, on the other hand, was wrong on 13% to 17% of the answers it gave with 95% confidence or more, behaving much more like Luna the LLM with reasoning turned off. Based on these results, I'm more confident in Jev and Gemini. For a first-pass evaluator, I would not yet rely on Luna's probabilities.
 
-<ConfidentErrors />
+<ConfidentShare />
 
 ## Methodology
 
@@ -70,19 +69,15 @@ So Jev was confident and right, Gemini right but cautiously, and Luna was confid
 
 A calibrated model should be wrong less than 5% of the time at a 95% confidence cutoff. On ProofWriter and JudgeBench, Jev and Gemini meet that bar, with 0% to 3% of their confident answers wrong. Luna is overconfident. About 17% of its confident answers were wrong on both benchmarks, more than three times the limit.
 
-It also matters how many answers each model was confident about, because that share differs a lot. Figure 2 puts the two numbers side by side.
+It also matters how many answers each model was confident about, because that share differs a lot, as the bars in Figure 1 show. Being confident more often doesn't explain Luna's errors. On ProofWriter, Jev was confident on 58% of its answers and Luna on 19%, and Jev made 1 confident error to Luna's 17. Gemini is the cautious one. Only 7% of its JudgeBench answers cleared the cutoff, against 16% for Jev and 26% for Luna. That's what you'd want from a calibrated model on a hard task, but it also means most of its answers still go to review.
 
-<ConfidentShare />
-
-Being confident more often doesn't explain Luna's errors. On ProofWriter, Jev was confident on 58% of its answers and Luna on 19%, and Jev made 1 confident error to Luna's 17. Gemini is the cautious one. Only 7% of its JudgeBench answers cleared the cutoff, against 16% for Jev and 26% for Luna. That's what you'd want from a calibrated model on a hard task, but it also means most of its answers still go to review.
-
-HaluBench is where Jev slips. Its rate of confident errors rises to 7.1%, above the 5% bar, while Gemini stays at 3.4% and Luna is again the highest at 13.2%. Part of this is the benchmark and not the models. With the 202 disputed items left out, the rates fall to 3.0% for Jev, 2.2% for Gemini, and 8.1% for Luna. Nobody has checked those labels by hand, so I read each pair as a range. Even at the low end, Luna is the only model above 5%.
+HaluBench is where Jev slips. With all 2,580 items counted, its rate of confident errors rises to 7.1%, above the 5% bar, while Gemini stays at 3.4% and Luna is again the highest at 13.2%. Part of this is the benchmark and not the models. With the 202 disputed items left out, as in Figure 1, the rates fall to 3.0% for Jev, 2.2% for Gemini, and 8.1% for Luna. Nobody has checked those labels by hand, so I read each pair as a range. Even at the low end, Luna is the only model above 5%.
 
 ## On two benchmarks, their probabilities matched their accuracy at every level
 
 There are clear differences between how the models operate at 95% confidence, but that's only one part of the curve. If we want to trust decision models as first-pass evaluators, we also care that the models are well calibrated at every level of confidence. 
 
-To check, I sorted each model's answers into confidence bins and counted how often the answers in each bin were right. A perfectly calibrated model's 70% answers should be right 70% of the time, so its points land on the diagonal in Figure 3.
+To check, I sorted each model's answers into confidence bins and counted how often the answers in each bin were right. A perfectly calibrated model's 70% answers should be right 70% of the time, so its points land on the diagonal in Figure 2.
 
 <ReliabilityCurves />
 
@@ -92,7 +87,7 @@ To put one number on each curve, I used calibration error, the average gap betwe
 
 Luna I can. Its calibration error was 16.5 points on ProofWriter and 17.3 on JudgeBench, against 3.3 and 1.8 for its simulated calibrated twin. And the problem isn't confined to the top of the range. On JudgeBench, Luna's answers between 50% and 80% confidence were right 48% to 51% of the time. That's a coin flip on a two-way choice, whatever probability Luna reported. Its highest bin, 99% and up, was right 90% of the time. No cutoff gets Luna's JudgeBench error rate below 9.6%.
 
-HaluBench is again the exception. All three curves fall below the diagonal there, with a calibration error of 10.5 points for Jev, 4.4 for Gemini, and 15.1 for Luna. Leaving out the disputed items brings those down to 6.3, 2.9, and 10.7, as the last panel of Figure 3 shows.
+HaluBench is again the exception. All three curves fall below the diagonal there, with a calibration error of 10.5 points for Jev, 4.4 for Gemini, and 15.1 for Luna. Leaving out the disputed items brings those down to 6.3, 2.9, and 10.7, as the last panel of Figure 2 shows.
 
 ## Luna's confidence doesn't fall when the questions get harder
 
@@ -195,7 +190,7 @@ Finally, I measured calibration and didn't test routing. I never built the pipel
 
 Luna's two defaults look like one behavior to me. When it can't resolve a question in one pass, it falls back on an answer, Unknown for logic and the first option for comparisons, and it stays confident. If that's right, Luna's confident errors should pile up wherever a task has an obvious fallback label, and a cheap probe for the fallback could flag them without a second judge. I haven't tested this.
 
-The other thing I don't know is how few labels you need to catch this before production. The 540 ProofWriter items were plenty, because the intervals in Figure 1 don't overlap. HaluBench was harder. On the items where Opus and Sol both agree with the label, my first batch of 600 couldn't separate Luna from the other two models, and it took all 2,580 to do it. Whatever the number turns out to be, I'd run the check. Before you let any model's probability decide what skips review, compare it with labels from your own task.
+The other thing I don't know is how few labels you need to catch this before production. The 540 ProofWriter items were plenty, because the 95% intervals on the three models' error rates don't overlap. HaluBench was harder. On the items where Opus and Sol both agree with the label, my first batch of 600 couldn't separate Luna from the other two models, and it took all 2,580 to do it. Whatever the number turns out to be, I'd run the check. Before you let any model's probability decide what skips review, compare it with labels from your own task.
 
 ## Appendix
 
