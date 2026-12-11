@@ -12,3 +12,13 @@ node_modules/
 
 # logs
 *-debug.log*
+
+# python
+__pycache__/
+.venv/
+.ruff_cache/
+.pytest_cache/
+
+# each research folder's downloaded datasets and run logs
+research/*/data/
+research/*/logs/

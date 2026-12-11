@@ -1,0 +1,37 @@
+---
+/**
+ * How to cite a post, at the end of every post: a reference line and a
+ * BibTeX entry with a Copy button (from CodeCopy, as it's in .prose).
+ */
+import { Code } from "astro:components";
+import { getEntries } from "astro:content";
+import pierreLight from "@pierre/theme/pierre-light";
+import pierreDark from "@pierre/theme/pierre-dark";
+import { citationAuthor, citationBibtex, citationText } from "../lib/citation";
+import type { Post } from "../lib/content";
+
+export interface Props {
+  post: Post;
+  /** The post's absolute URL. */
+  url: string;
+}
+const { post, url } = Astro.props;
+const authors = (await getEntries(post.data.authors)).map(citationAuthor);
+const text = citationText(post, authors, url);
+const bibtex = citationBibtex(post, authors, url);
+// Same themes as Markdown code blocks (astro.config.mjs); typed as readonly there too.
+const themes = { light: pierreLight, dark: pierreDark } as unknown as NonNullable<import("astro").ShikiConfig["themes"]>;
+---
+
+<section class="citation prose" aria-labelledby="cite-heading">
+  <h2 id="cite-heading" class="eyebrow">Cite this post</h2>
+  <blockquote><p>{text}</p></blockquote>
+  <p class="or">Or in BibTeX:</p>
+  <Code code={bibtex} lang="bibtex" themes={themes} />
+</section>
+
+<style>
+  .citation h2.eyebrow { margin: 0; font: 500 var(--text-micro) / 1.4 var(--font-mono); letter-spacing: var(--tracking-micro); }
+  .citation blockquote p { overflow-wrap: anywhere; }
+  .or { color: var(--soft); font-size: var(--text-small); }
+</style>

@@ -1,0 +1,58 @@
+name: Check research
+
+on:
+  pull_request:
+    paths:
+      - "research/**"
+      - ".github/workflows/research-checks.yml"
+      - ".github/scripts/list-changed-research.sh"
+  push:
+    branches: [main]
+    paths:
+      - "research/**"
+      - ".github/workflows/research-checks.yml"
+      - ".github/scripts/list-changed-research.sh"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: research-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changed:
+    runs-on: ubuntu-latest
+    outputs:
+      folders: ${{ steps.list.outputs.folders }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: list
+        run: .github/scripts/list-changed-research.sh "$BASE" >> "$GITHUB_OUTPUT"
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+
+  check:
+    needs: changed
+    if: needs.changed.outputs.folders != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        folder: ${{ fromJSON(needs.changed.outputs.folders) }}
+    env:
+      FOLDER: ${{ matrix.folder }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Measure the checkout before `make check` generates files.
+      - name: Check the 50 MB limit
+        run: |
+          size_mb="$(du -sm "research/$FOLDER" | cut -f1)"
+          if (( size_mb > 50 )); then
+            echo "research/$FOLDER tracks $size_mb MB. The limit is 50 MB. See research/README.md."
+            exit 1
+          fi
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: make -C "research/$FOLDER" check

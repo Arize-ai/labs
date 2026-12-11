@@ -1,37 +1,32 @@
 # Arize Labs
 
-Monorepo for Arize Labs projects, managed as a
-[pnpm workspace](https://pnpm.io/workspaces).
+This repository contains the [Arize Labs website](https://arize-ai.github.io/labs/)
+and the code for Labs experiments and benchmarks.
 
-| Path | What |
+- [Run or deploy the website](apps/website/README.md)
+- [Add an experiment or benchmark](research/README.md)
+
+## Community
+
+- [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md): the Contributor Covenant,
+  for anyone taking part in this repository.
+- [`SECURITY.md`](./SECURITY.md): the code is provided as is, without
+  security support. Report a vulnerability by email, not in a public issue.
+
+## License
+
+| What | License |
 |---|---|
-| [`apps/website`](./apps/website) | The Arize Labs site (Astro), deployed to <https://arize-ai.github.io/labs/> |
+| Code, including code samples in posts | [MIT](./LICENSE) |
+| The site's posts, research findings, pages, bios, images and figures | [CC BY 4.0](./apps/website/CONTENT_LICENSE.md), which requires attribution |
 
-## Getting started
+Team photos, Arize marks and work by others are not covered by CC BY 4.0;
+[`CONTENT_LICENSE.md`](./apps/website/CONTENT_LICENSE.md) lists the
+exclusions and shows how to give credit.
 
-Requires Node 22.23.4+ (CI uses 24) and pnpm (the version is pinned in
-`packageManager`; `corepack enable` picks it up).
+Neither license grants rights to the Arize, Arize AI, Arize Labs or Phoenix
+names, logos or other marks, or to the OpenInference logo. See
+[`TRADEMARKS.md`](./TRADEMARKS.md).
 
-```sh
-pnpm install   # installs every workspace package
-pnpm dev       # website dev server at localhost:4321/labs/
-pnpm build     # builds every package
-```
-
-Run a command in one package with `pnpm --filter <name> <command>`, e.g.
-`pnpm --filter website check`.
-
-## Adding a package
-
-Put apps under `apps/` (covered by `pnpm-workspace.yaml`), give each its own
-`package.json` with a unique `name`, and run `pnpm install` at the root. Add
-more globs to `pnpm-workspace.yaml` (for example `packages/*`) for shared
-libraries.
-
-## Deploying
-
-The website deploys to GitHub Pages from
-[`.github/workflows/deploy-website.yml`](./.github/workflows/deploy-website.yml)
-on pushes to `main` that touch `apps/website/` (or the workspace's root
-files). GitHub Pages serves one site per repo, so another app that needs
-hosting should deploy elsewhere or be published under the website's build.
+To cite this project, use [`CITATION.cff`](./CITATION.cff), or GitHub's "Cite
+this repository" button.

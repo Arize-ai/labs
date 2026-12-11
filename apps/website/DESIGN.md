@@ -111,6 +111,19 @@ elements inside a single post.
   focus, and always on touch screens.
 - **Quotes.** `>` blockquotes: an accent rule on the left, `--soft` text.
 
+## Citing a post
+
+Every post ends with a citation block,
+[`Citation`](./src/components/Citation.astro), above its tags. It's built
+from the frontmatter by [`citation.ts`](./src/lib/citation.ts), so posts
+don't add one. It has a mono caps label, the reference line in a quote
+(`Family, Given. (Mon YYYY). Title. Arize Labs. URL.`), and the same
+reference as a BibTeX entry in a code block with a Copy button.
+
+Authors are listed by family name, taken as the last word of their `name`.
+When that's wrong, for example with two family names, set `citeAs:
+"Family, Given"` in the team entry.
+
 ## Figures
 
 Diagrams and charts in posts share one frame and one kit of primitives, in

@@ -9,11 +9,14 @@ export const site = {
   ogLocale: "en_US",
   /** The company behind Labs: footer logo, link and copyright holder. */
   parent: { name: "Arize AI", url: "https://arize.com" },
+  /** The site's source. The footer links to its license and policies here. */
+  repo: "https://github.com/Arize-ai/labs",
   nav: [
     { label: "Mission", href: withBase("/mission") },
     { label: "Projects", href: withBase("/#projects") },
     { label: "Blog", href: withBase("/blog") },
     { label: "Team", href: withBase("/team") },
+    { label: "Merch", href: "https://arize-labs-shop.fourthwall.com/" },
   ],
   social: {
     github: "https://github.com/Arize-ai",

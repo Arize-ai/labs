@@ -1,5 +1,6 @@
 {
   "name": "labs",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "engines": {
