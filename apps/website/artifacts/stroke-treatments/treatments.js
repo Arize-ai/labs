@@ -164,13 +164,16 @@ export function treat(svg, t, { seed, kind, uid, dark }) {
 
   // Layers under the rules, bottom to top: knockout, glow, ghost.
   if (t.knockout) {
+    // `true` is the round-1 channel; an object scales its width and fades it.
+    const ko = t.knockout === true ? { width: 1, opacity: 1 } : { width: 1, opacity: 1, ...t.knockout };
     const k = cloneRules(rulesG, svg, (p, info) => {
-      const extra = info.opacity >= 0.8 ? 2.2 : info.opacity >= 0.4 ? 1.7 : 1.2;
+      const extra = ko.width * (info.opacity >= 0.8 ? 2.2 : info.opacity >= 0.4 ? 1.7 : 1.2);
       const attrs = { "stroke-width": info.width + extra, "stroke-linecap": "round" };
       if (info.grad?.startsWith("url(")) attrs.stroke = recolorGradient(svg, info.grad, "var(--bg)", uid, 1 / Math.max(info.opacity, 0.01));
       else attrs.style = "stroke:var(--bg)";
       return attrs;
     });
+    if (ko.opacity < 1) k.setAttribute("opacity", ko.opacity);
     rulesG.before(k);
     if (maskId) k.setAttribute("mask", `url(#${maskId})`);
   }
@@ -199,7 +202,7 @@ export function treat(svg, t, { seed, kind, uid, dark }) {
 
   if (maskId) rulesG.setAttribute("mask", `url(#${maskId})`);
 
-  if (t.grit) {
+  if (t.grit === true) {
     // Broken ink: high-frequency noise thresholded into small voids.
     const fid = ids("grit");
     const f = el("filter", { id: fid, filterUnits: "userSpaceOnUse", x: 0, y: 0, width: W, height: H });
@@ -208,13 +211,33 @@ export function treat(svg, t, { seed, kind, uid, dark }) {
     f.appendChild(el("feComposite", { in: "SourceGraphic", in2: "a", operator: "in" }));
     defs.appendChild(f);
     rulesG = wrap(rulesG, { filter: `url(#${fid})` });
+  } else if (t.grit) {
+    // Soft grit: ink density follows noise through a ramp rather than a hard
+    // cut. `scale` is the noise frequency per unit (smaller = larger voids),
+    // `amount` the noise level below which ink thins (more = more voids),
+    // `softness` the ramp's width in noise units, and `depth` how much ink a
+    // void takes away at most.
+    const g = { scale: 0.35, amount: 0.45, softness: 0.12, depth: 0.7, octaves: 2, ...t.grit };
+    const fid = ids("grit");
+    const f = el("filter", { id: fid, filterUnits: "userSpaceOnUse", x: 0, y: 0, width: W, height: H });
+    f.appendChild(el("feTurbulence", { type: "fractalNoise", baseFrequency: g.scale, numOctaves: g.octaves, seed: 7, result: "n" }));
+    const k = 1 / g.softness, b = 0.5 - g.amount / g.softness;
+    f.appendChild(el("feColorMatrix", { in: "n", type: "matrix", values: `0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  ${k} 0 0 0 ${b}`, result: "ramp" }));
+    const ct = el("feComponentTransfer", { in: "ramp", result: "a" });
+    ct.appendChild(el("feFuncA", { type: "linear", slope: g.depth, intercept: 1 - g.depth }));
+    f.appendChild(ct);
+    f.appendChild(el("feComposite", { in: "SourceGraphic", in2: "a", operator: "in" }));
+    defs.appendChild(f);
+    rulesG = wrap(rulesG, { filter: `url(#${fid})` });
   }
   if (t.spread) {
     // Ink spread: edges displaced by low-amplitude noise, as on uncoated stock.
+    // `freq` is the warble's frequency per unit and `amp` its displacement.
+    const sp = t.spread === true ? { freq: 0.45, amp: 1.3, octaves: 2 } : { freq: 0.1, amp: 1.3, octaves: 2, ...t.spread };
     const fid = ids("spread");
     const f = el("filter", { id: fid, filterUnits: "userSpaceOnUse", x: 0, y: 0, width: W, height: H });
-    f.appendChild(el("feTurbulence", { type: "fractalNoise", baseFrequency: 0.45, numOctaves: 2, seed: 3, result: "n" }));
-    f.appendChild(el("feDisplacementMap", { in: "SourceGraphic", in2: "n", scale: 1.3, xChannelSelector: "R", yChannelSelector: "G" }));
+    f.appendChild(el("feTurbulence", { type: "fractalNoise", baseFrequency: sp.freq, numOctaves: sp.octaves, seed: 3, result: "n" }));
+    f.appendChild(el("feDisplacementMap", { in: "SourceGraphic", in2: "n", scale: sp.amp, xChannelSelector: "R", yChannelSelector: "G" }));
     defs.appendChild(f);
     rulesG = wrap(rulesG, { filter: `url(#${fid})` });
   }
@@ -231,7 +254,27 @@ export function treat(svg, t, { seed, kind, uid, dark }) {
     rulesG = wrap(rulesG, { mask: `url(#${mid})` });
   }
   if (t.blend) {
-    rulesG.style.mixBlendMode = dark ? "screen" : "multiply";
+    // Overprint: multiply on paper, screen on ink. Below 1 a normal-blended
+    // copy on top fades back toward plain rules; above 1 a second blended
+    // pass builds ink density where it overlaps.
+    const strength = t.blend === true ? 1 : (t.blend.strength ?? 1);
+    const mode = dark ? "screen" : "multiply";
+    const base = rulesG;
+    base.style.mixBlendMode = mode;
+    if (strength < 1) {
+      const plain = base.cloneNode(true);
+      plain.style.mixBlendMode = "normal";
+      plain.setAttribute("opacity", 1 - strength);
+      base.after(plain);
+      rulesG = wrap(base, {});
+      rulesG.append(plain);
+    } else if (strength > 1) {
+      const extra = base.cloneNode(true);
+      extra.setAttribute("opacity", Math.min(strength - 1, 1));
+      base.after(extra);
+      rulesG = wrap(base, {});
+      rulesG.append(extra);
+    }
   }
   if (t.reverse) {
     // Where a rule crosses printed dots it reverses out to paper. Paper-filled

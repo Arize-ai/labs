@@ -7,8 +7,11 @@
  *    size carries the tone. Fills, glows and shading live here. Where there is
  *    no light the page's faint dot ground shows through, so dark areas are
  *    still dot matrix, as in the hero.
- *  - Structure, in crisp 1px rules: outlines, axes, edges. Lines never get
- *    printed as dots, so they stay sharp at thumbnail size.
+ *  - Structure, in 1px rules: outlines, axes, edges. Lines never get printed
+ *    as dots, so they stay sharp at thumbnail size. They are inked like the
+ *    dots, though (see INK): grit thins them, a slow warble moves their
+ *    edges, they overprint the dots, and a faint paper channel parts the
+ *    dots around them.
  *
  * The rules, so new styles stay consistent:
  *  - One subject, centred in the figure box, with the margins left to the
@@ -182,6 +185,26 @@ const STROKES: Record<Stroke, string> = {
   faint: "stroke:var(--fg);stroke-opacity:.2",
   sig: "stroke:var(--accent)",
 };
+const STROKE_OPACITY: Record<Stroke, number> = { ink: 0.85, soft: 0.45, faint: 0.2, sig: 1 };
+
+/**
+ * How the rules are inked, settled in the stroke-treatment lab
+ * (artifacts/stroke-treatments). `grit` thins ink where fine noise falls
+ * below `amount`, over a ramp `softness` wide, removing up to `depth` of it;
+ * `scale` is the noise frequency per unit. `spread` displaces edges by `amp`
+ * units of slow noise, as on uncoated stock. `knockout` lays a paper-coloured
+ * channel under each rule, `width` times a per-weight base, at `opacity`.
+ * `blend` overprints: multiply on paper, screen on ink (--overprint), and
+ * above 1 a second pass at the remainder builds density.
+ */
+const INK = {
+  grit: { scale: 0.69, amount: 0.5, softness: 0.22, depth: 0.64, octaves: 3 },
+  spread: { freq: 0.02, amp: 1, octaves: 2 },
+  knockout: { width: 0.45, opacity: 0.65 },
+  blend: { strength: 1.2 },
+};
+
+type Rule = { d: string; width: number; opacity: number; style?: string; gradient?: string; dash?: string };
 
 // Small dots read lighter than their size alone suggests against the
 // ground, so the smallest steps are also a little transparent.
@@ -190,7 +213,7 @@ const levelOpacity = (k: number, min: number) => (k <= min ? 0.55 : k === min + 
 class Graphic {
   private dots = new Map<string, string[]>();
   private last = new Map<string, Pt>();
-  private rules: string[] = [];
+  private rules: Rule[] = [];
   private defs: string[] = [];
   private grain: (x: number, y: number) => number;
   private id: string;
@@ -247,9 +270,7 @@ class Graphic {
   }
 
   line(d: string, stroke: Stroke, { width = 1, dash = "", fill = false } = {}) {
-    this.rules.push(
-      `<path d="${d}" style="${fill ? "fill:var(--bg);" : ""}${STROKES[stroke]}" stroke-width="${width}"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`,
-    );
+    this.rules.push({ d, width, dash, opacity: STROKE_OPACITY[stroke], style: `${fill ? "fill:var(--bg);" : ""}${STROKES[stroke]}` });
   }
 
   /**
@@ -258,18 +279,59 @@ class Graphic {
    */
   fadeLine(d: string, color: string, opacity: number, y0: number, y1: number) {
     const gid = `fade-${this.id}-${this.defs.length}`;
-    this.defs.push(
-      `<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="${num(y0)}" x2="0" y2="${num(y1)}">` +
-        `<stop offset=".3" style="stop-color:${color};stop-opacity:${opacity}"/><stop offset="1" style="stop-color:${color};stop-opacity:0"/>` +
-        `</linearGradient>`,
-    );
-    this.rules.push(`<path d="${d}" stroke="url(#${gid})" stroke-width="1"/>`);
+    const gradient = (id: string, c: string, o: number) =>
+      `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${num(y0)}" x2="0" y2="${num(y1)}">` +
+      `<stop offset=".3" style="stop-color:${c};stop-opacity:${o}"/><stop offset="1" style="stop-color:${c};stop-opacity:0"/>` +
+      `</linearGradient>`;
+    // The knockout channel fades with the rule, at full paper.
+    this.defs.push(gradient(gid, color, opacity), gradient(`${gid}-ko`, "var(--bg)", 1));
+    this.rules.push({ d, width: 1, opacity, gradient: gid });
   }
 
   /** A 1px outlined box, on the half pixel so it is crisp. */
   box(x: number, y: number, w: number, h: number, stroke: Stroke = "ink") {
     const a = Math.round(x) + 0.5, b = Math.round(y) + 0.5;
     this.line(`M${a} ${b}h${Math.round(w) - 1}v${Math.round(h) - 1}h${1 - Math.round(w)}z`, stroke);
+  }
+
+  /** The rules, inked as INK says, in one group. */
+  private ink() {
+    const { grit, spread, knockout, blend } = INK;
+    const grid = `grit-${this.id}`, sid = `spread-${this.id}`;
+    const k = 1 / grit.softness, b = 0.5 - grit.amount / grit.softness;
+    const filters =
+      `<filter id="${grid}" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}">` +
+      `<feTurbulence type="fractalNoise" baseFrequency="${grit.scale}" numOctaves="${grit.octaves}" seed="7" result="n"/>` +
+      `<feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  ${num(k)} 0 0 0 ${num(b)}" result="ramp"/>` +
+      `<feComponentTransfer in="ramp" result="a"><feFuncA type="linear" slope="${grit.depth}" intercept="${num(1 - grit.depth)}"/></feComponentTransfer>` +
+      `<feComposite in="SourceGraphic" in2="a" operator="in"/></filter>` +
+      `<filter id="${sid}" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}">` +
+      `<feTurbulence type="fractalNoise" baseFrequency="${spread.freq}" numOctaves="${spread.octaves}" seed="3" result="n"/>` +
+      `<feDisplacementMap in="SourceGraphic" in2="n" scale="${spread.amp}" xChannelSelector="R" yChannelSelector="G"/></filter>`;
+    const channel = this.rules
+      .map((r) => {
+        const extra = knockout.width * (r.opacity >= 0.8 ? 2.2 : r.opacity >= 0.4 ? 1.7 : 1.2);
+        const paint = r.gradient ? `stroke="url(#${r.gradient}-ko)"` : `style="stroke:var(--bg)"`;
+        return `<path d="${r.d}" ${paint} stroke-width="${num(r.width + extra)}"/>`;
+      })
+      .join("");
+    const rules = this.rules
+      .map((r) => {
+        const paint = r.gradient ? `stroke="url(#${r.gradient})"` : `style="${r.style}"`;
+        return `<path d="${r.d}" ${paint} stroke-width="${r.width}"${r.dash ? ` stroke-dasharray="${r.dash}"` : ""}/>`;
+      })
+      .join("");
+    const plate = (attrs: string) =>
+      `<g style="mix-blend-mode:var(--overprint)" filter="url(#${sid})"${attrs}><g filter="url(#${grid})">` +
+      `<g fill="none" stroke-linejoin="round">${rules}</g></g></g>`;
+    const second = blend.strength > 1 ? plate(` opacity="${num(Math.min(blend.strength - 1, 1))}" data-pass="2"`) : "";
+    return (
+      `<g data-rules=""><defs>${filters}</defs>` +
+      `<g fill="none" stroke-linecap="round" opacity="${knockout.opacity}" data-knockout="">${channel}</g>` +
+      plate(' data-plate=""') +
+      second +
+      `</g>`
+    );
   }
 
   /** `view` widens the viewBox past the drawing (social cards); the ground fills it. */
@@ -293,7 +355,7 @@ class Graphic {
       `<defs>${ground}${this.defs.join("")}</defs>` +
       `<rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" fill="url(#${gid})"/>` +
       `<g fill="none" stroke-linecap="round">${dots}</g>` +
-      `<g fill="none" stroke-linejoin="round">${this.rules.join("")}</g>` +
+      this.ink() +
       `</svg>`
     );
   }

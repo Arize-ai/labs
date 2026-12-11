@@ -7,6 +7,8 @@
 import PageLayout from "../layouts/PageLayout.astro";
 import { ART_BOX, ART_KINDS, DEFAULT_SCREEN } from "../components/art/cover-art";
 import { getPosts } from "../lib/content";
+import RulerFrame from "../components/art/RulerFrame.astro";
+import { CORNERS, DEFAULT_FRAME, DEFAULT_RULERS } from "../components/art/rulers";
 
 const posts = (await getPosts()).map((p) => ({ id: p.id, title: p.data.title, art: p.data.art ?? "", cover: !!p.data.cover }));
 const { subject } = ART_BOX;
@@ -23,15 +25,26 @@ const sliders = [
   { key: "groundOpacity", label: "Ground opacity", min: 0, max: 0.6, step: 0.01, help: "The ground's ink. The social card always uses its own." },
 ] as const;
 
+const cornerNames = { tl: "Top left", tr: "Top right", br: "Bottom right", bl: "Bottom left" } as const;
+const rulerSliders = [
+  { key: "inset" as const, label: "Clear perimeter", max: 40, help: "From the card edge to the dot ground, where the rulers stand." },
+  { key: "fade" as const, label: "Dot fade", max: 80, help: "How far inside the rulers the dots fade in from nothing." },
+  ...CORNERS.flatMap((c) => [
+    { key: `${c}X` as const, label: `${cornerNames[c]}, across`, max: 200, help: "The arm along the top or bottom edge. 0 leaves it out." },
+    { key: `${c}Y` as const, label: `${cornerNames[c]}, down`, max: 120, help: "The arm along the side. 0 leaves it out." },
+  ]),
+];
+
 const stages = [
-  { name: "Geometry", note: "The drawing's two kinds of geometry, in its own 400 × 250 units. Shapes carry light: from here on they are a tone from 0 to 1 at every point, which ends up as dots. Each is filled in blue (orange for orange light) at its tone, cut off exactly at its edge; shapes are never stroked, so where one meets another the only boundary is the change in tone. Rules are 1px vectors, in magenta here but at their real weight and dash, and they stay exactly like this to the end. Point at the drawing to read the tone and rules under the cursor. Some drawings shape their light with noise or gradients rather than edges; their outlines here trace that light instead." },
+  { name: "Geometry", note: "The drawing's two kinds of geometry, in its own 400 × 250 units. Shapes carry light: from here on they are a tone from 0 to 1 at every point, which ends up as dots. Each is filled in blue (orange for orange light) at its tone, cut off exactly at its edge; shapes are never stroked, so where one meets another the only boundary is the change in tone. Rules are 1px vectors, in magenta here but at their real weight and dash, and they stay plain like this until they are inked in the last stage. Point at the drawing to read the tone and rules under the cursor. Some drawings shape their light with noise or gradients rather than edges; their outlines here trace that light instead." },
   { name: "Fills", note: "Each shape's light as a flat tone in ink or orange, from its signed distance: full inside, falling to nothing across one dot at the edge. Tone says how dark: a model call is near full, a tool call faint. Some drawings add their own terms here, such as noise or a gradient." },
   { name: "Glow", note: "Light spilling past each edge, falling off exponentially with distance. With this, the field is exactly what the drawing's light function returns." },
   { name: "Edge fade", note: "The print multiplies the light by a fade toward the card's edges, so it never stops at a hard border. Set by the edge fade sliders." },
   { name: "Grain", note: "A little noise added to lit areas so flat tone doesn't look mechanical. This continuous tone is what gets printed." },
   { name: "Sampling", note: "The tone is read once per dot, at the centres of a 45° grid set by the pitch. Each sample is shown at full size with its tone as opacity: nothing between the samples survives." },
   { name: "Dot size", note: "Each sample becomes a dot whose area tracks its tone, rounded to one of the levels. Samples below the cut-off are dropped, and where orange is brighter than ink the dot is orange." },
-  { name: "Ground", note: "The faint dot matrix behind everything, which shows wherever there is no light. This is what ships." },
+  { name: "Ground", note: "The faint dot matrix behind everything, which shows wherever there is no light." },
+  { name: "Ink", note: "The rules are inked like the dots. This step is separate from the light: grit thins each rule where fine noise falls low, a slow warble moves its edges, a faint paper-coloured channel under it parts the dots and ground it crosses, and it overprints them (multiply on paper, screen on ink) with a light second pass for density. This is what ships." },
 ] as const;
 ---
 
@@ -70,6 +83,15 @@ const stages = [
 
       <fieldset>
         <legend class="eyebrow">Halftone screen</legend>
+        <label class="field">
+          <span>Preset</span>
+          <select name="preset">
+            <option value="site">Site default</option>
+            <option value="coarse">Coarse</option>
+            <option value="coarse-soft">Coarse, softer ground</option>
+            <option value="custom">Custom</option>
+          </select>
+        </label>
         {sliders.map((s) => (
           <label class="field slider" title={s.help}>
             <span class="slider-label">{s.label} <output data-out={s.key} /></span>
@@ -77,7 +99,25 @@ const stages = [
             <span class="help">{s.help}</span>
           </label>
         ))}
-        <button type="button" class="button small" data-reset>Reset to the site's screen</button>
+      </fieldset>
+
+      <fieldset data-rulers>
+        <legend class="eyebrow">Card frame</legend>
+        <p class="help">Blog and narrow cards only, in CSS pixels. The site uses {DEFAULT_FRAME}; the sliders shape the rulers.</p>
+        <label class="field">
+          <span>Frame</span>
+          <select name="frame">
+            <option value="ticks" selected={DEFAULT_FRAME === "ticks"}>Corner ticks</option>
+            <option value="rulers" selected={DEFAULT_FRAME === "rulers"}>Corner rulers</option>
+          </select>
+        </label>
+        {rulerSliders.map((s) => (
+          <label class="field slider" title={s.help}>
+            <span class="slider-label">{s.label} <output data-out={`ruler-${s.key}`} /></span>
+            <input type="range" name={`ruler-${s.key}`} min="0" max={s.max} step="1" value={DEFAULT_RULERS[s.key]} />
+            <span class="help">{s.help}</span>
+          </label>
+        ))}
       </fieldset>
 
       <fieldset>
@@ -150,11 +190,11 @@ const stages = [
         <h2 id="sizes" class="eyebrow section-head">At the sizes it's shown</h2>
         <div class="sizes">
           <figure>
-            <div class="thumb art-host" style="width: 351px; aspect-ratio: 8 / 5" data-copy-of="main"></div>
+            <div class="thumb ruled" style="width: 351px; aspect-ratio: 8 / 5"><RulerFrame><span class="art-host" data-copy-of="main"></span></RulerFrame></div>
             <figcaption>Blog card, three-up · 351 × 219</figcaption>
           </figure>
           <figure>
-            <div class="thumb art-host" style="width: 240px; aspect-ratio: 8 / 5" data-copy-of="main"></div>
+            <div class="thumb ruled" style="width: 240px; aspect-ratio: 8 / 5"><RulerFrame><span class="art-host" data-copy-of="main"></span></RulerFrame></div>
             <figcaption>Narrow card · 240 × 150</figcaption>
           </figure>
           <figure>
@@ -187,12 +227,48 @@ const stages = [
 
 <script>
   import { coverArt, coverArtField, ART_BOX, ART_KINDS, DEFAULT_SCREEN, type ArtKind, type Screen } from "../components/art/cover-art";
+  import { DEFAULT_FRAME, DEFAULT_RULERS, rulerVars, type Rulers } from "../components/art/rulers";
 
   const lab = document.querySelector<HTMLElement>("[data-lab]")!;
   const form = lab.querySelector<HTMLFormElement>("[data-controls]")!;
   const $ = <T extends Element>(sel: string) => lab.querySelector<T>(sel)!;
   const input = <T extends HTMLInputElement | HTMLSelectElement>(name: string) => form.elements.namedItem(name) as T;
   const keys = Object.keys(DEFAULT_SCREEN) as (keyof Screen)[];
+  const rulerKeys = Object.keys(DEFAULT_RULERS) as (keyof Rulers)[];
+
+  function readRulers() {
+    return Object.fromEntries(rulerKeys.map((k) => [k, Number(input<HTMLInputElement>(`ruler-${k}`).value)])) as unknown as Rulers;
+  }
+  function applyRulers() {
+    const rulers = readRulers();
+    for (const k of rulerKeys) $<HTMLOutputElement>(`[data-out="ruler-${k}"]`).value = `${rulers[k]}px`;
+    const vars = Object.entries(rulerVars(rulers));
+    const frame = input<HTMLSelectElement>("frame").value;
+    lab.querySelectorAll<HTMLElement>("[data-ruler-frame]").forEach((el) => {
+      el.dataset.frame = frame;
+      vars.forEach(([k, v]) => el.style.setProperty(k, v));
+    });
+  }
+
+  const PRESETS: Record<string, Screen> = {
+    site: DEFAULT_SCREEN,
+    coarse: { pitch: 5.7, fullTone: 0.55, levels: 24, minLevel: 3, grain: 0.18, edgeFadeX: 97, edgeFadeY: 30, groundRadius: 0.55, groundOpacity: 0.22 },
+    "coarse-soft": { pitch: 5.7, fullTone: 0.55, levels: 24, minLevel: 2, grain: 0.18, edgeFadeX: 83, edgeFadeY: 26, groundRadius: 0.4, groundOpacity: 0.19 },
+  };
+  /** The last custom screen is kept per browser, so Custom can be picked back. */
+  const CUSTOM_KEY = "cover-art-lab:custom-screen";
+  function loadCustom(): Screen | undefined {
+    try {
+      const v = JSON.parse(localStorage.getItem(CUSTOM_KEY) ?? "null");
+      return v && keys.every((k) => typeof v[k] === "number") ? v : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+  function saveCustom(screen: Screen) {
+    try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(screen)); } catch {}
+  }
+  const matching = (screen: Screen) => Object.keys(PRESETS).find((name) => keys.every((k) => PRESETS[name][k] === screen[k])) ?? "custom";
 
   let uid = 0;
   /** Pattern and gradient ids are per seed; make them per drawing so variants on one page don't share defs. */
@@ -260,8 +336,9 @@ const stages = [
    * Stages 1–6 paint a canvas under the SVG, whose rules stay on top. Stages
    * 1–5 are the continuous field (ink or orange, tone as alpha) with more of
    * the light switched on at each stage; stage 1 cuts each shape off hard at its edge.
-   * Stage 6 is one full-size dot per sample. Stages 7 and 8 are the SVG
-   * alone. Until a new canvas is ready the previous stage stays up.
+   * Stage 6 is one full-size dot per sample. Stages 7–9 are the SVG alone.
+   * The rules are shown uninked until stage 9. Until a new canvas is ready
+   * the previous stage stays up.
    */
   function showStage() {
     if (!ready) return;
@@ -336,7 +413,7 @@ const stages = [
     if (stageN !== 1 || !ready) return void (probeEl.hidden = true);
     const { state: { seed, kind, screen }, svg } = current;
     if (probe?.svg !== svg) {
-      const rules = [...$("[data-main]").querySelectorAll("svg > g:last-of-type path")].map((el) => new Path2D(el.getAttribute("d") ?? ""));
+      const rules = [...$("[data-main]").querySelectorAll("svg [data-plate] path")].map((el) => new Path2D(el.getAttribute("d") ?? ""));
       probe = { svg, field: coverArtField(seed, kind, screen), rules };
     }
     const box = stage.getBoundingClientRect();
@@ -364,6 +441,10 @@ const stages = [
     const q = new URLSearchParams({ seed });
     if (kind) q.set("kind", kind);
     for (const k of keys) if (screen[k] !== DEFAULT_SCREEN[k]) q.set(k, String(screen[k]));
+    const rulers = readRulers();
+    for (const k of rulerKeys) if (rulers[k] !== DEFAULT_RULERS[k]) q.set(`ruler-${k}`, String(rulers[k]));
+    const frame = input<HTMLSelectElement>("frame").value;
+    if (frame !== DEFAULT_FRAME) q.set("frame", frame);
     if (stageN !== STAGES) q.set("stage", String(stageN));
     const flipped = TOGGLES.filter((t) => input<HTMLInputElement>(t).checked !== input<HTMLInputElement>(t).defaultChecked);
     if (flipped.length) q.set("toggle", flipped.join(","));
@@ -449,6 +530,8 @@ const stages = [
   if (q.has("seed")) input<HTMLInputElement>("seed").value = q.get("seed")!;
   if (q.has("kind")) input<HTMLSelectElement>("kind").value = q.get("kind")!;
   for (const k of keys) if (q.has(k)) input<HTMLInputElement>(k).value = q.get(k)!;
+  if (q.get("frame") === "ticks" || q.get("frame") === "rulers") input<HTMLSelectElement>("frame").value = q.get("frame")!;
+  for (const k of rulerKeys) if (q.has(`ruler-${k}`)) input<HTMLInputElement>(`ruler-${k}`).value = q.get(`ruler-${k}`)!;
   for (const t of q.get("toggle")?.split(",") ?? []) if (TOGGLES.includes(t)) input<HTMLInputElement>(t).checked = !input<HTMLInputElement>(t).defaultChecked;
   if (q.has("title")) $<HTMLInputElement>("[data-social-title]").value = q.get("title")!;
 
@@ -456,6 +539,17 @@ const stages = [
     const t = e.target as HTMLInputElement;
     if (t.name === "post") return;
     if (t.type === "checkbox") return syncLayers();
+    if (t.name === "frame" || t.name.startsWith("ruler-")) { applyRulers(); return syncUrl(); }
+    if (t.name === "preset") {
+      const screen = PRESETS[t.value] ?? loadCustom();
+      if (screen) for (const k of keys) input<HTMLInputElement>(k).value = String(screen[k]);
+      else t.value = matching(read().screen);
+    } else if ((keys as string[]).includes(t.name)) {
+      const { screen } = read();
+      const name = matching(screen);
+      input<HTMLSelectElement>("preset").value = name;
+      if (name === "custom") saveCustom(screen);
+    }
     render();
   });
   input<HTMLSelectElement>("post").addEventListener("change", (e) => {
@@ -474,10 +568,6 @@ const stages = [
     input<HTMLInputElement>("seed").value = Math.random().toString(36).slice(2, 10);
     render();
   });
-  $("[data-reset]").addEventListener("click", () => {
-    for (const k of keys) input<HTMLInputElement>(k).value = String(DEFAULT_SCREEN[k]);
-    render();
-  });
   $("[data-copy]").addEventListener("click", async (e) => {
     const b = e.currentTarget as HTMLButtonElement;
     await navigator.clipboard.writeText($("[data-main]").innerHTML);
@@ -486,7 +576,14 @@ const stages = [
   });
   $("[data-social-title]").addEventListener("input", () => { updateSocial(read()); syncUrl(); });
 
+  {
+    const { screen } = read();
+    const name = matching(screen);
+    input<HTMLSelectElement>("preset").value = name;
+    if (name === "custom") saveCustom(screen);
+  }
   syncLayers();
+  applyRulers();
   setStage(Number(q.get("stage")) || STAGES);
   ready = true;
   render();
@@ -538,18 +635,18 @@ const stages = [
   .no-subject [data-guide="subject"], .no-phone [data-guide="phone"], .no-samples [data-guide="samples"] { display: none; }
   .guides pattern circle { fill: var(--accent); stroke: none; }
   .tone { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .lab[data-pipeline="7"] .tone, .lab[data-pipeline="8"] .tone { display: none; }
-  .lab:not([data-pipeline="7"], [data-pipeline="8"]) [data-main] :global(svg > g:first-of-type) { display: none; }
-  .lab:not([data-pipeline="8"]) [data-main] :global(svg > rect) { display: none; }
+  .lab:is([data-pipeline="7"], [data-pipeline="8"], [data-pipeline="9"]) .tone { display: none; }
+  .lab:not([data-pipeline="7"], [data-pipeline="8"], [data-pipeline="9"]) [data-main] :global(svg > g:first-of-type) { display: none; }
+  .lab:not([data-pipeline="8"], [data-pipeline="9"]) [data-main] :global(svg > rect) { display: none; }
 
   .pipeline { display: flex; gap: var(--space-2); align-items: stretch; margin-bottom: var(--space-3); }
-  .steps { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); flex: 1; gap: 2px; margin: 0; padding: 0; list-style: none; }
+  .steps { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); flex: 1; gap: 2px; margin: 0; padding: 0; list-style: none; }
   .step { width: 100%; height: 100%; padding: 6px 4px; border: 1px solid var(--rule); background: none; color: var(--dim); font: 500 var(--text-micro) / 1.3 var(--font-mono); letter-spacing: var(--tracking-micro); text-transform: uppercase; cursor: pointer; }
   .step .n { display: block; color: var(--fg); }
   .step:hover { border-color: var(--fg); }
   .step[aria-pressed="true"] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
   .step[aria-pressed="true"] .n { color: var(--accent); }
-  @media (max-width: 720px) { .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 720px) { .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .lab[data-pending] .stage::after { content: "Drawing…"; position: absolute; top: var(--space-2); right: var(--space-3); font: 500 var(--text-micro) / 1.4 var(--font-mono); letter-spacing: var(--tracking-micro); text-transform: uppercase; color: var(--dim); }
   /*
    * The geometry stage leaves the palette on purpose, so shapes and rules
@@ -558,7 +655,9 @@ const stages = [
   .lab { --lab-shape: #1f7ae0; --lab-shape-accent: var(--accent); --lab-rule: #ff00ff; }
   :global(:root[data-theme="dark"]) .lab { --lab-shape: #5aa8ff; }
   /* Only the colour changes: each rule keeps its own opacity, dash and fill. Fading rules are stroked with a gradient, so their stops are recoloured instead. */
-  .lab[data-pipeline="1"] [data-main] :global(svg > g:last-of-type path:not([stroke])) { stroke: var(--lab-rule) !important; }
+  .lab[data-pipeline="1"] [data-main] :global(svg [data-plate] path:not([stroke])) { stroke: var(--lab-rule) !important; }
+  .lab:not([data-pipeline="9"]) [data-main] :global(:is([data-knockout], [data-pass="2"])) { display: none; }
+  .lab:not([data-pipeline="9"]) [data-main] :global(:is([data-plate], [data-plate] > g)) { filter: none; mix-blend-mode: normal; }
   .lab[data-pipeline="1"] [data-main] :global(svg > defs linearGradient stop) { stop-color: var(--lab-rule) !important; }
   .probe { position: absolute; top: var(--space-2); left: var(--space-3); margin: 0; padding: 2px 6px; background: var(--bg); font: 500 var(--text-micro) / 1.4 var(--font-mono); letter-spacing: var(--tracking-micro); text-transform: uppercase; color: var(--fg); pointer-events: none; }
   .lab:not([data-pipeline="1"]) .probe { display: none; }
@@ -582,6 +681,9 @@ const stages = [
   .sizes { display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: end; }
   figure { margin: 0; }
   .thumb { max-width: 100%; overflow: hidden; border: 1px solid var(--rule); }
+  .thumb .art-host { height: 100%; }
+  .thumb.ruled { border: 0; }
+  @media (max-width: 720px) { .thumb.ruled { border: 1px solid var(--rule); } }
   figcaption { margin-top: var(--space-2); font-size: var(--text-small); color: var(--soft); }
   .social { margin-top: var(--space-6); }
   .social img { display: block; width: 600px; max-width: 100%; height: auto; aspect-ratio: 1200 / 630; border: 1px solid var(--rule); background: var(--placeholder); }

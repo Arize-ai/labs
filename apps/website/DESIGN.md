@@ -62,6 +62,18 @@ In order, top to bottom:
 Spacing is fixed by the component: `--space-9` above the title and
 `--space-7` below the block (`--space-7` and `--space-6` under 720px).
 
+**Posts with generated cover art** open like their social card, with
+[`PostHero`](./src/components/PostHero.astro): the same title block in the
+left of the content column, and the cover art printed large on the right.
+The art's dot ground runs the full width of the window, entering from the
+left edge, with a hard top edge against the nav, and fades out past the hero
+into the start of the body. The meta line sits under the intro, as in the
+plain title block, but in the reading column. As the page scrolls, the art,
+the title and the meta line fade away together (not with reduced motion).
+Under 840px the art becomes a full-width band above the title block.
+Posts with a cover image or a video keep the plain title block in the reading
+column, with the image or video under it.
+
 ## Long-form content (`.prose`)
 
 Post bodies, the mission page and bios use `.prose`, styled in

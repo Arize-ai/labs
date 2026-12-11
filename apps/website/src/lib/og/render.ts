@@ -126,7 +126,8 @@ async function artLayer(seed: string, kind: ArtKind | undefined, screen?: Screen
     .replace(/fill-opacity:[\d.]+/, `fill-opacity:${T.dot}`)
     .replaceAll("var(--fg)", T.fg)
     .replaceAll("var(--bg)", T.bg)
-    .replaceAll("var(--accent)", ACCENT);
+    .replaceAll("var(--accent)", ACCENT)
+    .replaceAll("var(--overprint)", "screen");
   const fade = svgDoc(
     width,
     OG_HEIGHT,

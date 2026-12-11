@@ -1,6 +1,7 @@
-// Renders every generation in gens/<stack>/run-<n>/ and writes index.html: one
-// tile per concept with a column per prompt stack, side by side. ← and → step
-// every tile through its runs together.
+// Renders every generation in gens/<stack>/run-<n>/ and writes index.html: a
+// row per concept and prompt stack (cat A, cat B, flower A, …), each showing
+// one run drawn at SEEDS seeds. ← and → step every row through its runs
+// together. Seed 1 is the key the generation was checked with.
 //
 //   node build.mjs [--png]   (--png also writes previews/<stack>/run-<n>/<slug>.png)
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -18,54 +19,59 @@ const runs = [...new Set(stacks.flatMap((s) => dirs(join(HERE, "gens", s)).map((
   .sort((a, b) => a - b);
 const DARK = { bg: "#161314", fg: "#f6f5f2", accent: "#ff5a1f" };
 const png = process.argv.includes("--png");
+const SEEDS = 5;
+const seedKey = (concept, run, s) => (s === 1 ? `${concept}:${run}` : `${concept}:${run}#${s}`);
 const sharp = png ? (await import("sharp")).default : null;
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-async function generation(stack, concept, run) {
-  const file = join(HERE, `gens/${stack}/run-${run}/${slug(concept)}.js`);
-  if (!existsSync(file)) return { html: `<div class="missing">not generated</div>`, caption: "" };
-  const code = readFileSync(file, "utf8");
-  const caption = code.match(/\/\/\s*(.+)/)?.[1] ?? "";
+async function drawing(code, stack, concept, run, s) {
   try {
-    const { svg } = render(code, `${stack}-${slug(concept)}-${run}`, `${concept}:${run}`);
-    if (sharp) {
+    const { svg } = render(code, `${stack}-${slug(concept)}-${run}-${s}`, seedKey(concept, run, s));
+    if (sharp && s === 1) {
       const flat = svg.replace(/var\(--bg\)/g, DARK.bg).replace(/var\(--fg\)/g, DARK.fg).replace(/var\(--accent\)/g, DARK.accent);
       const out = join(HERE, `previews/${stack}/run-${run}/${slug(concept)}.png`);
       mkdirSync(dirname(out), { recursive: true });
       await sharp(Buffer.from(flat.replace("<svg ", `<svg width="1200" height="750" `))).flatten({ background: DARK.bg }).png().toFile(out);
     }
-    return { html: svg, caption };
+    return svg;
   } catch (e) {
-    return { html: `<div class="missing">render failed: ${esc(e.message)}</div>`, caption };
+    return `<div class="missing">render failed: ${esc(e.message)}</div>`;
   }
 }
 
-const tiles = [];
+/** One run of one concept from one stack: its caption and a drawing per seed. */
+async function generation(stack, concept, run) {
+  const file = join(HERE, `gens/${stack}/run-${run}/${slug(concept)}.js`);
+  if (!existsSync(file)) return { caption: "", seeds: [] };
+  const code = readFileSync(file, "utf8");
+  const caption = code.match(/\/\/\s*(.+)/)?.[1] ?? "";
+  const seeds = [];
+  for (let s = 1; s <= SEEDS; s++) seeds.push(await drawing(code, stack, concept, run, s));
+  return { caption, seeds };
+}
+
+const rows = [];
 for (const concept of CONCEPTS) {
-  const columns = [];
   for (const stack of stacks) {
     const gens = [];
     for (const run of runs) gens.push(await generation(stack, concept, run));
-    columns.push({ stack, gens });
+    rows.push({ concept, stack, gens });
   }
-  tiles.push({ concept, columns });
 }
 
-const gen = (i, inner, cls = "") => `<div class="gen ${cls}" data-i="${i}"${i ? " hidden" : ""}>${inner}</div>`;
-const tile = ({ concept, columns }) => `
-  <section class="tile">
-    <h2>${esc(concept)}</h2>
-    <div class="columns">${columns
-      .map(
-        ({ stack, gens }) => `
-      <figure>
-        <div class="art">${gens.map((g, i) => gen(i, g.html)).join("")}</div>
-        <figcaption><span class="stack">${esc(stack.toUpperCase())}</span>${gens.map((g, i) => gen(i, esc(g.caption), "caption")).join("")}</figcaption>
-      </figure>`,
-      )
-      .join("")}
-    </div>
+// Only the shown run is in the DOM; the others wait in templates.
+const runBody = (g, run) =>
+  g.seeds.length
+    ? `<p class="caption">${esc(g.caption)}</p><div class="seeds">${g.seeds
+        .map((svg, k) => `<figure><div class="art">${svg}</div><figcaption>seed ${k + 1}</figcaption></figure>`)
+        .join("")}</div>`
+    : `<p class="caption">run ${run}</p><div class="seeds"><div class="missing">not generated</div></div>`;
+const row = ({ concept, stack, gens }) => `
+  <section class="row">
+    <h2>${esc(concept)} <span class="stack">${esc(stack.toUpperCase())}</span></h2>
+    <div class="body"></div>
+    ${gens.map((g, i) => `<template data-i="${i}">${runBody(g, runs[i])}</template>`).join("")}
   </section>`;
 
 const html = `<!doctype html>
@@ -88,19 +94,19 @@ const html = `<!doctype html>
   .legend { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0; padding: 0; list-style: none; }
   .legend code { color: var(--fg); }
   button { font: inherit; color: inherit; background: none; border: 1px solid var(--line); border-radius: 4px; padding: 2px 10px; cursor: pointer; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 640px), 1fr)); gap: 16px; max-width: 1700px; margin: 0 auto; }
-  .tile { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
-  h2 { margin: 0; padding: 8px 12px; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; border-bottom: 1px solid var(--line); }
-  .columns { display: grid; grid-template-columns: repeat(${stacks.length}, minmax(0, 1fr)); }
-  figure { margin: 0; min-width: 0; }
-  figure + figure { border-left: 1px solid var(--line); }
+  .rows { display: grid; gap: 16px; max-width: 1700px; margin: 0 auto; }
+  .row { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  h2 { margin: 0; padding: 8px 12px 0; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+  .stack { color: var(--accent); margin-left: 6px; }
+  .caption { margin: 2px 12px 8px; color: var(--dim); font-size: 12px; }
+  .seeds { display: grid; grid-template-columns: repeat(${SEEDS}, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+  @media (max-width: 900px) { .seeds { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  figure { margin: 0; min-width: 0; border-right: 1px solid var(--line); }
+  figure:nth-child(${SEEDS}n) { border-right: 0; }
   .art { aspect-ratio: 400 / 250; background: var(--bg); }
-  .art .gen, .art svg { display: block; width: 100%; height: 100%; }
-  .gen[hidden] { display: none !important; }
-  .missing { display: grid; place-items: center; height: 100%; color: var(--dim); padding: 16px; text-align: center; }
-  figcaption { display: flex; gap: 10px; align-items: baseline; padding: 6px 12px 10px; }
-  .stack { font-weight: 600; }
-  .caption { color: var(--dim); font-size: 12px; }
+  .art svg { display: block; width: 100%; height: 100%; }
+  .missing { display: grid; place-items: center; grid-column: 1 / -1; aspect-ratio: ${SEEDS * 400} / 250; color: var(--dim); padding: 16px; text-align: center; }
+  figcaption { padding: 4px 10px 6px; color: var(--dim); font-size: 11px; }
 </style>
 </head>
 <body>
@@ -112,14 +118,16 @@ const html = `<!doctype html>
   </div>
   <ul class="legend">${stacks.map((s) => `<li>${esc(labels[s])} · <code>prompts/${s}/</code></li>`).join("")}</ul>
 </header>
-<main class="grid">${tiles.map(tile).join("")}
+<main class="rows">${rows.map(row).join("")}
 </main>
 <script>
   const total = ${runs.length};
   let i = 0;
   const show = (to) => {
     i = (to + total) % total;
-    document.querySelectorAll(".gen").forEach((el) => (el.hidden = +el.dataset.i !== i));
+    for (const r of document.querySelectorAll(".row")) {
+      r.querySelector(".body").replaceChildren(r.querySelector(\`template[data-i="\${i}"]\`).content.cloneNode(true));
+    }
     document.getElementById("n").textContent = i + 1;
   };
   const theme = () => {
@@ -137,9 +145,10 @@ const html = `<!doctype html>
   document.getElementById("prev").onclick = () => show(i - 1);
   document.getElementById("next").onclick = () => show(i + 1);
   document.getElementById("theme").onclick = theme;
+  show(0);
 </script>
 </body>
 </html>
 `;
 writeFileSync(join(HERE, "index.html"), html);
-console.log(`index.html: ${CONCEPTS.length} concepts × ${stacks.length} stacks × ${runs.length} runs, ${(html.length / 1e6).toFixed(1)} MB`);
+console.log(`index.html: ${CONCEPTS.length} concepts × ${stacks.length} stacks × ${runs.length} runs × ${SEEDS} seeds, ${(html.length / 1e6).toFixed(1)} MB`);
