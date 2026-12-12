@@ -2,7 +2,6 @@
 import reliability from "../../../../../../research/decision-model-calibration/analysis/reliability.json";
 import repeats from "../../../../../../research/decision-model-calibration/analysis/repeats.json";
 import Figure from "../../figure/Figure.astro";
-import BarTable from "./BarTable.astro";
 
 const benchmarks = [
   { id: "proofwriter", label: "ProofWriter" },
@@ -10,55 +9,130 @@ const benchmarks = [
   { id: "halubench", label: "HaluBench" },
 ] as const;
 
-const decisionModels = [
-  { id: "jev", label: "Jev" },
-  { id: "gemini", label: "Gemini" },
-  { id: "luna", label: "Luna" },
-] as const;
-const llms = [
-  { id: "opus-5.5", label: "Opus 5.5" },
-  { id: "sol-6.1", label: "Sol 6.1" },
-] as const;
-
-const dollars = (value: number) => `$${value.toFixed(2)}`;
-const accuracy = (benchmark: (typeof benchmarks)[number]["id"], model: string) =>
-  reliability.samples[benchmark].models[model as "jev"];
-
-// Bold marks the most accurate decision model on each benchmark.
-const best = benchmarks.map(({ id }) => Math.max(...decisionModels.map((model) => accuracy(id, model.id).accuracy)));
-
-const row = (model: { id: string; label: string }, cost: number, mark: boolean) => ({
-  label: model.label,
-  end: dollars(cost),
-  cells: benchmarks.map(({ id, label }, index) => {
-    const { accuracy: value, n } = accuracy(id, model.id);
-    return {
-      value: 100 * value,
-      display: `${(100 * value).toFixed(0)}%`,
-      strong: mark && value === best[index],
-      tip: `${model.label}, ${label}\nAccuracy ${(100 * value).toFixed(1)}% on ${n.toLocaleString("en-US")} answers`,
-    };
-  }),
-});
-
-const sections = [
+const groups = [
   {
     title: "Decision models",
-    rows: decisionModels.map((model) => row(model, repeats.judgebench.mean_per_call_decision_models[model.id].dollars_per_1000_answers, true)),
+    models: [
+      { id: "jev", label: "Jev", cost: repeats.judgebench.mean_per_call_decision_models.jev.dollars_per_1000_answers },
+      { id: "gemini", label: "Gemini", cost: repeats.judgebench.mean_per_call_decision_models.gemini.dollars_per_1000_answers },
+      { id: "luna", label: "Luna", cost: repeats.judgebench.mean_per_call_decision_models.luna.dollars_per_1000_answers },
+    ],
   },
   {
     title: "LLMs, high reasoning",
-    rows: llms.map((model) => row(model, repeats.judgebench.llms[model.id].mean_per_call.self_report.dollars_per_1000_answers, false)),
+    models: [
+      { id: "opus-5.5", label: "Opus 5.5", cost: repeats.judgebench.llms["opus-5.5"].mean_per_call.self_report.dollars_per_1000_answers },
+      { id: "sol-6.1", label: "Sol 6.1", cost: repeats.judgebench.llms["sol-6.1"].mean_per_call.self_report.dollars_per_1000_answers },
+    ],
   },
-];
+] as const;
+
+type ModelId = (typeof groups)[number]["models"][number]["id"];
+const run = (benchmark: (typeof benchmarks)[number]["id"], model: ModelId) => reliability.samples[benchmark].models[model];
+// The average weighs the three benchmarks equally, whatever their size.
+const average = (model: ModelId) => benchmarks.reduce((sum, { id }) => sum + run(id, model).accuracy, 0) / benchmarks.length;
+
+// Cell color: the share of answers that were wrong, from none (no tint) to MAX_ERROR (full tint).
+const MAX_ERROR = 0.4;
+const tint = (accuracy: number) => Math.round((Math.min(1 - accuracy, MAX_ERROR) / MAX_ERROR) * 60);
+const percent = (value: number) => `${(100 * value).toFixed(0)}%`;
+
+// Bold marks the most accurate decision model in each column.
+const decision = groups[0].models.map(({ id }) => id);
+const best = [...benchmarks.map(({ id }) => Math.max(...decision.map((model) => run(id, model).accuracy))), Math.max(...decision.map(average))];
+
+const sections = groups.map(({ title, models }, group) => ({
+  title,
+  rows: models.map(({ id, label, cost }) => {
+    const mean = average(id);
+    return {
+      label,
+      cost: `$${cost.toFixed(2)}`,
+      cells: [
+        ...benchmarks.map((benchmark) => {
+          const { accuracy, n } = run(benchmark.id, id);
+          return { accuracy, tip: `${label}, ${benchmark.label}\nAccuracy ${(100 * accuracy).toFixed(1)}% on ${n.toLocaleString("en-US")} answers` };
+        }),
+        { accuracy: mean, tip: `${label}\nMean accuracy across the three benchmarks: ${(100 * mean).toFixed(1)}%` },
+      ].map((cell, index) => ({ ...cell, display: percent(cell.accuracy), tint: tint(cell.accuracy), strong: group === 0 && cell.accuracy === best[index] })),
+    };
+  }),
+}));
+const breakable = (name: string) => name.replace(/([a-z])([A-Z])/g, "$1<wbr>$2");
 ---
 
 <Figure title="Accuracy on every benchmark, and the cost of an answer">
-  <BarTable columns={benchmarks.map(({ label }) => label)} sections={sections} endLabel="Cost per 1,000 answers" labelWidth="5.5rem" />
+  <div class="ma">
+    <div class="ma-row ma-head" aria-hidden="true">
+      <span></span>
+      {benchmarks.map(({ label }) => <span set:html={breakable(label)} />)}
+      <span class="ma-mean">Average</span>
+      <span class="ma-cost">Cost per 1,000 answers</span>
+    </div>
+    {sections.map(({ title, rows }) => (
+      <section aria-label={title}>
+        <p class="eyebrow">{title}</p>
+        {rows.map((row) => (
+          <div class="ma-row">
+            <span class="ma-label">{row.label}</span>
+            {row.cells.map((cell, index) => (
+              <span class:list={["ma-cell", { "ma-mean": index === benchmarks.length }]} data-strong={cell.strong ? "" : undefined} style={`--tint: ${cell.tint}%`} tabindex="0" data-tip={cell.tip} aria-label={cell.tip.replaceAll("\n", ", ")}>
+                {cell.display}
+              </span>
+            ))}
+            <span class="ma-cost ch-num">{row.cost}</span>
+          </div>
+        ))}
+      </section>
+    ))}
+    <p class="ma-key" aria-hidden="true">
+      <span>Fewer wrong answers</span>
+      <i></i>
+      <span>More wrong answers</span>
+    </p>
+  </div>
   <Fragment slot="caption">
     Opus and Sol were more accurate than every decision model on every benchmark, at 35 to 200 times the price.
-    Among the decision models, Jev led on ProofWriter and JudgeBench and Gemini on HaluBench, shown in bold.
-    HaluBench counts all 2,580 items. Opus declined to answer 17 of them, so its score covers 2,563. Cost is per
-    1,000 JudgeBench answers at study-time list prices.
+    The deeper the orange, the more answers a model got wrong. Bold marks the most accurate decision model in
+    each column. The average weighs the three benchmarks equally. HaluBench counts all 2,580 items. Opus
+    declined to answer 17 of them, so its score covers 2,563. Cost is per 1,000 JudgeBench answers at study-time
+    list prices.
   </Fragment>
 </Figure>
+
+<style>
+  .ma { --label-w: 5.5rem; --cost-w: 6rem; display: grid; gap: var(--space-3); font-size: 13.5px; }
+  .ma p { margin: var(--space-2) 0 var(--space-2); }
+  .ma-row {
+    display: grid;
+    grid-template-columns: var(--label-w) repeat(3, minmax(0, 1fr)) minmax(0, 1fr) var(--cost-w);
+    column-gap: var(--space-1);
+    align-items: stretch;
+    margin-bottom: var(--space-1);
+  }
+  .ma-head { align-items: end; margin-bottom: 0; font-size: 12px; line-height: 1.3; color: var(--dim); text-align: center; }
+  .ma-label { align-self: center; color: var(--fg); }
+  .ma-cell {
+    display: grid;
+    place-items: center;
+    min-height: 40px;
+    font: 500 15px / 1 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--fg);
+    background: color-mix(in srgb, var(--accent) var(--tint), var(--fig-zone-solid));
+    outline-offset: -2px;
+    cursor: default;
+  }
+  .ma-cell[data-strong] { font-weight: 800; box-shadow: inset 0 0 0 1.5px var(--fg); }
+  .ma-mean { margin-left: var(--space-3); }
+  .ma-cost { align-self: center; text-align: right; color: var(--soft); }
+  .ma-head .ma-cost { align-self: end; color: var(--dim); }
+  .ma-key { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-3) 0 0; font-size: 12px; color: var(--dim); }
+  .ma-key i { display: inline-block; width: 96px; height: 10px; background: linear-gradient(to right, var(--fig-zone-solid), color-mix(in srgb, var(--accent) 60%, var(--fig-zone-solid))); }
+  @media (max-width: 560px) {
+    .ma { --label-w: 4.25rem; --cost-w: 3.4rem; font-size: 12.5px; }
+    .ma-head { font-size: 10.5px; }
+    .ma-cell { min-height: 34px; font-size: 12.5px; }
+    .ma-mean { margin-left: var(--space-1); }
+  }
+</style>
