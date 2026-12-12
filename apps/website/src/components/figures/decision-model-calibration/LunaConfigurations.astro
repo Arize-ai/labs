@@ -1,74 +1,77 @@
 ---
 import reliability from "../../../../../../research/decision-model-calibration/analysis/reliability.json";
 import Figure from "../../figure/Figure.astro";
-import BarList from "../../figure/chart/BarList.astro";
-import VariantControl from "../../figure/chart/VariantControl.astro";
+import BarTable from "./BarTable.astro";
 
-const tasks = [
+const benchmarks = [
   { id: "proofwriter", label: "ProofWriter" },
   { id: "judgebench", label: "JudgeBench" },
   { id: "halubench", label: "HaluBench" },
 ] as const;
 
-const panels = tasks.map(({ id, label }) => {
-  const { luna, "luna-llm-none": reasoningOff, "luna-llm": highReasoning } = reliability.samples[id].models;
-  const conditions = [
-    condition("Decisions API", luna),
-    condition("LLM, reasoning off", reasoningOff),
-    { ...condition("LLM, high reasoning", highReasoning), tone: "accent" as const },
-  ];
+const configurations = [
+  { id: "luna", label: "Decisions API" },
+  { id: "luna-llm-none", label: "LLM, reasoning off" },
+  { id: "luna-llm", label: "LLM, high reasoning" },
+] as const;
 
-  return {
-    id,
-    label,
-    accuracy: conditions.map(({ label, accuracy, tone }) => bar(label, 100 * accuracy, tone)),
-    coverage: conditions.map(({ label, confident, n, wrong, tone }) => ({
-      ...bar(label, (100 * confident) / n, tone),
-      tip: `${label}\n${confident.toLocaleString("en-US")} of ${n.toLocaleString("en-US")} answers at 95% or higher\n${wrong} of those were wrong (${((100 * wrong) / confident).toFixed(1)}%)`,
+const count = (value: number) => value.toLocaleString("en-US");
+
+const sections = [
+  {
+    title: "Accuracy",
+    rows: configurations.map(({ id, label }) => ({
+      label,
+      cells: benchmarks.map((benchmark) => {
+        const { accuracy, n } = reliability.samples[benchmark.id].models[id];
+        return {
+          value: 100 * accuracy,
+          display: `${(100 * accuracy).toFixed(0)}%`,
+          tip: `${label}, ${benchmark.label}\nAccuracy ${(100 * accuracy).toFixed(1)}% on ${count(n)} answers`,
+        };
+      }),
     })),
-  };
-});
-
-type Run = { n: number; accuracy: number; at_or_above: { "0.95": { n: number; num_wrong: number } } };
-
-function condition(label: string, run: Run): { label: string; accuracy: number; n: number; wrong: number; confident: number; tone?: "accent" } {
-  const { n: confident, num_wrong: wrong } = run.at_or_above["0.95"];
-  return { label, accuracy: run.accuracy, n: run.n, wrong, confident };
-}
-
-function bar(label: string, value: number, tone?: "accent") {
-  return { label, value, display: `${value.toFixed(0)}%`, tone };
-}
-
-const percent = (value: number) => `${value}%`;
+  },
+  {
+    title: "Answers at 95% confidence or higher",
+    rows: configurations.map(({ id, label }) => ({
+      label,
+      cells: benchmarks.map((benchmark) => {
+        const run = reliability.samples[benchmark.id].models[id];
+        const { n: confident, num_wrong: wrong } = run.at_or_above["0.95"];
+        return {
+          // Bar length: confident answers as a share of all answers. Solid end: the wrong ones, on the same scale.
+          value: (100 * confident) / run.n,
+          part: (100 * wrong) / run.n,
+          display: `${((100 * confident) / run.n).toFixed(0)}%`,
+          tip: `${label}, ${benchmark.label}\n${count(confident)} of ${count(run.n)} answers at 95% or higher\n${count(wrong)} of those were wrong (${((100 * wrong) / confident).toFixed(1)}%)`,
+        };
+      }),
+    })),
+  },
+];
 ---
 
 <Figure title="Luna through the Decisions API and as an LLM">
-  <VariantControl label="Benchmark" options={tasks.map(({ id, label }) => ({ id, label }))} />
-  <div data-variants>
-    {panels.map(({ id, accuracy, coverage }, index) => (
-      <div class="luna-panel" data-variant={id} hidden={index !== 0}>
-        <section aria-label="Accuracy">
-          <p class="eyebrow">Accuracy</p>
-          <BarList rows={accuracy} max={100} ticks={[0, 25, 50, 75, 100]} tickFormat={percent} />
-        </section>
-        <section aria-label="Share of answers at 95% confidence or higher">
-          <p class="eyebrow">Answers at 95% confidence or higher</p>
-          <BarList rows={coverage} max={100} ticks={[0, 25, 50, 75, 100]} tickFormat={percent} />
-        </section>
-      </div>
-    ))}
-  </div>
+  <BarTable columns={benchmarks.map(({ label }) => label)} sections={sections} />
+  <p class="luna-key">
+    <span><i class="luna-key-bar" aria-hidden="true"></i>Share of answers</span>
+    <span><i class="luna-key-wrong" aria-hidden="true"></i>Confident and wrong</span>
+  </p>
   <Fragment slot="caption">
-    With reasoning off, the Luna LLM was within 1 point of the Decisions API's accuracy on ProofWriter and
-    HaluBench, and 6 points ahead on JudgeBench. High reasoning raised its ProofWriter accuracy from 67% to 98%. In either setting, the LLM put 95% or more on 84% to 100% of its
-    answers, so a 95% cutoff sends little to review. The LLM reports its own confidence. The Decisions API
-    returns a label probability. Hover over or focus a bar in the lower chart for how many confident answers
-    were wrong. All three configurations answered the same items, including all 2,580 on HaluBench.
+    With reasoning off, the Luna LLM was about as accurate as the Decisions API. High reasoning raised its
+    accuracy on every benchmark, to 98% on ProofWriter. In either setting, the LLM put 95% or more on 84% to
+    100% of its answers, so a 95% cutoff sends little to review. The orange end of each lower bar is the part of
+    those confident answers that was wrong. The LLM reports its own confidence, and the Decisions API returns a
+    label probability. All three configurations answered the same items, including all 2,580 on HaluBench. Hover
+    over or focus a bar for its counts.
   </Fragment>
 </Figure>
 
 <style>
-  .luna-panel:not([hidden]) { display: grid; gap: var(--space-4); }
-  .luna-panel p { margin: 0 0 var(--space-1); }
+  .luna-key { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: var(--space-4) 0 0; font-size: 13px; color: var(--soft); }
+  .luna-key span { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .luna-key i { display: inline-block; width: 18px; height: 10px; border-radius: 0 2px 2px 0; }
+  .luna-key-bar { background: radial-gradient(circle, var(--fig-texture) 0.9px, transparent 1.2px) 0 0 / 3px 3px; box-shadow: inset 0 0 0 1px var(--fig-line-strong); }
+  .luna-key-wrong { background: var(--accent); }
 </style>

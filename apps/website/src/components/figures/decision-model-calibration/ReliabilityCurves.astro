@@ -22,6 +22,13 @@ const benchmarks = [
   { id: "halubench_excluding_disputed_labels", label: "HaluBench", detail: "202 disputed items left out" },
 ] as const;
 
+// What a perfectly calibrated model would score on the same confidences, as a range over the three models.
+const baseline = (series: { base: number }[]) => {
+  const scores = series.map((s) => s.base);
+  const [lo, hi] = [Math.min(...scores).toFixed(1), Math.max(...scores).toFixed(1)];
+  return lo === hi ? `about ${lo}` : `${lo} to ${hi}`;
+};
+
 const pct = (value: number) => `${(100 * value).toFixed(0)}%`;
 const range = (low: number, high: number) => `${(100 * low).toFixed(0)}% to ${high === 1 ? "100" : (100 * high).toFixed(0)}%`;
 
@@ -50,6 +57,7 @@ const panels = benchmarks.map(({ id, label, detail }) => ({
       tone,
       points,
       error: (100 * result.calibration_error.value).toFixed(1),
+      base: 100 * result.calibration_error.if_calibrated.mean,
       line: points.map((p) => `${p.x.toFixed(2)},${(100 - p.y).toFixed(2)}`).join(" "),
     };
   }),
@@ -61,6 +69,11 @@ const panels = benchmarks.map(({ id, label, detail }) => ({
     {panels.map(({ label, detail, series }) => (
       <section class="rel-panel" aria-label={`${label}, ${detail}`}>
         <p class="eyebrow"><b>{label}</b>, {detail}</p>
+        <p class="rel-error">
+          <span class="rel-error-title">Calibration error, in points</span>
+          {series.map((s) => <span class="rel-error-item"><i data-tone={s.tone} aria-hidden="true"></i>{s.label}<b>{s.error}</b></span>)}
+          <span class="rel-error-base">Baseline if perfectly calibrated: {baseline(series)}</span>
+        </p>
         <div class="rel-chart" role="group" aria-label={`Accuracy against confidence on ${label}, ${detail}`}>
           <div class="rel-y" aria-hidden="true">
             {ticks.map((t) => <span class="ch-num" style={`bottom: ${at(t)}%`}>{t}%</span>)}
@@ -88,9 +101,6 @@ const panels = benchmarks.map(({ id, label, detail }) => ({
           </div>
           <span class="rel-x-title">Confidence</span>
         </div>
-        <p class="rel-error">
-          Calibration error: {series.map((s, i) => `${s.label} ${s.error}${i < series.length - 1 ? ", " : " pts"}`)}
-        </p>
       </section>
     ))}
   </div>
@@ -104,7 +114,12 @@ const panels = benchmarks.map(({ id, label, detail }) => ({
     diagonal, and by less once the 202 disputed items are left out. Each point is one confidence bin, placed at
     its answers' mean confidence and accuracy. The bins are 10 points wide up to 90%, then 90% to 95%, 95% to 99%,
     and 99% and up. Bins with fewer than 15 answers are left out. Vertical lines are 95% Wilson intervals.
-    Calibration error is the average gap between confidence and accuracy over 10 equal-width bins. Hover over
+    The axes start at 25% because a model's confidence is the probability of its top label, which can't go below
+    50% with two labels or 33% with ProofWriter's three.
+    Calibration error is the average gap between confidence and accuracy over 10 equal-width bins, in
+    percentage points, and lower is better. The baseline is what a simulated model scores when it reports the
+    same confidences and is right exactly that often, because even a perfectly calibrated model scores above zero
+    on a finite sample. Hover over
     or focus a point for its counts.
   </Fragment>
 </Figure>
@@ -144,20 +159,24 @@ const panels = benchmarks.map(({ id, label, detail }) => ({
   .rel-whisker[data-tone="ink"] { background: var(--fg); }
   .rel-whisker[data-tone="ring"] { background: var(--fig-line-strong); }
   .rel-whisker[data-tone="accent"] { background: var(--accent); }
-  .rel-dot, .rel-key i {
+  .rel-dot, .rel-key i, .rel-error i {
     width: 8px;
     height: 8px;
     border-radius: 50%;
   }
   .rel-dot { position: absolute; margin: 0 0 -4px -4px; cursor: default; }
   .rel-dot:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
-  [data-tone="ink"].rel-dot, .rel-key i[data-tone="ink"] { background: var(--fg); }
-  [data-tone="ring"].rel-dot, .rel-key i[data-tone="ring"] { background: var(--fig-ground); box-shadow: inset 0 0 0 2px var(--fig-line-strong); }
-  [data-tone="accent"].rel-dot, .rel-key i[data-tone="accent"] { background: var(--accent); }
+  [data-tone="ink"].rel-dot, .rel-key i[data-tone="ink"], .rel-error i[data-tone="ink"] { background: var(--fg); }
+  [data-tone="ring"].rel-dot, .rel-key i[data-tone="ring"], .rel-error i[data-tone="ring"] { background: var(--fig-ground); box-shadow: inset 0 0 0 2px var(--fig-line-strong); }
+  [data-tone="accent"].rel-dot, .rel-key i[data-tone="accent"], .rel-error i[data-tone="accent"] { background: var(--accent); }
   .rel-x { grid-row: 2; grid-column: 2; position: relative; height: 1.25rem; margin-right: var(--space-2); }
   .rel-x span { position: absolute; top: var(--space-1); transform: translateX(-50%); color: var(--dim); white-space: nowrap; }
   .rel-x-title { grid-row: 3; grid-column: 2; font-size: 12px; color: var(--dim); text-align: right; margin-right: var(--space-2); }
-  .rel-error { font-size: 13px; color: var(--soft); }
+  .rel-error { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: 13px; color: var(--soft); }
+  .rel-error-title, .rel-error-base { flex-basis: 100%; font-size: 12px; color: var(--dim); }
+  .rel-error-item { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .rel-error i { display: inline-block; }
+  .rel-error b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
   .rel-key { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: var(--space-5) 0 0; font-size: 13px; color: var(--soft); }
   .rel-key span { display: inline-flex; align-items: center; gap: var(--space-2); }
   .rel-key i { display: inline-block; }

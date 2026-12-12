@@ -2,40 +2,126 @@
 import orderBias from "../../../../../../research/decision-model-calibration/analysis/order_bias.json";
 import repeats from "../../../../../../research/decision-model-calibration/analysis/repeats.json";
 import Figure from "../../figure/Figure.astro";
-import BarList from "../../figure/chart/BarList.astro";
 
 const variants = orderBias.option_variants;
 const shapes = repeats.judgebench.answer_shape;
-const conditions = [
-  { label: "Luna", run: variants.luna.luna, tone: "accent" as const, note: "Options listed A then B" },
-  { label: "Luna, X/Y labels", run: variants.luna["luna-xy"], note: "Responses and labels renamed X and Y" },
-  { label: "Luna, B listed first", run: variants.luna["luna-reversed"], note: "Option B listed before option A, responses unchanged" },
-  { label: "Gemini", run: variants.gemini.gemini, note: "Options listed A then B" },
-  { label: "Jev", run: variants.jev.jev, note: "Options listed A then B" },
-  { label: "Opus 5.5", shape: shapes["opus-5.5, self-report run"], note: "Text prompt, high reasoning" },
-  { label: "Sol 6.1", shape: shapes["sol-6.1, self-report run"], note: "Text prompt, high reasoning" },
-];
+const ticks = [0, 25, 50, 75, 100];
+const EVEN = 50;
 
-const rows = conditions.map(({ label, run, shape, tone, note }) => {
-  const share = run ? run.share_first_response : shape!.share_picking_first_response;
-  const flipped = run ? run.pairs_flipping_with_order : shape!.pairs_same_letter_in_both_orders;
-  const value = 100 * share;
-  return {
-    label,
-    value,
-    display: `${Math.round(value)}%`,
-    tone,
-    tip: `${label}\n${note}\nPicked the first response in ${value.toFixed(1)}% of 1,240 answers\nChanged its verdict on ${flipped} of 620 pairs when the responses swapped`,
-  };
-});
+const groups = [
+  {
+    title: "Decision models",
+    rows: [
+      { label: "Jev", run: variants.jev.jev, note: "Choices listed A then B" },
+      { label: "Gemini", run: variants.gemini.gemini, note: "Choices listed A then B" },
+      { label: "Luna", run: variants.luna.luna, note: "Choices listed A then B" },
+    ],
+  },
+  {
+    title: "Luna, with the request changed",
+    rows: [
+      { label: "Labels renamed X and Y", run: variants.luna["luna-xy"], note: "Luna, responses and labels renamed X and Y" },
+      { label: "Choice B listed first", run: variants.luna["luna-reversed"], note: "Luna, choice B listed before choice A, responses unchanged" },
+    ],
+  },
+  {
+    title: "LLMs, high reasoning",
+    rows: [
+      { label: "Opus 5.5", shape: shapes["opus-5.5, self-report run"], note: "Text prompt" },
+      { label: "Sol 6.1", shape: shapes["sol-6.1, self-report run"], note: "Text prompt" },
+    ],
+  },
+].map(({ title, rows }) => ({
+  title,
+  rows: rows.map(({ label, note, ...source }) => {
+    const share = "run" in source ? source.run.share_first_response : source.shape.share_picking_first_response;
+    const flipped = "run" in source ? source.run.pairs_flipping_with_order : source.shape.pairs_same_letter_in_both_orders;
+    const value = 100 * share;
+    return {
+      label,
+      value,
+      // The part of the bar past 50% is the model's preference for whichever response came first.
+      excess: Math.max(0, value - EVEN),
+      display: `${Math.round(value)}%`,
+      tip: `${label}\n${note}\nPicked the first response in ${value.toFixed(1)}% of 1,240 answers\nChanged its verdict on ${flipped} of 620 pairs when the responses swapped`,
+    };
+  }),
+}));
 ---
 
 <Figure title="How often each model picked the first response on JudgeBench">
-  <BarList rows={rows} max={100} ticks={[0, 25, 50, 75, 100]} tickFormat={(value) => `${value}%`} />
+  <div class="ao">
+    {groups.map(({ title, rows }) => (
+      <section aria-label={title}>
+        <p class="eyebrow">{title}</p>
+        <div class="ao-rows">
+          <div class="ao-grid" aria-hidden="true">
+            {ticks.map((t) => <span style={`left: ${t}%`} data-zero={t === 0 ? "" : undefined} data-even={t === EVEN ? "" : undefined}></span>)}
+          </div>
+          {rows.map((row) => (
+            <div class="ao-row" tabindex="0" data-tip={row.tip} aria-label={row.tip.replaceAll("\n", ", ")}>
+              <span class="ao-label">{row.label}</span>
+              <span class="ao-track">
+                <span class="ao-bar" style={`width: ${row.value}%`}></span>
+                {row.excess > 0.5 && <span class="ao-excess" style={`left: ${EVEN}%; width: ${row.excess}%`}></span>}
+              </span>
+              <span class="ao-num ch-num">{row.display}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+    ))}
+    <div class="ao-axis" aria-hidden="true">
+      <span></span>
+      <span class="ao-ticks">{ticks.map((t) => <span class="ch-num" style={`left: ${t}%`}>{t}%</span>)}</span>
+    </div>
+    <p class="ao-key">
+      <span><i class="ao-key-bar" aria-hidden="true"></i>Picked the first response</span>
+      <span><i class="ao-key-excess" aria-hidden="true"></i>More often than an even split</span>
+      <span><i class="ao-key-even" aria-hidden="true"></i>50%, no preference</span>
+    </p>
+  </div>
   <Fragment slot="caption">
-    Luna picked whichever response came first 74% of the time. Renaming the labels didn't change that.
-    Listing option B before option A, with the responses left in place, brought it to 50%. The correct
-    response is first in exactly half of the 1,240 answers, because every pair appears in both orders.
-    Hover over or focus a bar for how many pairs changed verdict when the order swapped.
+    Luna picked whichever response came first 74% of the time, and Gemini 60%. Every pair appears in both
+    orders, so a model with no preference lands at 50%, as Opus and Sol did. Renaming the labels didn't change
+    Luna's preference. Listing choice B before choice A, with the responses left in place, removed it. Hover
+    over or focus a bar for how many pairs changed verdict when the order swapped.
   </Fragment>
 </Figure>
+
+<style>
+  .ao { --label-w: 10.5rem; --num-w: 2.6rem; display: grid; gap: var(--space-3); font-size: 13.5px; }
+  .ao p { margin: 0 0 var(--space-1); }
+  .ao-row, .ao-axis { display: grid; grid-template-columns: var(--label-w) minmax(0, 1fr) var(--num-w); column-gap: var(--space-3); align-items: center; }
+  .ao-rows { position: relative; }
+  .ao-grid { position: absolute; inset: 0 calc(var(--num-w) + var(--space-3)) 0 calc(var(--label-w) + var(--space-3)); pointer-events: none; }
+  .ao-grid span { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--fig-line); }
+  .ao-grid span[data-zero] { background: var(--fig-line-strong); }
+  .ao-grid span[data-even] { width: 0; background: none; border-left: 1px dashed var(--fg); z-index: 1; }
+  .ao-row { position: relative; min-height: 30px; outline-offset: -2px; }
+  .ao-row:hover, .ao-row:focus-visible { background: var(--fig-zone); }
+  .ao-label { color: var(--fg); }
+  .ao-track { position: relative; height: 14px; }
+  .ao-bar, .ao-excess { position: absolute; top: 0; bottom: 0; border-radius: 0 2px 2px 0; }
+  .ao-bar {
+    left: 0;
+    background: radial-gradient(circle, var(--fig-texture) 0.9px, transparent 1.2px) 0 0 / 3px 3px, var(--fig-ground);
+    box-shadow: inset 0 0 0 1px var(--fig-line-strong);
+  }
+  .ao-excess { background: var(--accent); }
+  .ao-num { text-align: right; color: var(--fg); }
+  .ao-ticks { position: relative; height: 1.25rem; }
+  .ao-ticks span { position: absolute; top: var(--space-1); transform: translateX(-50%); color: var(--dim); }
+  .ao-key { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); font-size: 13px; color: var(--soft); }
+  .ao-key span { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .ao-key i { display: inline-block; width: 18px; height: 10px; border-radius: 0 2px 2px 0; }
+  .ao-key-bar { background: radial-gradient(circle, var(--fig-texture) 0.9px, transparent 1.2px) 0 0 / 3px 3px; box-shadow: inset 0 0 0 1px var(--fig-line-strong); }
+  .ao-key-excess { background: var(--accent); }
+  .ao-key i.ao-key-even { width: 0; height: 14px; border-radius: 0; border-left: 1px dashed var(--fg); }
+  @media (max-width: 560px) {
+    .ao { --label-w: 7.5rem; --num-w: 2.4rem; font-size: 12.5px; }
+    .ao-row, .ao-axis { column-gap: var(--space-2); }
+    .ao-grid { inset: 0 calc(var(--num-w) + var(--space-2)) 0 calc(var(--label-w) + var(--space-2)); }
+    .ao-ticks span:nth-child(even) { display: none; }
+  }
+</style>

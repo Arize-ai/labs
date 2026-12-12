@@ -1,0 +1,101 @@
+---
+/**
+ * A table whose cells are small bars: one row per model or configuration, one column per benchmark.
+ * Every bar runs from 0 to 100%. A cell can mark the last `part` of its bar in the accent color, and a
+ * row can end with a plain text column such as a price.
+ */
+export interface Cell {
+  value: number;
+  display: string;
+  part?: number;
+  strong?: boolean;
+  tip?: string;
+}
+export interface Row {
+  label: string;
+  cells: Cell[];
+  end?: string;
+}
+export interface Section {
+  title?: string;
+  rows: Row[];
+}
+export interface Props {
+  columns: string[];
+  sections: Section[];
+  endLabel?: string;
+  /** Width of the row-label column on wide screens, as a CSS length. */
+  labelWidth?: string;
+}
+const { columns, sections, endLabel, labelWidth = "9.5rem" } = Astro.props;
+const template = `--bt-cols: ${columns.length}; --label-wide: ${labelWidth}`;
+// Lets a camel-case benchmark name wrap at its inner capital when the column is narrow.
+const breakable = (name: string) => name.replace(/([a-z])([A-Z])/g, "$1<wbr>$2");
+---
+
+<div class="bt" style={template} data-end={endLabel ? "" : undefined}>
+  <div class="bt-row bt-head" aria-hidden="true">
+    <span></span>
+    {columns.map((column) => <span class="bt-col" set:html={breakable(column)} />)}
+    {endLabel && <span class="bt-end">{endLabel}</span>}
+  </div>
+  {sections.map(({ title, rows }) => (
+    <section aria-label={title}>
+      {title && <p class="eyebrow">{title}</p>}
+      {rows.map((row) => (
+        <div class="bt-row">
+          <span class="bt-label">{row.label}</span>
+          {row.cells.map((cell, index) => (
+            <span class="bt-cell" tabindex={cell.tip ? 0 : undefined} data-tip={cell.tip} aria-label={(cell.tip ?? `${row.label}, ${columns[index]}: ${cell.display}`).replaceAll("\n", ", ")}>
+              <span class="bt-track" aria-hidden="true">
+                <span class="bt-bar" style={`width: ${cell.value}%`}></span>
+                {cell.part ? <span class="bt-part" style={`left: ${cell.value - cell.part}%; width: ${cell.part}%`}></span> : null}
+              </span>
+              <span class="bt-num ch-num" data-strong={cell.strong ? "" : undefined}>{cell.display}</span>
+            </span>
+          ))}
+          {endLabel && <span class="bt-end ch-num">{row.end}</span>}
+        </div>
+      ))}
+    </section>
+  ))}
+</div>
+
+<style>
+  .bt { --label-w: var(--label-wide); --end-w: 0rem; --num-w: 2.6rem; display: grid; gap: var(--space-3); font-size: 13.5px; }
+  .bt[data-end] { --end-w: 5rem; }
+  .bt p { margin: var(--space-2) 0 var(--space-1); }
+  .bt-row {
+    display: grid;
+    grid-template-columns: var(--label-w) repeat(var(--bt-cols), minmax(0, 1fr)) var(--end-w);
+    column-gap: var(--space-4);
+    align-items: center;
+    min-height: 30px;
+  }
+  .bt:not([data-end]) .bt-row { grid-template-columns: var(--label-w) repeat(var(--bt-cols), minmax(0, 1fr)); }
+  .bt-head { min-height: 0; align-items: end; font-size: 12px; line-height: 1.3; color: var(--dim); }
+  .bt-head .bt-end { color: var(--dim); font: inherit; }
+  .bt-label { color: var(--fg); }
+  .bt-cell { display: grid; grid-template-columns: minmax(0, 1fr) var(--num-w); column-gap: var(--space-2); align-items: center; height: 100%; outline-offset: -1px; }
+  .bt-cell[data-tip]:hover, .bt-cell[data-tip]:focus-visible { background: var(--fig-zone); }
+  .bt-track { position: relative; height: 12px; box-shadow: -1px 0 0 var(--fig-line-strong); }
+  .bt-bar, .bt-part { position: absolute; top: 0; bottom: 0; border-radius: 0 2px 2px 0; }
+  .bt-bar {
+    left: 0;
+    background: radial-gradient(circle, var(--fig-texture) 0.9px, transparent 1.2px) 0 0 / 3px 3px, var(--fig-ground);
+    box-shadow: inset 0 0 0 1px var(--fig-line-strong);
+  }
+  .bt-part { min-width: 2px; background: var(--accent); }
+  .bt-num { text-align: right; color: var(--soft); }
+  .bt-num[data-strong] { font-weight: 700; color: var(--fg); }
+  .bt-end { text-align: right; color: var(--soft); }
+  @media (max-width: 560px) {
+    .bt { --label-w: 5.5rem; --num-w: 2.4rem; font-size: 12.5px; }
+    .bt[data-end] { --end-w: 3.4rem; }
+    .bt-row { column-gap: var(--space-2); }
+    .bt-cell { grid-template-columns: var(--num-w); justify-content: end; }
+    .bt-track { display: none; }
+    .bt-head { font-size: 11px; }
+    .bt-col { text-align: right; }
+  }
+</style>

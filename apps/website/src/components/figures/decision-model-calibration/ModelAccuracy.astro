@@ -1,0 +1,64 @@
+---
+import reliability from "../../../../../../research/decision-model-calibration/analysis/reliability.json";
+import repeats from "../../../../../../research/decision-model-calibration/analysis/repeats.json";
+import Figure from "../../figure/Figure.astro";
+import BarTable from "./BarTable.astro";
+
+const benchmarks = [
+  { id: "proofwriter", label: "ProofWriter" },
+  { id: "judgebench", label: "JudgeBench" },
+  { id: "halubench", label: "HaluBench" },
+] as const;
+
+const decisionModels = [
+  { id: "jev", label: "Jev" },
+  { id: "gemini", label: "Gemini" },
+  { id: "luna", label: "Luna" },
+] as const;
+const llms = [
+  { id: "opus-5.5", label: "Opus 5.5" },
+  { id: "sol-6.1", label: "Sol 6.1" },
+] as const;
+
+const dollars = (value: number) => `$${value.toFixed(2)}`;
+const accuracy = (benchmark: (typeof benchmarks)[number]["id"], model: string) =>
+  reliability.samples[benchmark].models[model as "jev"];
+
+// Bold marks the most accurate decision model on each benchmark.
+const best = benchmarks.map(({ id }) => Math.max(...decisionModels.map((model) => accuracy(id, model.id).accuracy)));
+
+const row = (model: { id: string; label: string }, cost: number, mark: boolean) => ({
+  label: model.label,
+  end: dollars(cost),
+  cells: benchmarks.map(({ id, label }, index) => {
+    const { accuracy: value, n } = accuracy(id, model.id);
+    return {
+      value: 100 * value,
+      display: `${(100 * value).toFixed(0)}%`,
+      strong: mark && value === best[index],
+      tip: `${model.label}, ${label}\nAccuracy ${(100 * value).toFixed(1)}% on ${n.toLocaleString("en-US")} answers`,
+    };
+  }),
+});
+
+const sections = [
+  {
+    title: "Decision models",
+    rows: decisionModels.map((model) => row(model, repeats.judgebench.mean_per_call_decision_models[model.id].dollars_per_1000_answers, true)),
+  },
+  {
+    title: "LLMs, high reasoning",
+    rows: llms.map((model) => row(model, repeats.judgebench.llms[model.id].mean_per_call.self_report.dollars_per_1000_answers, false)),
+  },
+];
+---
+
+<Figure title="Accuracy on every benchmark, and the cost of an answer">
+  <BarTable columns={benchmarks.map(({ label }) => label)} sections={sections} endLabel="Cost per 1,000 answers" labelWidth="5.5rem" />
+  <Fragment slot="caption">
+    Opus and Sol were more accurate than every decision model on every benchmark, at 35 to 200 times the price.
+    Among the decision models, Jev led on ProofWriter and JudgeBench and Gemini on HaluBench, shown in bold.
+    HaluBench counts all 2,580 items. Opus declined to answer 17 of them, so its score covers 2,563. Cost is per
+    1,000 JudgeBench answers at study-time list prices.
+  </Fragment>
+</Figure>
