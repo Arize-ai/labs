@@ -58,6 +58,9 @@ const sections = groups.map(({ title, models }, group) => ({
     };
   }),
 }));
+// The same three scores with the 202 disputed HaluBench items left out, for the caption.
+const undisputed = reliability.samples.halubench_excluding_disputed_labels.models;
+const withoutDisputed = groups[0].models.map(({ id, label }) => `${percent(undisputed[id].accuracy)} for ${label}`);
 const breakable = (name: string) => name.replace(/([a-z])([A-Z])/g, "$1<wbr>$2");
 ---
 
@@ -94,9 +97,11 @@ const breakable = (name: string) => name.replace(/([a-z])([A-Z])/g, "$1<wbr>$2")
   <Fragment slot="caption">
     Opus and Sol were more accurate than every decision model on every benchmark, at 35 to 200 times the price.
     The deeper the orange, the more accurate the model. Bold marks the most accurate decision model in
-    each column. The average weighs the three benchmarks equally. HaluBench counts all 2,580 items. Opus
-    declined to answer 17 of them, so its score covers 2,563. Cost is per 1,000 JudgeBench answers at study-time
-    list prices.
+    each column. The average weighs the three benchmarks equally. HaluBench counts all 2,580 items, including the
+    202 with disputed labels. Leaving those out would favor Opus and Sol, because their disagreement with a label
+    is what marks it as disputed. Without them, the decision models score {withoutDisputed[0]},
+    {withoutDisputed[1]}, and {withoutDisputed[2]} on HaluBench. Opus declined to answer 17 items, so its HaluBench
+    score covers 2,563. Cost is per 1,000 JudgeBench answers at study-time list prices.
   </Fragment>
 </Figure>
 
