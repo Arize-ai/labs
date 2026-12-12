@@ -32,9 +32,9 @@ const run = (benchmark: (typeof benchmarks)[number]["id"], model: ModelId) => re
 // The average weighs the three benchmarks equally, whatever their size.
 const average = (model: ModelId) => benchmarks.reduce((sum, { id }) => sum + run(id, model).accuracy, 0) / benchmarks.length;
 
-// Cell color: the share of answers that were wrong, from none (no tint) to MAX_ERROR (full tint).
-const MAX_ERROR = 0.4;
-const tint = (accuracy: number) => Math.round((Math.min(1 - accuracy, MAX_ERROR) / MAX_ERROR) * 60);
+// Cell color: accuracy, from FLOOR (no tint) to 100% (full tint). Every score in the table is above FLOOR.
+const FLOOR = 0.6;
+const tint = (accuracy: number) => Math.round((Math.max(accuracy - FLOOR, 0) / (1 - FLOOR)) * 60);
 const percent = (value: number) => `${(100 * value).toFixed(0)}%`;
 
 // Bold marks the most accurate decision model in each column.
@@ -86,14 +86,14 @@ const breakable = (name: string) => name.replace(/([a-z])([A-Z])/g, "$1<wbr>$2")
       </section>
     ))}
     <p class="ma-key" aria-hidden="true">
-      <span>Fewer wrong answers</span>
+      <span>Less accurate</span>
       <i></i>
-      <span>More wrong answers</span>
+      <span>More accurate</span>
     </p>
   </div>
   <Fragment slot="caption">
     Opus and Sol were more accurate than every decision model on every benchmark, at 35 to 200 times the price.
-    The deeper the orange, the more answers a model got wrong. Bold marks the most accurate decision model in
+    The deeper the orange, the more accurate the model. Bold marks the most accurate decision model in
     each column. The average weighs the three benchmarks equally. HaluBench counts all 2,580 items. Opus
     declined to answer 17 of them, so its score covers 2,563. Cost is per 1,000 JudgeBench answers at study-time
     list prices.
