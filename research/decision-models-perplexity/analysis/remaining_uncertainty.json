@@ -1,0 +1,12 @@
+{
+  "DecisionBench": {
+    "gemini-decision-1": 0.325,
+    "jev-1.14.0": 0.359,
+    "gpt-6-luna": 0.43
+  },
+  "HaluBench": {
+    "gemini-decision-1": 0.445,
+    "jev-1.14.0": 0.595,
+    "gpt-6-luna": 0.584
+  }
+}

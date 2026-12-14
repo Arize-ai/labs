@@ -1,0 +1,36 @@
+{
+  "DecisionBench": {
+    "gemini-decision-1": {
+      "accuracy": 83.2,
+      "confident_and_wrong": 2.7,
+      "perplexity": 1.647
+    },
+    "jev-1.14.0": {
+      "accuracy": 82.7,
+      "confident_and_wrong": 4.9,
+      "perplexity": 1.71
+    },
+    "gpt-6-luna": {
+      "accuracy": 80.7,
+      "confident_and_wrong": 7.0,
+      "perplexity": 1.911
+    }
+  },
+  "HaluBench": {
+    "gemini-decision-1": {
+      "accuracy": 86.7,
+      "confident_and_wrong": 3.5,
+      "perplexity": 1.361
+    },
+    "jev-1.14.0": {
+      "accuracy": 83.1,
+      "confident_and_wrong": 6.0,
+      "perplexity": 1.51
+    },
+    "gpt-6-luna": {
+      "accuracy": 83.5,
+      "confident_and_wrong": 5.2,
+      "perplexity": 1.499
+    }
+  }
+}

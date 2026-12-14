@@ -1,0 +1,84 @@
+{
+  "models": [
+    "gemini-decision-1",
+    "jev-1.14.0",
+    "gpt-6-luna"
+  ],
+  "buckets": [
+    {
+      "options": "2",
+      "questions": 6945,
+      "blind_guess": 2.0,
+      "perplexity": {
+        "gemini-decision-1": 1.278,
+        "jev-1.14.0": 1.341,
+        "gpt-6-luna": 1.385
+      },
+      "remaining_uncertainty": {
+        "gemini-decision-1": 0.354,
+        "jev-1.14.0": 0.424,
+        "gpt-6-luna": 0.47
+      }
+    },
+    {
+      "options": "3 to 5",
+      "questions": 5073,
+      "blind_guess": 3.983,
+      "perplexity": {
+        "gemini-decision-1": 1.897,
+        "jev-1.14.0": 1.98,
+        "gpt-6-luna": 2.546
+      },
+      "remaining_uncertainty": {
+        "gemini-decision-1": 0.472,
+        "jev-1.14.0": 0.502,
+        "gpt-6-luna": 0.688
+      }
+    },
+    {
+      "options": "6 to 20",
+      "questions": 5807,
+      "blind_guess": 9.139,
+      "perplexity": {
+        "gemini-decision-1": 2.112,
+        "jev-1.14.0": 2.21,
+        "gpt-6-luna": 2.41
+      },
+      "remaining_uncertainty": {
+        "gemini-decision-1": 0.337,
+        "jev-1.14.0": 0.358,
+        "gpt-6-luna": 0.397
+      }
+    },
+    {
+      "options": "21 to 100",
+      "questions": 2535,
+      "blind_guess": 56.62,
+      "perplexity": {
+        "gemini-decision-1": 1.724,
+        "jev-1.14.0": 1.731,
+        "gpt-6-luna": 1.891
+      },
+      "remaining_uncertainty": {
+        "gemini-decision-1": 0.133,
+        "jev-1.14.0": 0.134,
+        "gpt-6-luna": 0.156
+      }
+    },
+    {
+      "options": "101 to 255",
+      "questions": 1937,
+      "blind_guess": 155.892,
+      "perplexity": {
+        "gemini-decision-1": 1.266,
+        "jev-1.14.0": 1.264,
+        "gpt-6-luna": 1.447
+      },
+      "remaining_uncertainty": {
+        "gemini-decision-1": 0.046,
+        "jev-1.14.0": 0.046,
+        "gpt-6-luna": 0.072
+      }
+    }
+  ]
+}
