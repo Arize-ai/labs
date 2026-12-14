@@ -54,16 +54,16 @@ const points = bySource.sources.flatMap((s) => {
     </div>
     <div class="sc-x" aria-hidden="true">
       {xTicks.map((t) => <span class="ch-num" style={`left: ${xAt(t)}%`}>{t}%</span>)}
-      <span class="sc-x-title">Accuracy</span>
     </div>
   </div>
+  <p class="sc-xtitle" aria-hidden="true">Accuracy</p>
   <p class="sc-key">
     {models.map((m) => <span><i data-tone={m.tone} aria-hidden="true"></i>{m.label}</span>)}
     <span><i class="sc-key-coin" aria-hidden="true"></i>Blind guess (a coin)</span>
   </p>
   <Fragment slot="caption">
     Each point is one model on one of HaluBench's six sources. Everything is to the right of a coin on accuracy,
-    yet seven of the eighteen points sit above the dashed line, where perplexity is worse than a coin's — the
+    yet seven of the eighteen points sit above the dashed line, where perplexity is worse than a coin's. The
     model is right more often than a coin but sure enough of its wrong answers to be less useful. On FinanceBench
     all three models land there; on RAGTruth, Luna falls to 3.5. Hover over or focus a point for its numbers.
   </Fragment>
@@ -90,7 +90,7 @@ const points = bySource.sources.flatMap((s) => {
   .sc-slabel[data-side="left"] { transform: translate(calc(-100% - var(--space-2)), 50%); }
   .sc-x { grid-row: 2; grid-column: 2; position: relative; height: 1.5rem; margin-right: var(--space-3); }
   .sc-x span.ch-num { position: absolute; top: var(--space-1); transform: translateX(-50%); color: var(--dim); }
-  .sc-x-title { position: absolute; bottom: 0; right: 0; font-size: 12px; color: var(--dim); }
+  .sc-xtitle { margin: var(--space-1) 0 0; padding-left: 2.5rem; font-size: 12px; color: var(--dim); text-align: center; }
   .sc-key { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: var(--space-5) 0 0; font-size: 13px; color: var(--soft); }
   .sc-key span { display: inline-flex; align-items: center; gap: var(--space-2); }
   .sc-key i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }

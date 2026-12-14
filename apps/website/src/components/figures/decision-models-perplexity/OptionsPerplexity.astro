@@ -68,7 +68,7 @@ const groups = byOptions.buckets.map((b) => ({
   <Fragment slot="caption">
     DecisionBench, split by how many options each question offered. The line in each column is the distance
     Gemini travelled from a blind guess. Read the two ends: with 2 options Gemini scores 1.28, with more than
-    100 it scores 1.27 — the same perplexity, but the second throws away a hundred wrong options and the first
+    100 it scores 1.27, the same perplexity. But the second throws away a hundred wrong options and the first
     only one. The hardest questions for all three models are the ones with 3 to 20 options, not the ones with
     the most. Hover over or focus any point for its value.
   </Fragment>
@@ -92,7 +92,7 @@ const groups = byOptions.buckets.map((b) => ({
   .op-other[data-tone="accent"] { background: var(--accent); }
   .op-blind:focus-visible, .op-gemini:focus-visible, .op-other:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
   .op-blindval { position: absolute; left: 50%; transform: translate(-50%, -140%); color: var(--dim); font-size: 11px; }
-  .op-gemval { position: absolute; left: 50%; transform: translate(calc(-50% + 12px), 50%); color: var(--soft); font-size: 11px; }
+  .op-gemval { position: absolute; left: 50%; transform: translate(11px, 50%); color: var(--soft); font-size: 11px; }
   .op-x { display: grid; grid-template-columns: 3rem 1fr; margin-top: var(--space-1); }
   .op-x-cols { display: flex; }
   .op-x-cols > div { flex: 1; display: flex; flex-direction: column; align-items: center; color: var(--dim); }
