@@ -16,6 +16,9 @@ draft: true
 import PerplexityByDataset from "../../components/figures/decision-models-perplexity/PerplexityByDataset.astro";
 import AccuracyVsConfidentWrong from "../../components/figures/decision-models-perplexity/AccuracyVsConfidentWrong.astro";
 import ReliabilityCurves from "../../components/figures/decision-models-perplexity/ReliabilityCurves.astro";
+import CoinFlipScatter from "../../components/figures/decision-models-perplexity/CoinFlipScatter.astro";
+import OptionsPerplexity from "../../components/figures/decision-models-perplexity/OptionsPerplexity.astro";
+import DatasetSlopes from "../../components/figures/decision-models-perplexity/DatasetSlopes.astro";
 
 We gave a model 1,000 yes/no questions about financial reports. It got 65% of them right. A coin would get 50%.
 
@@ -229,23 +232,7 @@ That is the argument for using more than one dataset, and for looking inside eac
 
 Now the result from the opening. Here is HaluBench split by source, with accuracy on one axis and perplexity on the other.
 
-{/* FIGURE 7 — "Right more often than a coin, worse than a coin" (the hook figure)
-    Type: scatter plot. One point per (model, HaluBench source): 18 points.
-    X axis: accuracy (50% to 100%). Y axis: perplexity (1.0 to 3.6).
-    Dashed horizontal line at perplexity = 2 labelled "blind guess (a coin)".
-    Dashed vertical line at accuracy = 50% labelled "a coin".
-    Shade the region above the horizontal line and right of the vertical line:
-    "more accurate than a coin, less useful than a coin".
-    Colour by model, label points by source. Data (accuracy %, perplexity):
-      gemini: DROP 75.4, 1.688 | FinanceBench 64.9, 2.303 | RAGTruth 85.4, 1.408 |
-              covidQA 95.8, 1.140 | halueval 88.8, 1.295 | pubmedQA 91.6, 1.236
-      luna:   DROP 68.4, 2.044 | FinanceBench 60.8, 2.561 | RAGTruth 52.4, 3.505 |
-              covidQA 95.3, 1.153 | halueval 90.3, 1.259 | pubmedQA 69.1, 2.229
-      jev:    DROP 70.0, 2.010 | FinanceBench 62.9, 2.189 | RAGTruth 76.4, 1.777 |
-              covidQA 95.7, 1.130 | halueval 86.3, 1.417 | pubmedQA 77.4, 1.711
-    Seven of the 18 points sit in the shaded region. */}
-
-> **Figure 7.** Each point is one model on one HaluBench source. Above the dashed line, the model is worse than a coin by perplexity, even though every one of those points is right more often than a coin.
+<CoinFlipScatter />
 
 Seven of the eighteen points are above the line. Two are worth reading closely.
 
@@ -312,17 +299,7 @@ They are not the same result. With 2 options, going from 2 down to 1.28 is good,
 
 The middle rows set the opposite trap. Gemini's *highest* perplexity is on questions with 6 to 20 options. If we take that alone, it says the model is at its worst there. It is not. Perplexity mixes two things, how good the model is and how many options the question had, and the metric as we have it now cannot separate them.
 
-{/* FIGURE 9 — "The same perplexity, two different results"
-    Type: grouped bars or a dumbbell chart, log-scale y axis.
-    X axis: the five groups of number of options.
-    For each group, two marks: the blind guess (2.0, 3.98, 9.14, 56.6, 155.9) and Gemini's
-    perplexity (1.278, 1.897, 2.112, 1.724, 1.266), joined by a line: the length of the line is
-    what the model removed.
-    Annotate the first and last groups: "1.28" and "1.27" with a callout "same perplexity".
-    Optional: faint lines for the other two models
-    (luna 1.385, 2.546, 2.410, 1.891, 1.447; jev 1.341, 1.980, 2.210, 1.731, 1.264). */}
-
-> **Figure 9.** Gemini's perplexity is the same on 2-option questions and on questions with more than 100 options. The distance travelled from the blind guess is not.
+<OptionsPerplexity />
 
 ### It gets worse across datasets
 
@@ -365,16 +342,7 @@ And the comparison across datasets — the one perplexity could not make — now
 
 Every model has a *lower* perplexity on HaluBench and *more* uncertainty left on HaluBench. Deciding whether an answer is supported by a passage is the harder job for these models. Perplexity alone pointed the other way.
 
-{/* FIGURE 10 — "Perplexity says HaluBench is easier. It is not."
-    Type: two slope charts side by side, one line per model, two x positions each
-    (HaluBench, DecisionBench).
-    Left chart, perplexity: gemini 1.36 -> 1.65, jev 1.51 -> 1.71, luna 1.50 -> 1.91
-    (all lines go UP).
-    Right chart, remaining uncertainty: gemini 0.45 -> 0.33, jev 0.60 -> 0.36,
-    luna 0.58 -> 0.43 (all lines go DOWN).
-    Lower is better in both. The crossing directions are the whole message. */}
-
-> **Figure 10.** Lower is better in both panels. Perplexity makes HaluBench look like the easier dataset. Remaining uncertainty, which accounts for the number of options, shows the opposite.
+<DatasetSlopes />
 
 Remaining uncertainty is our proposal, not a standard metric. The only caveat is that it shares perplexity's weak spot, which is that a few confident mistakes can move an average a lot.
 

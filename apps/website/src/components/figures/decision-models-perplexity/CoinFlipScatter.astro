@@ -1,0 +1,101 @@
+---
+import bySource from "../../../../../../research/decision-models-perplexity/analysis/by_source.json";
+import Figure from "../../figure/Figure.astro";
+
+const models = [
+  { id: "gemini-decision-1", label: "Gemini", tone: "ring" },
+  { id: "jev-1.14.0", label: "Jev", tone: "ink" },
+  { id: "gpt-6-luna", label: "Luna", tone: "accent" },
+] as const;
+
+const [xMin, xMax] = [50, 100];
+const [yMin, yMax] = [1, 3.6];
+const xAt = (acc: number) => ((acc - xMin) / (xMax - xMin)) * 100;
+const yAt = (ppl: number) => ((ppl - yMin) / (yMax - yMin)) * 100;
+const coin = yAt(2); // perplexity 2 = a blind guess on a two-way choice
+const xTicks = [50, 60, 70, 80, 90, 100];
+const yTicks = [1, 2, 3];
+
+const points = bySource.sources.flatMap((s) => {
+  const rows = models.map((m) => ({
+    source: s.source,
+    model: m.label,
+    tone: m.tone,
+    x: xAt(s.models[m.id].accuracy),
+    y: yAt(s.models[m.id].perplexity),
+    ppl: s.models[m.id].perplexity,
+    tip: `${m.label}, ${s.source}\nAccuracy ${s.models[m.id].accuracy}%, perplexity ${s.models[m.id].perplexity}`,
+  }));
+  // Label each source once, on its highest-perplexity point.
+  const top = rows.reduce((a, b) => (b.ppl > a.ppl ? b : a));
+  return rows.map((r) => ({ ...r, srcLabel: r === top ? s.source : null }));
+});
+---
+
+<Figure title="More accurate than a coin, less useful than a coin">
+  <div class="sc-chart">
+    <div class="sc-y" aria-hidden="true">
+      {yTicks.map((t) => <span class="ch-num" style={`bottom: ${yAt(t)}%`}>{t.toFixed(1)}</span>)}
+      <span class="sc-y-title">Perplexity</span>
+    </div>
+    <div class="sc-plot">
+      <div class="sc-zone" style={`bottom: ${coin}%`} aria-hidden="true"><span>Worse than a coin</span></div>
+      <span class="sc-coin" style={`bottom: ${coin}%`} aria-hidden="true"></span>
+      {yTicks.filter((t) => t !== 2).map((t) => <span class="sc-hline" style={`bottom: ${yAt(t)}%`} aria-hidden="true"></span>)}
+      {xTicks.map((t) => <span class="sc-vline" style={`left: ${xAt(t)}%`} aria-hidden="true"></span>)}
+      {points.map((p) => (
+        <>
+          <span class="sc-dot" data-tone={p.tone} style={`left: ${p.x}%; bottom: ${p.y}%`} tabindex="0" data-tip={p.tip} aria-label={p.tip.replaceAll("\n", ", ")}></span>
+          {p.srcLabel && (
+            <span class="sc-slabel" data-side={p.x > 72 ? "left" : "right"} style={`left: ${p.x}%; bottom: ${p.y}%`} aria-hidden="true">{p.srcLabel}</span>
+          )}
+        </>
+      ))}
+    </div>
+    <div class="sc-x" aria-hidden="true">
+      {xTicks.map((t) => <span class="ch-num" style={`left: ${xAt(t)}%`}>{t}%</span>)}
+      <span class="sc-x-title">Accuracy</span>
+    </div>
+  </div>
+  <p class="sc-key">
+    {models.map((m) => <span><i data-tone={m.tone} aria-hidden="true"></i>{m.label}</span>)}
+    <span><i class="sc-key-coin" aria-hidden="true"></i>Blind guess (a coin)</span>
+  </p>
+  <Fragment slot="caption">
+    Each point is one model on one of HaluBench's six sources. Everything is to the right of a coin on accuracy,
+    yet seven of the eighteen points sit above the dashed line, where perplexity is worse than a coin's — the
+    model is right more often than a coin but sure enough of its wrong answers to be less useful. On FinanceBench
+    all three models land there; on RAGTruth, Luna falls to 3.5. Hover over or focus a point for its numbers.
+  </Fragment>
+</Figure>
+
+<style>
+  .sc-chart { display: grid; grid-template-columns: 2.5rem 1fr; column-gap: var(--space-1); }
+  .sc-y { grid-row: 1; grid-column: 1; position: relative; }
+  .sc-y span.ch-num { position: absolute; right: var(--space-1); transform: translateY(50%); color: var(--dim); }
+  .sc-y-title { position: absolute; top: 0; left: 0; font-size: 12px; color: var(--dim); writing-mode: vertical-rl; transform: rotate(180deg); }
+  .sc-plot { grid-row: 1; grid-column: 2; position: relative; aspect-ratio: 1.5; margin-right: var(--space-3); }
+  .sc-zone { position: absolute; left: 0; right: 0; top: 0; background: color-mix(in srgb, var(--accent) 8%, transparent); border-top: 0; }
+  .sc-zone span { position: absolute; top: var(--space-1); right: var(--space-2); font-size: 12px; color: var(--accent); }
+  .sc-coin { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed var(--accent); }
+  .sc-hline, .sc-vline { position: absolute; background: var(--fig-line); }
+  .sc-hline { left: 0; right: 0; height: 1px; }
+  .sc-vline { top: 0; bottom: 0; width: 1px; }
+  .sc-dot { position: absolute; width: 9px; height: 9px; border-radius: 50%; margin: 0 0 -4.5px -4.5px; cursor: default; z-index: 1; }
+  .sc-dot:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  .sc-dot[data-tone="ink"] { background: var(--fg); }
+  .sc-dot[data-tone="ring"] { background: var(--fig-ground); box-shadow: inset 0 0 0 2px var(--fig-line-strong); }
+  .sc-dot[data-tone="accent"] { background: var(--accent); }
+  .sc-slabel { position: absolute; font-size: 11px; color: var(--soft); white-space: nowrap; transform: translate(var(--space-2), 50%); }
+  .sc-slabel[data-side="left"] { transform: translate(calc(-100% - var(--space-2)), 50%); }
+  .sc-x { grid-row: 2; grid-column: 2; position: relative; height: 1.5rem; margin-right: var(--space-3); }
+  .sc-x span.ch-num { position: absolute; top: var(--space-1); transform: translateX(-50%); color: var(--dim); }
+  .sc-x-title { position: absolute; bottom: 0; right: 0; font-size: 12px; color: var(--dim); }
+  .sc-key { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: var(--space-5) 0 0; font-size: 13px; color: var(--soft); }
+  .sc-key span { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .sc-key i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+  .sc-key i[data-tone="ink"] { background: var(--fg); }
+  .sc-key i[data-tone="ring"] { background: var(--fig-ground); box-shadow: inset 0 0 0 2px var(--fig-line-strong); }
+  .sc-key i[data-tone="accent"] { background: var(--accent); }
+  .sc-key i.sc-key-coin { width: 20px; height: 0; border-radius: 0; border-top: 1px dashed var(--accent); }
+</style>

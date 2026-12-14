@@ -1,0 +1,108 @@
+---
+import byOptions from "../../../../../../research/decision-models-perplexity/analysis/by_options.json";
+import Figure from "../../figure/Figure.astro";
+
+// A log y axis, because the blind guess runs from 2 options to 156.
+const yMax = 160;
+const yAt = (v: number) => (Math.log(v) / Math.log(yMax)) * 100;
+const yTicks = [1, 2, 5, 10, 50, 100];
+
+const secondary = [
+  { id: "jev-1.14.0", label: "Jev", tone: "ink" },
+  { id: "gpt-6-luna", label: "Luna", tone: "accent" },
+] as const;
+
+const groups = byOptions.buckets.map((b) => ({
+  options: b.options,
+  questions: b.questions,
+  blind: { value: b.blind_guess, y: yAt(b.blind_guess) },
+  gemini: { value: b.perplexity["gemini-decision-1"], y: yAt(b.perplexity["gemini-decision-1"]) },
+  others: secondary.map((m) => ({
+    label: m.label,
+    tone: m.tone,
+    value: b.perplexity[m.id],
+    y: yAt(b.perplexity[m.id]),
+    tip: `${m.label}, ${b.options} options\nPerplexity ${b.perplexity[m.id]}`,
+  })),
+}));
+---
+
+<Figure title="The same perplexity can mean two very different things">
+  <div class="op-chart">
+    <div class="op-y" aria-hidden="true">
+      {yTicks.map((t) => <span class="ch-num" style={`bottom: ${yAt(t)}%`}>{t}</span>)}
+      <span class="op-y-title">Perplexity (log)</span>
+    </div>
+    <div class="op-plot">
+      {yTicks.map((t) => <span class="op-hline" style={`bottom: ${yAt(t)}%`} aria-hidden="true"></span>)}
+      <div class="op-cols">
+        {groups.map((g) => (
+          <div class="op-col">
+            <span class="op-connect" style={`bottom: ${g.gemini.y}%; height: ${g.blind.y - g.gemini.y}%`} aria-hidden="true"></span>
+            <span class="op-blind" style={`bottom: ${g.blind.y}%`} tabindex="0" data-tip={`Blind guess, ${g.options} options\nPerplexity ${g.blind.value}`} aria-label={`Blind guess, ${g.options} options, perplexity ${g.blind.value}`}></span>
+            <span class="op-blindval ch-num" style={`bottom: ${g.blind.y}%`} aria-hidden="true">{g.blind.value < 10 ? g.blind.value.toFixed(1) : Math.round(g.blind.value)}</span>
+            {g.others.map((o) => (
+              <span class="op-other" data-tone={o.tone} style={`bottom: ${o.y}%`} tabindex="0" data-tip={o.tip} aria-label={o.tip.replaceAll("\n", ", ")}></span>
+            ))}
+            <span class="op-gemini" style={`bottom: ${g.gemini.y}%`} tabindex="0" data-tip={`Gemini, ${g.options} options\nPerplexity ${g.gemini.value}`} aria-label={`Gemini, ${g.options} options, perplexity ${g.gemini.value}`}></span>
+            <span class="op-gemval ch-num" style={`bottom: ${g.gemini.y}%`} aria-hidden="true">{g.gemini.value.toFixed(2)}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+  <div class="op-x" aria-hidden="true">
+    <span class="op-x-pad"></span>
+    <div class="op-x-cols">
+      {groups.map((g) => (
+        <div><span class="ch-num">{g.options}</span><span class="op-sub">{g.questions.toLocaleString("en-US")}</span></div>
+      ))}
+    </div>
+  </div>
+  <p class="op-xtitle" aria-hidden="true">Number of options the question offered</p>
+  <p class="op-key">
+    <span><i class="op-key-blind" aria-hidden="true"></i>Blind guess</span>
+    <span><i class="op-key-gem" aria-hidden="true"></i>Gemini</span>
+    {secondary.map((m) => <span><i data-tone={m.tone} aria-hidden="true"></i>{m.label}</span>)}
+  </p>
+  <Fragment slot="caption">
+    DecisionBench, split by how many options each question offered. The line in each column is the distance
+    Gemini travelled from a blind guess. Read the two ends: with 2 options Gemini scores 1.28, with more than
+    100 it scores 1.27 — the same perplexity, but the second throws away a hundred wrong options and the first
+    only one. The hardest questions for all three models are the ones with 3 to 20 options, not the ones with
+    the most. Hover over or focus any point for its value.
+  </Fragment>
+</Figure>
+
+<style>
+  .op-chart { display: grid; grid-template-columns: 3rem 1fr; column-gap: var(--space-1); }
+  .op-y { grid-row: 1; grid-column: 1; position: relative; }
+  .op-y span.ch-num { position: absolute; right: var(--space-1); transform: translateY(50%); color: var(--dim); }
+  .op-y-title { position: absolute; top: 0; left: 0; font-size: 12px; color: var(--dim); writing-mode: vertical-rl; transform: rotate(180deg); }
+  .op-plot { grid-row: 1; grid-column: 2; position: relative; height: 260px; }
+  .op-hline { position: absolute; left: 0; right: 0; height: 1px; background: var(--fig-line); }
+  .op-cols { position: absolute; inset: 0; display: flex; }
+  .op-col { position: relative; flex: 1; }
+  .op-connect { position: absolute; left: 50%; width: 1px; margin-left: -0.5px; background: var(--fig-line-strong); opacity: 0.5; }
+  .op-blind, .op-gemini, .op-other { position: absolute; left: 50%; border-radius: 50%; cursor: default; }
+  .op-blind { width: 10px; height: 10px; margin: 0 0 -5px -5px; background: transparent; border: 1px dashed var(--dim); }
+  .op-gemini { width: 10px; height: 10px; margin: 0 0 -5px -5px; background: var(--fig-ground); box-shadow: inset 0 0 0 2px var(--fig-line-strong); z-index: 1; }
+  .op-other { width: 7px; height: 7px; margin: 0 0 -3.5px -3.5px; opacity: 0.6; }
+  .op-other[data-tone="ink"] { background: var(--fg); }
+  .op-other[data-tone="accent"] { background: var(--accent); }
+  .op-blind:focus-visible, .op-gemini:focus-visible, .op-other:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  .op-blindval { position: absolute; left: 50%; transform: translate(-50%, -140%); color: var(--dim); font-size: 11px; }
+  .op-gemval { position: absolute; left: 50%; transform: translate(calc(-50% + 12px), 50%); color: var(--soft); font-size: 11px; }
+  .op-x { display: grid; grid-template-columns: 3rem 1fr; margin-top: var(--space-1); }
+  .op-x-cols { display: flex; }
+  .op-x-cols > div { flex: 1; display: flex; flex-direction: column; align-items: center; color: var(--dim); }
+  .op-x .op-sub { font-size: 10px; color: var(--fig-line-strong); }
+  .op-xtitle { margin: var(--space-1) 0 0; padding-left: 3rem; font-size: 12px; color: var(--dim); text-align: center; }
+  .op-key { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: var(--space-4) 0 0; font-size: 13px; color: var(--soft); }
+  .op-key span { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .op-key i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+  .op-key i.op-key-blind { background: transparent; border: 1px dashed var(--dim); }
+  .op-key i.op-key-gem { background: var(--fig-ground); box-shadow: inset 0 0 0 2px var(--fig-line-strong); }
+  .op-key i[data-tone="ink"] { background: var(--fg); }
+  .op-key i[data-tone="accent"] { background: var(--accent); }
+</style>
