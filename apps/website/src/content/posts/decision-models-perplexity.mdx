@@ -10,9 +10,12 @@ draft: true
 
 {/* DRAFT. Numbers are rebuilt from research/decision-models-perplexity (DecisionBench and
     HaluBench). JevBench is pending the Jev rerun: when it lands, add it to the tables and to the
-    per-dataset figures (Figures 4, 6 and 10). The remaining FIGURE comments are briefs for the
-    components still to be built; those `> **Figure N.**` lines stand in as placeholders. */}
+    per-dataset figures. */}
 
+import WritesVsChooses from "../../components/figures/decision-models-perplexity/WritesVsChooses.astro";
+import ProbabilityToOptions from "../../components/figures/decision-models-perplexity/ProbabilityToOptions.astro";
+import WhereProbabilitiesLive from "../../components/figures/decision-models-perplexity/WhereProbabilitiesLive.astro";
+import VocabularyVsList from "../../components/figures/decision-models-perplexity/VocabularyVsList.astro";
 import PerplexityByDataset from "../../components/figures/decision-models-perplexity/PerplexityByDataset.astro";
 import AccuracyVsConfidentWrong from "../../components/figures/decision-models-perplexity/AccuracyVsConfidentWrong.astro";
 import ReliabilityCurves from "../../components/figures/decision-models-perplexity/ReliabilityCurves.astro";
@@ -48,17 +51,7 @@ A decision model **chooses**. You send it three things:
 
 It writes nothing. It returns one number per option, which is the probability that this option is the right one. The numbers add up to 1.
 
-{/* FIGURE 1 — "An LLM writes, a decision model chooses"
-    Type: side-by-side diagram.
-    Left: prompt box -> LLM -> a paragraph of free text.
-    Right: context + question + 4 options -> decision model -> 4 horizontal probability bars.
-    Use the real example from the notebook: the home alert question (doorbell pressed at 23:45,
-    resident asleep, no person on camera). Options: "Log event and suppress notification" (correct),
-    "Wake resident immediately", "Send vibration alert to phone", "Activate outdoor floodlights".
-    Bars for one model, e.g. 0.81 / 0.07 / 0.09 / 0.03 (illustrative; replace with the real
-    probabilities from the quick-check cell). Highlight the correct option's bar. */}
-
-> **Figure 1.** An LLM returns text. A decision model returns a probability for each option you gave it.
+<WritesVsChooses />
 
 We test three models from three different providers:
 
@@ -94,15 +87,7 @@ That is all `1/p` does. It converts a probability into an *equivalent number of 
 | 0.10 | 10 options |
 | 0.01 | 100 options |
 
-{/* FIGURE 2 — "From a probability to a number of options"
-    Type: simple curve or stepped illustration of y = 1/p.
-    X axis: probability on the correct option, from 1.0 down to 0.01.
-    Y axis: equivalent number of options (log scale works best).
-    Mark the five points of the table above with small icons: 1 box, 2 boxes (coin), 4, 10, 100.
-    The point of the figure: the curve explodes as p approaches 0. That is why confident
-    mistakes are so expensive. */}
-
-> **Figure 2.** The less probability on the right answer, the more options the model is "guessing among". Near zero, the cost explodes.
+<ProbabilityToOptions />
 
 ### Step 2: average over many questions
 
@@ -138,14 +123,7 @@ Perplexity needs exactly one thing: the probability the model gave to the correc
 
 **For a decision model, that number is the answer.** The probabilities are not an internal detail. They are the response.
 
-{/* FIGURE 3 — "Where the probabilities live"
-    Type: two-panel diagram.
-    Left panel "Closed LLM": a box labelled API; inside it, a hidden bar chart over the vocabulary
-    (greyed out, with a lock icon); only a single token comes out of the box.
-    Right panel "Decision model": the same box, but the bar chart over the options is what comes
-    out of the box. Circle the bar of the correct option: "this is all perplexity needs". */}
-
-> **Figure 3.** A closed LLM keeps its probabilities behind the API. A decision model returns them.
+<WhereProbabilitiesLive />
 
 So "free" means three concrete things:
 
@@ -269,17 +247,7 @@ Our two datasets sit at the two extremes:
 - **HaluBench always has 2 options.** Its output space is fixed, like a vocabulary. Every perplexity on it is read against 2. That is why Figure 7 could compare sources with a single dashed line.
 - **DecisionBench goes from 2 to 255**, sometimes inside one task.
 
-{/* FIGURE 8 — "One vocabulary versus a new list every time"
-    Type: conceptual strip.
-    Top row "LLM": three different prompts, each followed by the same tall stack of tokens
-    (identical in all three).
-    Bottom row "Decision model": three questions, each followed by a different stack: 2 options,
-    6 options, a very long stack of 255.
-    Optional second panel with real data: histogram of the number of options per question in
-    DecisionBench (6,945 questions with 2; 5,073 with 3 to 5; 5,807 with 6 to 20; 2,535 with
-    21 to 100; 1,937 with 101 to 255), next to a single spike at 2 for HaluBench. */}
-
-> **Figure 8.** An LLM picks from the same vocabulary on every prompt. A decision model picks from whatever list the question brings.
+<VocabularyVsList />
 
 ### The same number, two different results
 

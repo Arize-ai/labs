@@ -1,0 +1,73 @@
+---
+import Figure from "../../figure/Figure.astro";
+
+// The LLM normalises over one fixed vocabulary every time; a decision model
+// normalises over whatever option list each question carries.
+const vocab = Array.from({ length: 12 }, (_, i) => i);
+const lists = [
+  { q: "approve / deny?", n: 2 },
+  { q: "which of six tools?", n: 6 },
+  { q: "pick one of 255 SKUs", n: 14, label: "255" },
+];
+---
+
+<Figure title="One vocabulary versus a new list every time">
+  <div class="vv">
+    <section class="vv-row">
+      <p class="eyebrow">An LLM: one fixed vocabulary</p>
+      <div class="vv-cases">
+        {["any prompt", "any prompt", "any prompt"].map((q) => (
+          <div class="vv-case">
+            <span class="vv-q">{q}</span>
+            <span class="vv-arrow" aria-hidden="true">→</span>
+            <span class="vv-stack vv-vocab" aria-label="same vocabulary of tens of thousands of tokens">
+              {vocab.map(() => <span class="vv-seg"></span>)}
+            </span>
+            <span class="vv-count">~100k</span>
+          </div>
+        ))}
+      </div>
+      <p class="vv-note">Same denominator every call, so perplexity means the same thing from one prompt to the next.</p>
+    </section>
+
+    <section class="vv-row">
+      <p class="eyebrow">A decision model: a new list each time</p>
+      <div class="vv-cases">
+        {lists.map((l) => (
+          <div class="vv-case">
+            <span class="vv-q">{l.q}</span>
+            <span class="vv-arrow" aria-hidden="true">→</span>
+            <span class="vv-stack" aria-label={`${l.n} options`}>
+              {Array.from({ length: l.n }, () => <span class="vv-seg vv-opt"></span>)}
+            </span>
+            <span class="vv-count">{l.label ?? l.n}</span>
+          </div>
+        ))}
+      </div>
+      <p class="vv-note">The denominator changes with every question, so perplexity has to be read against the list that produced it.</p>
+    </section>
+  </div>
+  <Fragment slot="caption">
+    A language model always spreads its probability over the same vocabulary, so one perplexity number is
+    comparable to the next. A decision model spreads it over whichever options the question offers, two here,
+    six there, hundreds elsewhere, so the same raw perplexity can mean very different things. This is why the
+    study reports remaining uncertainty, which rescales each question by the size of its own list.
+  </Fragment>
+</Figure>
+
+<style>
+  .vv { display: grid; gap: var(--space-5); }
+  .vv-row { display: grid; gap: var(--space-2); }
+  .vv-row .eyebrow { margin: 0; }
+  .vv-cases { display: grid; gap: var(--space-2); }
+  .vv-case { display: grid; grid-template-columns: 9rem 1.5rem 1fr auto; align-items: center; gap: var(--space-2); }
+  .vv-q { font-size: 12px; color: var(--soft); }
+  .vv-arrow { color: var(--dim); text-align: center; }
+  .vv-stack { display: flex; gap: 2px; align-items: center; }
+  .vv-seg { height: 14px; flex: 1; min-width: 3px; max-width: 14px; border-radius: 2px; }
+  .vv-vocab .vv-seg { background: radial-gradient(circle, var(--fig-texture) 0.9px, transparent 1.1px) 0 0 / 3px 3px, var(--fig-line); box-shadow: inset 0 0 0 1px var(--fig-line-strong); }
+  .vv-opt { background: var(--fig-line-strong); max-width: 20px; }
+  .vv-case:last-child .vv-opt { background: var(--accent); }
+  .vv-count { font-size: 11px; color: var(--dim); font-variant-numeric: tabular-nums; min-width: 2.5rem; }
+  .vv-note { font-size: 12px; color: var(--soft); margin: 0; }
+</style>
