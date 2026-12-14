@@ -342,9 +342,7 @@ Rule 1 says to read perplexity next to the blind guess. You can build that compa
 
 We said that for each question, we can interpret that the model was as unsure as a blind pick among `1/p` options, and a blind guesser faces `n` options. So we can directly compare the two, on a log scale:
 
-```
-remaining uncertainty = ln(1/p) / ln(n)
-```
+<pre style="text-align: center"><code>remaining uncertainty = ln(1/p) / ln(n)</code></pre>
 
 This proposed metric is the share of the question's uncertainty that is still there after the model has read the input. Every question lands on the same scale, whether it had 2 options or 255:
 
