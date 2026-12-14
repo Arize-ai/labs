@@ -29,8 +29,6 @@ const baseline = (series: { base: number }[]) => {
   return lo === hi ? `about ${lo}` : `${lo} to ${hi}`;
 };
 
-const pct = (value: number) => `${(100 * value).toFixed(0)}%`;
-const range = (low: number, high: number) => `${(100 * low).toFixed(0)}% to ${high === 1 ? "100" : (100 * high).toFixed(0)}%`;
 
 const panels = benchmarks.map(({ id, label, detail }) => ({
   id,
@@ -49,7 +47,7 @@ const panels = benchmarks.map(({ id, label, detail }) => ({
           y: at(acc),
           lo: at(100 * lo),
           hi: at(100 * hi),
-          tip: `${modelLabel}, ${label}, ${detail}\nConfidence ${range(bin.low, bin.high)}, mean ${conf.toFixed(1)}%\n${bin.n - bin.num_wrong} right of ${bin.n.toLocaleString("en-US")} (${pct(bin.accuracy as number)})\n95% interval ${pct(lo)} to ${pct(hi)}`,
+          tip: `${modelLabel}, ${label}\nConfidence ${conf.toFixed(conf > 99.5 && conf < 100 ? 1 : 0)}%, accuracy ${acc.toFixed(0)}%\n${bin.n.toLocaleString("en-US")} answers`,
         };
       });
     return {
@@ -120,7 +118,7 @@ const panels = benchmarks.map(({ id, label, detail }) => ({
     percentage points, and lower is better. The baseline is what a simulated model scores when it reports the
     same confidences and is right exactly that often, because even a perfectly calibrated model scores above zero
     on a finite sample. Hover over
-    or focus a point for its counts.
+    or focus a point for its numbers.
   </Fragment>
 </Figure>
 
@@ -165,6 +163,8 @@ const panels = benchmarks.map(({ id, label, detail }) => ({
     border-radius: 50%;
   }
   .rel-dot { position: absolute; margin: 0 0 -4px -4px; cursor: default; }
+  /* A hover target wider than the dot itself. */
+  .rel-dot::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; }
   .rel-dot:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
   [data-tone="ink"].rel-dot, .rel-key i[data-tone="ink"], .rel-error i[data-tone="ink"] { background: var(--fg); }
   [data-tone="ring"].rel-dot, .rel-key i[data-tone="ring"], .rel-error i[data-tone="ring"] { background: var(--fig-ground); box-shadow: inset 0 0 0 2px var(--fig-line-strong); }

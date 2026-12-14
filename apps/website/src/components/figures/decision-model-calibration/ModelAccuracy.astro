@@ -37,6 +37,10 @@ const FLOOR = 0.6;
 const tint = (accuracy: number) => Math.round((Math.max(accuracy - FLOOR, 0) / (1 - FLOOR)) * 60);
 const percent = (value: number) => `${(100 * value).toFixed(0)}%`;
 
+// The same scores with the 202 disputed HaluBench items left out, for the hover text and the caption.
+const undisputed = reliability.samples.halubench_excluding_disputed_labels.models;
+const withoutDisputedTip: Record<string, { accuracy: number } | undefined> = undisputed;
+
 // Bold marks the most accurate decision model in each column.
 const decision = groups[0].models.map(({ id }) => id);
 const best = [...benchmarks.map(({ id }) => Math.max(...decision.map((model) => run(id, model).accuracy))), Math.max(...decision.map(average))];
@@ -51,15 +55,15 @@ const sections = groups.map(({ title, models }, group) => ({
       cells: [
         ...benchmarks.map((benchmark) => {
           const { accuracy, n } = run(benchmark.id, id);
-          return { accuracy, tip: `${label}, ${benchmark.label}\nAccuracy ${(100 * accuracy).toFixed(1)}% on ${n.toLocaleString("en-US")} answers` };
+          const other = group === 0 && benchmark.id === "halubench" ? withoutDisputedTip[id] : undefined;
+          const disputedNote = other ? `\n${percent(other.accuracy)} without disputed items` : "";
+          return { accuracy, tip: `${label}, ${benchmark.label}\n${n.toLocaleString("en-US")} answers${disputedNote}` };
         }),
-        { accuracy: mean, tip: `${label}\nMean accuracy across the three benchmarks: ${(100 * mean).toFixed(1)}%` },
+        { accuracy: mean, tip: `${label}\nAverage of the three benchmarks` },
       ].map((cell, index) => ({ ...cell, display: percent(cell.accuracy), tint: tint(cell.accuracy), strong: group === 0 && cell.accuracy === best[index] })),
     };
   }),
 }));
-// The same three scores with the 202 disputed HaluBench items left out, for the caption.
-const undisputed = reliability.samples.halubench_excluding_disputed_labels.models;
 const withoutDisputed = groups[0].models.map(({ id, label }) => `${percent(undisputed[id].accuracy)} for ${label}`);
 const breakable = (name: string) => name.replace(/([a-z])([A-Z])/g, "$1<wbr>$2");
 ---

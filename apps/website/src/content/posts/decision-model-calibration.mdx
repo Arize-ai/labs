@@ -17,7 +17,7 @@ import ModelAccuracy from "../../components/figures/decision-model-calibration/M
 
 <CoverArt seed="decision-model-calibration-hero" kind="calibration" />
 
-Decision models are up to 200 times faster and 440 times cheaper than traditional LLMs on classification tasks ([TypeSafe, 2026](https://typesafe.ai/blog/introducing-system-one-models-and-jev)). I'm far more excited about the claim that their probabilities are well-calibrated. If true, this would make decision models especially appealing for evaluation workflows. You could use a decision model as a first pass, and only forward low-confidence responses to a more expensive judge, like a human or a reasoning model.
+Decision models are up to 200 times faster and 440 times cheaper than traditional LLMs on classification tasks ([TypeSafe, 2026](https://typesafe.ai/blog/introducing-system-one-models-and-jev)). I'm especially excited about the claim that their probabilities are well-calibrated. If true, this would make decision models especially appealing for evaluation workflows. You could use a decision model as a first pass, and only forward low-confidence responses to a more expensive judge, like a human or a reasoning model.
 
 But LLMs are historically bad at self-reported confidence ([Xiong et al., 2024](https://arxiv.org/abs/2306.13063)). By now I'm sure we have all experienced an LLM being confidently wrong. So can decision models be confidently wrong too, or are they built different?
 
@@ -27,7 +27,7 @@ Since then, OpenAI and Google have both released decision APIs. Little is known 
 
 Given that the Google and OpenAI decision models repurpose existing LLMs, I also wondered if they might be less well calibrated than models like Jev, which have been trained with calibration in mind. This report explores these questions by comparing Jev, Luna, and Gemini decision models across three public benchmarks.
 
-Jev and Gemini were rarely confidently wrong, and their probabilities generally matched how often they were correct. Luna, on the other hand, was wrong on 13% to 17% of the answers it gave with 95% confidence or more, behaving much more like Luna the LLM with reasoning turned off. Based on these results, I'm more confident in Jev and Gemini. For a first-pass evaluator, I would not yet rely on Luna's probabilities.
+My experiments showed Jev and Gemini were rarely confidently wrong, and their probabilities generally matched how often they were correct. Luna, on the other hand, was wrong on 13% to 17% of the answers it gave with 95% confidence or more, behaving much more like Luna the LLM with reasoning turned off. Based on these results, I'm more confident in Jev and Gemini. For a first-pass evaluator, I would not yet rely on Luna's probabilities.
 
 <ConfidentShare />
 
@@ -52,7 +52,7 @@ These are the models and the settings I ran them with.
 | GPT-6.1 Sol | `gpt-6.1-sol` | OpenAI Responses | `high` |
 | Claude Opus 5.5 | `claude-opus-5-5` | Anthropic Messages | `high` |
 
-HaluBench is the most representative of everyday evaluation tasks, checking for faithfulness of an answer to provided context. I included ProofWriter and JudgeBench because they're harder. Both benchmarks include tasks which need more than one step of reasoning, which is where I expected decision models to struggle more. 
+HaluBench is the most representative of everyday evaluation tasks, checking for faithfulness of an answer to provided context. I included ProofWriter and JudgeBench because they're more challenging. Both benchmarks include tasks which require multiple reasoning steps, which is where I expected decision models to struggle more. 
 
 For example, a ProofWriter task gives the model a series of facts and rules and a statement to check against them, and the model returns True, False, or Unknown. Suppose the facts and rules include "Charlie is round," "If something is round then it is quiet," and "If something is quiet then it is big." The statement "Charlie is big" is True, and proving it takes two rules, so that's a proof depth of 2. Higher proof depth tasks require more reasoning steps to answer correctly.
 
@@ -70,9 +70,9 @@ So Jev was confident and right, Gemini right but cautiously, and Luna was confid
 
 A calibrated model should be wrong less than 5% of the time at a 95% confidence cutoff. On ProofWriter and JudgeBench, Jev and Gemini stayed well inside that limit, with at most 3% of their confident answers wrong. Luna, on the other hand, gave wrong answers in 17% of its most confident responses on the same two benchmarks. That's more than three times the limit we expect from a calibrated model. 
 
-Error rate is only half the picture, though. It's also important to look at how many answers each model was confident about. This differed by model and dataset, as shown in Figure 1. Gemini was the most cautious of the three. It gave fewer confident answers than Jev on every benchmark, and fewer than Luna on all but ProofWriter, where the two tied. Jev and Luna didn't rank consistently against each other. Jev was confident dramatically more often on ProofWriter, and Luna was more confident on JudgeBench and HaluBench. Interestingly, more confident answers didn't mean a higher rate of confident errors. On ProofWriter, Jev was confident three times as often as Luna (58% to 19%) and was wrong on only 0.3% of those answers compared to Luna's 17%.
+Error rate is only half the picture, though. It's also important to look at how many answers each model was confident about. This differed by model and dataset, as shown in Figure 1. Gemini was the most cautious of the three. It gave fewer confident answers than Jev on every benchmark, and fewer than Luna on all but ProofWriter, where the two tied. Jev and Luna didn't rank consistently against each other. Jev was confident dramatically more often on ProofWriter, and Luna was more confident on JudgeBench and HaluBench. Interestingly, more confident answers didn't correlate with a higher rate of confident errors. On ProofWriter, Jev was confident three times as often as Luna (58% to 19%) and was wrong on only 0.3% of those answers compared to Luna's 17%.
 
-I report the results on HaluBench separately because of the disputed labels. With the 202 disputed items left out, as in Figure 1, 3.0% of Jev's confident answers were wrong, 2.2% of Gemini's, and 8.1% of Luna's. With them counted, those rates rose to 7.1%, 3.4%, and 13.2%. So Gemini was under 5% either way, and Luna was over it either way. Jev is the one that depends on the labels. It's under 5% if the disputed labels are wrong and over it if they're right. I haven't checked these labels by hand, so can't say definitely which is true.
+I report the results on HaluBench separately because of the disputed labels. With the 202 disputed items left out, as in Figure 1, 3.0% of Jev's confident answers were wrong, 2.2% of Gemini's, and 8.1% of Luna's. With them counted, those rates rose to 7.1%, 3.4%, and 13.2%. So Gemini was under 5% either way, and Luna was over it either way. Jev is the one that depends on how we treat the labels. It's under 5% if the disputed labels are wrong and over it if they're right. I haven't checked these labels by hand, so can't say definitely which is true.
 
 ## Across the full probability range, Jev and Gemini are well calibrated (Luna, not so much)
 
@@ -97,132 +97,77 @@ On HaluBench, all three curves fall below the diagonal, so every model was overc
 
 ## Does confidence fall when the questions get harder?
 
-A calibrated model should be less confident on the questions it's more likely to get wrong. ProofWriter lets me check that, because every question comes with its proof depth, the number of reasoning steps it takes to answer.
+A calibrated model should presumably be less confident on more difficult questions, the ones it is more likely to get wrong. I used ProofWriter's proof depth label as a proxy for question difficulty to see if model confidence correlated with difficulty. 
 
 <DepthConfidence />
 
-For Jev and Gemini, confidence fell with accuracy. Jev stayed 88% to 99% accurate at every depth, and its confidence only slipped from 97% to 83%. Gemini's accuracy fell from 96% at depth 0 to about 60% at depth 2 and beyond, and its confidence came down with it, from 88% to 64%. Luna's accuracy fell at least as far as Gemini's, but its confidence levelled off after depth 1. It stayed between 71% and 77% while its accuracy dropped as low as 44%.
+All three models were less confident and less accurate on the harder questions, but only for Jev and Gemini did confidence drop in proportion to accuracy. Jev's confidence slipped from 97% at depth 0 to 83% at depth 5, a small drop for a small loss in accuracy (99% to 88%). Gemini struggled more on the harder questions, with accuracy falling from 96% to 58%, and its confidence falling a long way too, from 88% to 64%. Luna's confidence dropped after the first step and then leveled off. From depth 1 to depth 5 it stayed between 71% and 77%, while its accuracy fell from 82% to 44%. 
 
-That gap is where Luna's confident errors came from. On the 360 questions at depth 2 or more, Gemini and Luna were about equally accurate, at 60% and 54%. Gemini was confidently wrong once on those questions, and Luna 17 times. So lower accuracy doesn't explain Luna's confident errors. Its confidence doesn't track when it's wrong.
+All of Luna's confident errors were on ProofWriter questions with depth 2 or more, where there is a larger gap between its confidence and accuracy. Gemini was about as accurate as Luna on those questions (60% against 54%), but was confidently wrong only once. The difference is that Gemini's confidence came down on the harder questions while Luna's didn't.
 
-AUROC, which measures how well a score ranks right answers above wrong ones (0.5 is chance), puts a number on that. On ProofWriter and JudgeBench, Jev and Gemini scored 0.74 to 0.90, and Luna 0.60 and 0.68.
 
 ## How accurate are decision models?
 
-Calibration only matters if the answers are good, so here is plain accuracy, next to two frontier LLMs with high reasoning.
+Calibration only matters if the answers are good, so here is how each decision model performed on accuracy, compared to two frontier LLMs with high reasoning.
 
 <ModelAccuracy />
 
-No decision model won everywhere. Jev was the most accurate on ProofWriter and JudgeBench, and far ahead on ProofWriter, at 91% against 70% for Gemini and 66% for Luna. Gemini was the most accurate on HaluBench, at 84%. Luna was the least accurate on all three.
+No one decision model was the most accurate across all three datasets. Jev was the most accurate on JudgeBench, and far ahead on ProofWriter, at 91% versus 70% for Gemini and 66% for Luna. Gemini was the most accurate on HaluBench, at 84%. Luna was the least accurate on all three.
 
-Opus and Sol beat every decision model on every benchmark. That's a change from my earlier post, where Jev tied frontier LLMs on our internal evaluators. ProofWriter and JudgeBench need several steps of reasoning, which is where I'd expect a frontier judge to earn its price. And the price is steep. An answer from Opus or Sol cost 35 to 200 times as much as one from a decision model.
-
-What Jev and Gemini offer at their price is a confidence you can act on. On ProofWriter and JudgeBench, a confident answer from either was wrong 0% to 3% of the time, about as often as one from Opus or Sol. The trade-off is coverage. Only 7% to 58% of their answers cleared the cutoff on those two benchmarks, against 47% to 100% of Opus's and Sol's, so more of the work still goes to review.
-
-An LLM's confidence is a different kind of number. It writes one down, where a decision model computes a probability over the labels. The two LLMs missed in opposite directions. Opus was underconfident and was never confidently wrong on those two benchmarks. Sol put 95% or more on almost everything, and on HaluBench 11.5% of those answers were wrong, close to Luna's 13.2%. I didn't test these differences statistically, so read them as counts side by side. The appendix has the full counts.
+Opus and Sol beat every decision model on every benchmark. That's a different result than my initial experiments comparing Jev to LLMs, where Jev tied frontier LLMs on our internal evaluation tasks. Those tasks are slightly easier than the ones in these benchmarks, so it's not entirely unexpected. ProofWriter and JudgeBench tasks often require several steps of reasoning, which is exactly where the steep price of a frontier LLM may be justified. Opus and Sol cost 35 to 200 times as much as any of the decision models, so the price for better accuracy is steep.
 
 ## What do Luna's confident errors have in common?
 
-Back to Luna. When I looked at its confident errors, most of them were the same answer.
+Looking back at Luna's confident errors, two patterns emerged. 
 
-On ProofWriter, that answer was Unknown. All 17 of Luna's confident errors were Unknown, and 16 of them were on statements the rules prove. My working hypothesis is that Luna can't tell "I didn't find a proof" from "there is no proof", and reports both with the same confidence.
+On ProofWriter, all 17 of Luna's confident errors were Unknown, despite being provable tasks. My working hypothesis is that Luna can't tell "I didn't find a proof" from "there is no proof", and reports both with the same confidence.
 
-On JudgeBench, it was whichever response came first. Every pair appears in both orders, so a model with no position bias picks the first response about half the time. Luna picked it 74% of the time, and 41 of its 53 confident errors were the first response.
+On JudgeBench, Luna demonstrated strong position bias. Every pair of responses appears in both orders, so a model with no position bias picks the first response about 50% of the time. Luna picked it 74% of the time, and 41 of its 53 confident errors were the first response.
 
 <AnswerOrder />
 
-Position bias is nothing new. LLM judges are known to [favor one position](https://arxiv.org/abs/2306.05685), and Gemini leaned the same way, picking the first response 60% of the time. The difference is that Gemini rarely gave those answers 95%. Listing the answer choices in the opposite order removed Luna's preference but not its confident errors. 27 of its 234 confident answers were still wrong. So if your eval compares two things, run both orders, whichever model you use.
+Position bias is nothing new. LLM judges are known to [favor one position](https://arxiv.org/abs/2306.05685), and Gemini leaned the same way, picking the first response 60% of the time. The difference is that Gemini rarely gave those answers 95% confidence, and Luna did. So if you have a judgement that compares two things, I highly recommend you run both orders to avoid this well-documented bias. 
+
+Jev and Gemini didn't have these issues. Their confident errors were few and tied to specific tasks. On HaluBench with the disputed items left out, 23 of Gemini's 24 confident errors came from FinanceBench and DROP, the two subsets whose tasks need arithmetic. Jev's 40 were split, with 22 from PubMedQA's medical questions and 13 from DROP. Numbers were a blind spot for all three decision models. When a FinanceBench answer gave a subtly wrong figure, like 1.75 where the statements work out to 1.73, they caught it only 28% to 40% of the time, while Opus and Sol caught it 93% and 94% of the time.
 
 ## Is the problem the Decisions API, or the model underneath?
 
-The Decisions API isn't a separate model. It runs on GPT-6 Luna, the same model OpenAI serves as an ordinary LLM. So I gave the Luna LLM the same items two more ways, with reasoning off and with high reasoning, and asked it to report a confidence along with its label.
+As far as we know, the Decisions API uses the same GPT-6 Luna model that the Responses API does. So I gave the Luna LLM (via the Responses API) the same tests, with reasoning off and with high reasoning, and asked it to report a confidence along with its label.
 
 <LunaConfigurations />
 
-With reasoning off, the Luna LLM behaved a lot like the Decisions API. Its accuracy was within 1 point of the API's on ProofWriter and HaluBench and 6 points ahead on JudgeBench, and it made the same ProofWriter mistake of answering Unknown on statements the rules settle. So the API doesn't seem to add the problem. That's my inference from its behavior, since OpenAI doesn't document whether Luna reasons behind the Decisions API. Answering in one pass can't be the whole explanation either, because Jev and Gemini also answer in one pass.
+With reasoning off, the Luna LLM behaved a lot like the Decisions API. Its accuracy was within 1 point of the API's on ProofWriter and HaluBench and 6 points ahead on JudgeBench, and it made the same ProofWriter mistake of answering Unknown on provable tasks. So the API doesn't seem to be the problem. OpenAI doesn't document whether Luna reasons behind the Decisions API, so it could be the reasoning effort. But Jev and Gemini also answer in one pass, so lack of reasoning doesn't explain Luna's weakness. 
 
-High reasoning fixed Luna's answers but not its confidence. Its ProofWriter accuracy rose to 98%. But in either setting, the LLM reported 95% or more on 84% to 100% of its answers, so its confidence picks out almost nothing to review. On HaluBench, 14.3% of the high-reasoning LLM's confident answers were wrong, about the same as the Decisions API's 13.2%. High reasoning also cost about four times as much per answer and took 6.0 seconds per call instead of 0.19.
+High reasoning fixed Luna's answers but not its confidence. Its ProofWriter accuracy rose from 66% to 98%. But in either setting, the LLM reported 95% or more on 84% to 100% of its answers, so its confidence doesn't tell you much. On HaluBench, 14.3% of the high-reasoning LLM's confident answers were wrong, about the same as the Decisions API's 13%.2%. High reasoning also cost about four times as much per answer and took 6.0 seconds per call instead of 0.19.
 
-## Can Luna's probabilities be fixed?
+## So why use a decision model at all?
 
-I tried three things.
+Opus and Sol were more accurate on every benchmark, but when Jev and Gemini were confident, they were about as trustworthy as the frontier LLMs, at a tiny fraction of the cost and latency. On ProofWriter and JudgeBench, their confident answers were wrong 0% to 3% of the time, compared to 0% to 1.7% for Opus and Sol. The catch is that they were highly confident on only 7% to 58% of their answers, so using them as a first-pass evaluator may not filter out as much as you would like. On HaluBench, the closest of the three to an everyday eval task, Jev and Gemini were confident on 46% to 56% of their answers, compared to 7% to 16% on JudgeBench. This depends heavily on your tasks, though, so check the probabilities on your own data and pick a cutoff that leaves only as many examples as you can afford to review in a second pass. 
 
-Recalibrating didn't work. If a model is overconfident by a steady amount, you can learn a correction from labeled data, so I fit two standard ones, [Platt scaling and isotonic regression](https://arxiv.org/abs/1706.04599), to Luna's probabilities on ProofWriter and JudgeBench. Both closed the calibration error, from about 17 points to under 4. But a correction rescales the probabilities without reordering them, and the order was Luna's problem. The corrected probability is honest, and it's almost never high. After isotonic regression, not one JudgeBench answer reached 95%. After Platt scaling, 81 did, and 8 of those were still wrong.
+## Conclusion
 
-Rerunning didn't work either. Luna returned identical labels and probabilities when I repeated all 1,780 ProofWriter and JudgeBench items.
+Not to pick on Luna, but it was by far the weakest of the three if you want probabilities you can rely on. It was confidently wrong 8% to 17% of the time, and it behaved like the Luna LLM with reasoning off, so the Decisions API doesn't seem to add any calibration of its own. Gemini was the most consistently calibrated. It was the only model that stayed under the 5% "confidently wrong" limit on every benchmark, however I treated the disputed labels, but it was also the most cautious. Jev offered a good balance. It was the most accurate decision model on two of the three benchmarks and about as well calibrated as Gemini on both. It only slipped on HaluBench, where the result depends on how you treat the disputed labels.
 
-A second model did. Opus and Sol both answered correctly on all 185 of Luna's ProofWriter errors, and at least one of them was right on 50 of Luna's 53 confident JudgeBench errors. That's the workflow from the top of this post, with one difference. You'd have to forward Luna's confident answers too, and skipping those was the reason to have a probability.
+I still think it's a great idea to use a decision model as the first-pass judge in evaluation workflows, and Jev and Gemini are both good models for this. But I can't over-emphasize how important it is to check accuracy and probabilities on your own data first. These findings come from three benchmarks, and your mileage may vary a lot depending on your decision tasks.
 
-## Where this stops holding
-
-This is three benchmarks, and I picked two of them to be hard. A different mix of tasks could change both the error rates and the ranking. I also tested one version of each model with one prompt per task, over three days in late November 2026. HaluBench ran in two batches, 600 items and then 1,980 more. The Luna LLM runs on the second batch came later, on December 10, and a repeat of Luna's Decisions API that day matched its November answers on all 1,980.
-
-The disputed HaluBench items are a guess from model agreement. Until someone checks them by hand, the HaluBench error rates are ranges.
-
-Jev and Gemini have weak spots of their own. Jev missed 39 of 86 negated statements whose answer is Unknown, such as "Rae is not quiet" when the theory says nothing about Rae, against 6 of 94 positive ones. On the HaluBench items where Opus and Sol both agreed with the label, 11 of Jev's 12 confident errors came from DROP, whose questions need arithmetic over a passage, and 14 of Gemini's 21 came from FinanceBench.
-
-Finally, I measured calibration and didn't test routing. I never built the pipeline where a decision model answers first and a second judge takes the low-confidence answers. These results only say which probabilities you could build it on.
-
-## Open questions
-
-Luna's two defaults look like one behavior to me. When it can't resolve a question in one pass, it falls back on an answer, Unknown for logic and the first option for comparisons, and it stays confident. If that's right, Luna's confident errors should pile up wherever a task has an obvious fallback label, and a cheap probe for the fallback could flag them without a second judge. I haven't tested this.
-
-The other thing I don't know is how few labels you need to catch this before production. The 540 ProofWriter items were plenty, because the 95% intervals on the three models' error rates didn't overlap. HaluBench was harder. On the items where Opus and Sol both agreed with the label, my first batch of 600 couldn't separate Luna from the other two models, and it took all 2,580 to do it. Whatever the number turns out to be, I'd run the check. Before you let any model's probability decide what skips review, compare it with labels from your own task.
 
 ## Appendix
 
-### Accuracy on every benchmark
-
-Each model answered once per item in its main configuration. Opus declined to answer 17 HaluBench items, so its HaluBench numbers cover 2,563.
-
-| Model | ProofWriter | JudgeBench | HaluBench |
-| --- | ---: | ---: | ---: |
-| Jev | 90.6% | 77.9% | 78.2% |
-| Gemini Decision 1 | 69.6% | 74.4% | 83.8% |
-| Luna Decisions API | 65.7% | 63.5% | 75.8% |
-| Opus 5.5 | 99.3% | 96.1% | 90.1% |
-| Sol 6.1 | 100.0% | 94.9% | 86.5% |
-
-### Share of answers at 95% or higher
-
-| Model | ProofWriter | JudgeBench | HaluBench |
-| --- | ---: | ---: | ---: |
-| Jev | 58.0% | 16.3% | 54.1% |
-| Gemini Decision 1 | 19.1% | 7.1% | 43.3% |
-| Luna Decisions API | 18.5% | 25.6% | 64.7% |
-| Opus 5.5 | 70.0% | 46.9% | 52.2% |
-| Sol 6.1 | 100.0% | 87.6% | 94.3% |
-| Luna LLM, high reasoning | 100.0% | 84.4% | 92.7% |
-| Luna LLM, reasoning off | 100.0% | 88.0% | 98.8% |
-
 ### Calibration error
 
-The average gap between confidence and accuracy over 10 equal-width bins, in points. In parentheses is the mean a calibrated model scores on the same confidences, from 2,000 simulations. "No disputed" leaves out the 202 disputed items. "Both agree" keeps only the 2,167 items where Opus and Sol both agreed with the label.
+The average gap between confidence and accuracy over 10 equal-width bins, in points. The number in parentheses is that model's own baseline, the error a perfectly calibrated model would show by chance alone if it gave the same confidences on the same number of answers (the mean of 2,000 simulations). The baseline differs by model because each model spreads its confidences differently, so compare each score with its own baseline, not with another model's. "No disputed" leaves out the 202 disputed items.
 
-| Model | ProofWriter | JudgeBench | HaluBench | HaluBench, no disputed | HaluBench, both agree |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Jev | 2.5 (2.4) | 1.9 (1.9) | 10.5 (1.0) | 6.3 (1.0) | 2.8 (1.0) |
-| Gemini Decision 1 | 3.4 (3.5) | 2.8 (2.1) | 4.4 (1.1) | 2.9 (1.0) | 2.4 (1.0) |
-| Luna Decisions API | 16.5 (3.3) | 17.3 (1.8) | 15.1 (0.9) | 10.7 (0.9) | 7.2 (0.9) |
-| Opus 5.5 | 5.1 (1.4) | 7.7 (1.4) | 1.9 (0.9) | | |
-| Sol 6.1 | 0.0 (0.0) | 3.2 (0.8) | 12.5 (0.2) | | |
-| Luna LLM, high reasoning | 1.7 (0.2) | 5.1 (0.9) | 14.8 (0.3) | 8.6 (0.3) | 2.8 (0.3) |
-| Luna LLM, reasoning off | 31.8 (0.3) | 27.2 (0.8) | 23.8 (0.2) | 18.8 (0.2) | 14.1 (0.2) |
-
-Opus and Sol define both HaluBench subsets, so the subsets don't score them.
-
-### Recalibrating Luna
-
-I split ProofWriter and JudgeBench into five folds each, keeping every ProofWriter theory and JudgeBench pair inside one fold. I fit each correction on four folds and applied it to the fifth. AUROC stayed where it was, give or take 0.01, because both corrections keep the scores in the same order.
-
-| Luna | Calibration error | AUROC | Answers at 95% or higher | Wrong |
+| Model | ProofWriter | JudgeBench | HaluBench | HaluBench, no disputed |
 | --- | ---: | ---: | ---: | ---: |
-| ProofWriter, raw | 16.5 pts | 0.60 | 100 of 540 | 17 |
-| ProofWriter, Platt | 1.7 pts | 0.60 | 12 of 540 | 0 |
-| ProofWriter, isotonic | 1.6 pts | 0.59 | 22 of 540 | 1 |
-| JudgeBench, raw | 17.3 pts | 0.68 | 317 of 1,240 | 53 |
-| JudgeBench, Platt | 3.4 pts | 0.67 | 81 of 1,240 | 8 |
-| JudgeBench, isotonic | 2.8 pts | 0.67 | 0 of 1,240 | 0 |
+| Jev | 2.5 (2.4) | 1.9 (1.9) | 10.5 (1.0) | 6.3 (1.0) |
+| Gemini Decision 1 | 3.4 (3.5) | 2.8 (2.1) | 4.4 (1.1) | 2.9 (1.0) |
+| Luna Decisions API | 16.5 (3.3) | 17.3 (1.8) | 15.1 (0.9) | 10.7 (0.9) |
+| Opus 5.5 | 5.1 (1.4) | 7.7 (1.4) | 1.9 (0.9) | |
+| Sol 6.1 | 0.0 (0.0) | 3.2 (0.8) | 12.5 (0.2) | |
+| Luna LLM, high reasoning | 1.7 (0.2) | 5.1 (0.9) | 14.8 (0.3) | 8.6 (0.3) |
+| Luna LLM, reasoning off | 31.8 (0.3) | 27.2 (0.8) | 23.8 (0.2) | 18.8 (0.2) |
+
+Opus and Sol define which items are disputed, so that column doesn't score them.
 
 ### Confident errors, decision models and LLMs
 
@@ -240,20 +185,31 @@ Wrong answers among those given at 95% confidence or higher. HaluBench counts al
 
 Jev's and Luna's APIs return a separate `confidence` field next to the probabilities, rescaled so that 0 means chance. Gemini's field equals the probability. I used the probability for all three models so that they stay comparable, and "95% confidence" in this post always means a label probability of 0.95 or more. Cutting Luna's own field at 0.95 is a stricter cutoff, and the result holds. 14 of 69 such answers were wrong on ProofWriter, and 24 of 197 on JudgeBench.
 
-### Cost and latency on JudgeBench
+### Cost of each run
 
-Estimates at study-time list prices, with latency measured under the study's concurrency.
+Estimates at study-time list prices, from the tokens each run used. The benchmark columns give the cost per 1,000 answers, and the last column is what all three runs cost together.
 
-| Configuration | Cost per 1,000 answers | Seconds per call |
-| --- | ---: | ---: |
-| Jev | $0.07 | |
-| Gemini Decision 1 | $0.14 | |
-| Luna Decisions API | $0.13 | 0.19 |
-| Luna LLM, reasoning off | $0.14 | 0.92 |
-| Luna LLM, high reasoning | $0.53 | 6.01 |
-| Sol 6.1 | $4.94 | |
-| Opus 5.5 | $13.87 | |
+| Configuration | ProofWriter | JudgeBench | HaluBench | All three runs |
+| --- | ---: | ---: | ---: | ---: |
+| Jev | $0.02 | $0.07 | $0.06 | $0.26 |
+| Gemini Decision 1 | $0.03 | $0.14 | $0.12 | $0.51 |
+| Luna Decisions API | $0.04 | $0.13 | $0.11 | $0.48 |
+| Luna LLM, reasoning off | $0.04 | $0.14 | $0.12 | $0.51 |
+| Luna LLM, high reasoning | $0.11 | $0.53 | $0.18 | $1.16 |
+| Sol 6.1 | $1.26 | $4.94 | $3.00 | $14.55 |
+| Opus 5.5 | $4.31 | $13.87 | $9.76 | $44.52 |
 
 ### Code and data
 
-The [study code](https://github.com/Arize-ai/labs/tree/875f8a27bdd49e71f7189464ee3759dfb45f13d3/research/decision-model-calibration) rebuilds every number in this post from the [published model answers](https://huggingface.co/datasets/arize-ai/labs-decision-model-calibration/tree/324c815183c8485b48dc9d1ac64669dfcba0c0e8) with `make check`, without API keys or benchmark text.
+The [study code](https://github.com/Arize-ai/labs/tree/875f8a27bdd49e71f7189464ee3759dfb45f13d3/research/decision-model-calibration) rebuilds every number in this post from the [published model answers](https://huggingface.co/datasets/arize-ai/labs-decision-model-calibration/tree/324c815183c8485b48dc9d1ac64669dfcba0c0e8) with `make check`, without API keys or benchmark text. I ran the models over three days in late November 2026. HaluBench ran in two batches, 600 items and then 1,980 more. The Luna LLM runs on the second batch came later, on December 10, and a repeat of Luna's Decisions API that day matched its November answers on all 1,980.
+
+## References
+
+- Google (2026). [Gemini Decisions API: Fast, calibrated multimodal decisions](https://blog.google/innovation-and-ai/technology/developers-tools/gemini-decisions-api/). Google blog.
+- OpenAI (2026). [Build more responsive apps with the Decisions API](https://openai.com/index/decisions-api/). OpenAI blog.
+- Ravi, S. S., Mielczarek, B., Kannappan, A., Kiela, D., and Qian, R. (2024). [Lynx: An Open Source Hallucination Evaluation Model](https://arxiv.org/abs/2407.08488). The paper that introduces HaluBench.
+- Tafjord, O., Dalvi, B., and Clark, P. (2021). [ProofWriter: Generating Implications, Proofs, and Abductive Statements over Natural Language](https://arxiv.org/abs/2012.13048). Findings of ACL 2021.
+- Tan, S., Zhuang, S., Montgomery, K., Tang, W. Y., Cuadron, A., Wang, C., Popa, R. A., and Stoica, I. (2025). [JudgeBench: A Benchmark for Evaluating LLM-Based Judges](https://arxiv.org/abs/2410.12784). ICLR 2025.
+- TypeSafe (2026). [Introducing System One Models & Jev](https://typesafe.ai/blog/introducing-system-one-models-and-jev). TypeSafe AI blog.
+- Xiong, M., Hu, Z., Lu, X., Li, Y., Fu, J., He, J., and Hooi, B. (2024). [Can LLMs Express Their Uncertainty? An Empirical Evaluation of Confidence Elicitation in LLMs](https://arxiv.org/abs/2306.13063). ICLR 2024.
+- Zheng, L., Chiang, W.-L., Sheng, Y., et al. (2023). [Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena](https://arxiv.org/abs/2306.05685). NeurIPS 2023 Datasets and Benchmarks Track.

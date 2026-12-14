@@ -27,7 +27,7 @@ const sections = [
         return {
           value: 100 * accuracy,
           display: `${(100 * accuracy).toFixed(0)}%`,
-          tip: `${label}, ${benchmark.label}\nAccuracy ${(100 * accuracy).toFixed(1)}% on ${count(n)} answers`,
+          tip: `${label}, ${benchmark.label}\n${count(Math.round(accuracy * n))} of ${count(n)} right`,
         };
       }),
     })),
@@ -44,7 +44,7 @@ const sections = [
           value: (100 * confident) / run.n,
           part: (100 * wrong) / run.n,
           display: `${((100 * confident) / run.n).toFixed(0)}%`,
-          tip: `${label}, ${benchmark.label}\n${count(confident)} of ${count(run.n)} answers at 95% or higher\n${count(wrong)} of those were wrong (${((100 * wrong) / confident).toFixed(1)}%)`,
+          tip: `${label}, ${benchmark.label}\n${count(wrong)} of ${count(confident)} confident answers wrong (${((100 * wrong) / confident).toFixed(1)}%)`,
         };
       }),
     })),

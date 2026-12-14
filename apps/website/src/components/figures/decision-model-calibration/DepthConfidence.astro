@@ -16,14 +16,25 @@ const HARD = 2;
 
 const panels = models.map(({ id, label }) => {
   const rows = calibration.proofwriter.confident_errors[id].by_depth;
-  const points = rows.map(({ depth, n, accuracy, mean_confidence }) => {
+  // Hover strips tile the plot: each runs halfway to its neighbours, and the two end strips reach into the plot's margins.
+  const half = 50 / (rows.length - 1);
+  const points = rows.map(({ depth, accuracy, mean_confidence }, index) => {
     const [acc, conf] = [100 * accuracy, 100 * mean_confidence];
+    const x = (index / (rows.length - 1)) * 100;
+    const over = Math.round(conf) - Math.round(acc);
+    const gapNote = over === 0 ? "" : ` (${Math.abs(over)} pts ${over > 0 ? "over" : "under"})`;
     return {
       depth,
-      x: (depth / (rows.length - 1)) * 100,
+      x,
+      hit:
+        index === 0
+          ? `left: calc(-1 * var(--space-2)); width: calc(${half}% + var(--space-2))`
+          : index === rows.length - 1
+            ? `left: ${100 - half}%; width: calc(${half}% + var(--space-3))`
+            : `left: ${x - half}%; width: ${2 * half}%`,
       acc,
       conf,
-      tip: `${label}, proof depth ${depth}, ${n} questions\nAccuracy ${acc.toFixed(1)}%\nMean confidence ${conf.toFixed(1)}%`,
+      tip: `${label}, depth ${depth}\nAccuracy ${acc.toFixed(0)}%\nConfidence ${conf.toFixed(0)}%${gapNote}`,
     };
   });
   const line = (key: "acc" | "conf") => points.map((p) => `${p.x.toFixed(2)},${(100 - y(p[key])).toFixed(2)}`).join(" ");
@@ -65,7 +76,7 @@ const panels = models.map(({ id, label }) => {
               <>
                 <span class="dc-dot dc-dot-acc" style={`left: ${p.x}%; bottom: ${y(p.acc)}%`} aria-hidden="true"></span>
                 <span class="dc-dot dc-dot-conf" style={`left: ${p.x}%; bottom: ${y(p.conf)}%`} aria-hidden="true"></span>
-                <span class="dc-hit" style={`left: ${p.x}%`} tabindex="0" data-tip={p.tip} aria-label={p.tip.replaceAll("\n", ", ")}></span>
+                <span class="dc-hit" style={p.hit} tabindex="0" data-tip={p.tip} aria-label={p.tip.replaceAll("\n", ", ")}></span>
               </>
             ))}
           </div>
@@ -111,7 +122,7 @@ const panels = models.map(({ id, label }) => {
   .dc-dot { position: absolute; margin: 0 0 -4px -4px; pointer-events: none; }
   .dc-dot-acc, .dc-key-acc { background: var(--fg); }
   .dc-dot-conf, .dc-key-conf { background: var(--fig-ground); box-shadow: inset 0 0 0 2px var(--accent); }
-  .dc-hit { position: absolute; top: 0; bottom: 0; width: 12%; margin-left: -6%; cursor: default; outline-offset: -2px; }
+  .dc-hit { position: absolute; top: 0; bottom: 0; cursor: default; outline-offset: -2px; }
   .dc-hit:hover, .dc-hit:focus-visible { background: var(--fig-zone); }
   .dc-x { grid-row: 2; grid-column: 2; position: relative; height: 1.25rem; margin: 0 var(--space-3) 0 var(--space-2); }
   .dc-x span { position: absolute; top: var(--space-1); transform: translateX(-50%); color: var(--dim); }

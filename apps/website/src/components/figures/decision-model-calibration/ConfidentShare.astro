@@ -42,7 +42,7 @@ const panels = benchmarks.map(({ id, label, note }) => {
         shareCount: `${count(confident.n)} of ${count(result.n)}`,
         wrongText: confident.num_wrong === 0 ? "0%" : percent(confident.error_rate, 1),
         wrongCount: `${count(confident.num_wrong)} of ${count(confident.n)}`,
-        tip: `${model.label}, ${label}${note}\n${count(confident.n)} of ${count(result.n)} answers at 95% or higher (${percent(confident.n / result.n, 0)})\n${count(confident.num_wrong)} of those wrong (${percent(confident.error_rate, 1)}), 95% interval ${percent(lo, 1)} to ${percent(hi, 1)}`,
+        tip: `${model.label}, ${label}\n${confident.num_wrong === 0 ? "0%" : percent(confident.error_rate, 1)} wrong when confident\n95% interval ${percent(lo, 1)} to ${percent(hi, 1)}`,
       };
     }),
   };

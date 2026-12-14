@@ -12,28 +12,21 @@ const groups = [
   {
     title: "Decision models",
     rows: [
-      { label: "Jev", run: variants.jev.jev, note: "Choices listed A then B" },
-      { label: "Gemini", run: variants.gemini.gemini, note: "Choices listed A then B" },
-      { label: "Luna", run: variants.luna.luna, note: "Choices listed A then B" },
-    ],
-  },
-  {
-    title: "Luna, with the request changed",
-    rows: [
-      { label: "Labels renamed X and Y", run: variants.luna["luna-xy"], note: "Luna, responses and labels renamed X and Y" },
-      { label: "Choice B listed first", run: variants.luna["luna-reversed"], note: "Luna, choice B listed before choice A, responses unchanged" },
+      { label: "Jev", run: variants.jev.jev },
+      { label: "Gemini", run: variants.gemini.gemini },
+      { label: "Luna", run: variants.luna.luna },
     ],
   },
   {
     title: "LLMs, high reasoning",
     rows: [
-      { label: "Opus 5.5", shape: shapes["opus-5.5, self-report run"], note: "Text prompt" },
-      { label: "Sol 6.1", shape: shapes["sol-6.1, self-report run"], note: "Text prompt" },
+      { label: "Opus 5.5", shape: shapes["opus-5.5, self-report run"] },
+      { label: "Sol 6.1", shape: shapes["sol-6.1, self-report run"] },
     ],
   },
 ].map(({ title, rows }) => ({
   title,
-  rows: rows.map(({ label, note, ...source }) => {
+  rows: rows.map(({ label, ...source }) => {
     const share = "run" in source ? source.run.share_first_response : source.shape.share_picking_first_response;
     const flipped = "run" in source ? source.run.pairs_flipping_with_order : source.shape.pairs_same_letter_in_both_orders;
     const value = 100 * share;
@@ -43,7 +36,7 @@ const groups = [
       // The part of the bar past 50% is the model's preference for whichever response came first.
       excess: Math.max(0, value - EVEN),
       display: `${Math.round(value)}%`,
-      tip: `${label}\n${note}\nPicked the first response in ${value.toFixed(1)}% of 1,240 answers\nChanged its verdict on ${flipped} of 620 pairs when the responses swapped`,
+      tip: `${label}\nVerdict flipped on ${flipped} of 620 pairs`,
     };
   }),
 }));
@@ -82,15 +75,14 @@ const groups = [
     </p>
   </div>
   <Fragment slot="caption">
-    Luna picked whichever response came first 74% of the time, and Gemini 60%. Every pair appears in both
-    orders, so a model with no preference lands at 50%, as Opus and Sol did. Renaming the labels didn't change
-    Luna's preference. Listing choice B before choice A, with the responses left in place, removed it. Hover
-    over or focus a bar for how many pairs changed verdict when the order swapped.
+    Every pair appears in both orders, so a model with no position bias lands at 50%, as Opus and Sol did. Luna
+    picked whichever response came first 74% of the time, and Gemini 60%. Jev leaned slightly the other way, at
+    46%. Hover over or focus a bar for how many pairs changed verdict when the order swapped.
   </Fragment>
 </Figure>
 
 <style>
-  .ao { --label-w: 10.5rem; --num-w: 2.6rem; display: grid; gap: var(--space-3); font-size: 13.5px; }
+  .ao { --label-w: 5.5rem; --num-w: 2.6rem; display: grid; gap: var(--space-3); font-size: 13.5px; }
   .ao p { margin: 0 0 var(--space-1); }
   .ao-row, .ao-axis { display: grid; grid-template-columns: var(--label-w) minmax(0, 1fr) var(--num-w); column-gap: var(--space-3); align-items: center; }
   .ao-rows { position: relative; }
@@ -119,7 +111,7 @@ const groups = [
   .ao-key-excess { background: var(--accent); }
   .ao-key i.ao-key-even { width: 0; height: 14px; border-radius: 0; border-left: 1px dashed var(--fg); }
   @media (max-width: 560px) {
-    .ao { --label-w: 7.5rem; --num-w: 2.4rem; font-size: 12.5px; }
+    .ao { --label-w: 4.5rem; --num-w: 2.4rem; font-size: 12.5px; }
     .ao-row, .ao-axis { column-gap: var(--space-2); }
     .ao-grid { inset: 0 calc(var(--num-w) + var(--space-2)) 0 calc(var(--label-w) + var(--space-2)); }
     .ao-ticks span:nth-child(even) { display: none; }
