@@ -1,5 +1,5 @@
 ---
-title: "Right 65% of the time, and still worse than a coin flip"
+title: "The mistakes accuracy can't see"
 description: "What perplexity is, why decision models give it to you for free, and how to read it when every question has a different number of answers."
 pubDate: 2026-12-14
 authors: [mora-vigo-malusardi]
@@ -18,13 +18,11 @@ import PerplexityByDataset from "../../components/figures/decision-models-perple
 import AccuracyVsConfidentWrong from "../../components/figures/decision-models-perplexity/AccuracyVsConfidentWrong.astro";
 import OptionsPerplexity from "../../components/figures/decision-models-perplexity/OptionsPerplexity.astro";
 
-We gave a model 1,000 yes/no questions about financial reports. It got 65% of them right. A coin would get 50%.
+Three decision models answered the same tens of thousands of questions. By accuracy they finished in a near tie, all within about two and a half points of one another. On that score you could pick any of them and call it a wash.
 
-But by the metric this article is about, the coin wins.
+It is not a wash. When these models were wrong, they were not wrong in the same way. One of them put more than 90% of its confidence on an answer that turned out incorrect two and a half times as often as another. Accuracy counts a confident mistake and a hesitant one as the same thing: one wrong answer. But if you act on the confident answers without checking them, that is exactly the difference that hurts.
 
-That is not a trick. The model was right more often than the coin, but when it was wrong it was *sure*. On 15% of the questions it put more than 90% of its confidence on the wrong answer. The coin is never sure of anything. If you were going to act on those confident answers without checking them, the coin would have hurt you less.
-
-Accuracy cannot see this. It counts a hesitant mistake and a confident mistake as the same thing: one wrong answer. The metric that does see it is **perplexity**, and it is decades old. What is new is that a whole class of models now hands it to you for free.
+Accuracy cannot see this. The metric that does see it is **perplexity**, and it is decades old. What is new is that a whole class of models now hands it to you for free.
 
 This article covers three things:
 
@@ -292,7 +290,7 @@ Remaining uncertainty is our proposal, not a standard metric. The only caveat is
 
 **For decision models, it is free.** The probabilities are the response. A labelled dataset, the public API and one line of code are all it takes.
 
-**It sees what accuracy cannot.** Models that are right about equally often can be very differently wrong. On DecisionBench, 2.5 points of accuracy hid more than twice as many confident mistakes, and on some HaluBench sources a model that beat a coin on accuracy lost to it on perplexity.
+**It sees what accuracy cannot.** Models that are right about equally often can be very differently wrong. On DecisionBench, 2.5 points of accuracy between the three models hid more than twice as many confident mistakes between the best and the worst.
 
 **It needs context.** An LLM always picks from the same vocabulary. A decision model picks from a new list on every question, so a perplexity on its own means nothing. Report it next to the blind guess, compare models on the same questions, and do not carry the number across datasets.
 
