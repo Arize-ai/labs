@@ -21,7 +21,7 @@ FLOORS = [1e-2, 1e-3, 1e-4]
 # The decision models under test, in a fixed display order.
 MODELS = ["gemini-decision-1", "jev-1.14.0", "gpt-6-luna"]
 
-# One file of saved answers per dataset. Answers live on Hugging Face, not in git.
+# One file of saved answers per dataset, kept in data/ (gitignored), not in git.
 RESULT_FILES = {
     "DecisionBench": "results.csv",
     "HaluBench": "results_halubench.csv",
@@ -41,9 +41,3 @@ CONFIDENCE_NAMES = ["50-60", "60-70", "70-80", "80-90", "90-95", "95-99", "99-10
 
 # An answer is "confident" at this probability or above.
 CONFIDENT = 0.9
-
-# Published model answers on Hugging Face. `make check` downloads these so it runs
-# without API keys. Fill RESULTS_SHA with the full commit after publishing the dataset.
-HF_DATASET = "arize-ai/labs-decision-models-perplexity"
-RESULTS_SHA = ""  # TODO: pin to the published commit SHA (see README.md).
-RESULTS_ZIP = "decision-models-perplexity-results.zip"

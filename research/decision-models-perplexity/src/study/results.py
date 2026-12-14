@@ -1,13 +1,12 @@
 """Make the saved model answers available to the analysis.
 
-``make check`` must run without API keys, so the answers come from the published
-Hugging Face dataset at a pinned commit, not from a fresh model run. Local answers
-in ``data/`` (for example, straight after ``make run``) are used as they are.
+``make check`` rebuilds the committed ``analysis/*.json`` from the saved answers
+in ``data/`` and byte-compares, so the numbers in the article are reproducible from
+this package. The raw answers are not redistributed here: generate them locally with
+``make run`` (which needs API keys), or drop the saved CSVs into ``data/`` yourself.
 """
 
-import zipfile
-
-from src.config import DATA_DIR, HF_DATASET, RESULT_FILES, RESULTS_SHA, RESULTS_ZIP
+from src.config import DATA_DIR, RESULT_FILES
 
 
 def _have_local_answers():
@@ -15,26 +14,10 @@ def _have_local_answers():
 
 
 def ensure_results():
-    """Return the directory holding the answers, downloading them if needed."""
+    """Return the directory holding the saved model answers."""
     if _have_local_answers():
         return DATA_DIR
-
-    if not RESULTS_SHA:
-        raise FileNotFoundError(
-            f"No answers in {DATA_DIR} and no pinned Hugging Face commit. "
-            "Set RESULTS_SHA in src/config.py to the published commit, or run "
-            "`make run` with API keys to generate the answers. See README.md."
-        )
-
-    from huggingface_hub import hf_hub_download
-
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    archive = hf_hub_download(
-        repo_id=HF_DATASET,
-        repo_type="dataset",
-        revision=RESULTS_SHA,
-        filename=RESULTS_ZIP,
+    raise FileNotFoundError(
+        f"No answers found in {DATA_DIR}. Run `make run` with API keys to generate "
+        "them, or copy the saved answer CSVs into that directory. See README.md."
     )
-    with zipfile.ZipFile(archive) as bundle:
-        bundle.extractall(DATA_DIR)
-    return DATA_DIR

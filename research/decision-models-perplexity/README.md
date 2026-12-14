@@ -12,8 +12,7 @@ and the metric definitions.
 
 ## Verify the results
 
-Install [uv](https://docs.astral.sh/uv/) and run the following from this directory.
-You don't need API keys.
+Install [uv](https://docs.astral.sh/uv/) and run the following from this directory:
 
 ```sh
 make check
@@ -22,12 +21,12 @@ make check
 The check lints the code, rebuilds `analysis/` from the saved model answers, and
 confirms it matches the committed JSON byte for byte.
 
-> **Status.** The answers are not yet published to Hugging Face, and `RESULTS_SHA`
-> in [`src/config.py`](src/config.py) is empty, so the check reads the answers from a
-> local `data/` directory (git-ignored). Once the answers are published, pin
-> `RESULTS_SHA` to the full commit SHA and the check will download them on its own,
-> keyless, in CI. JevBench is not included yet: the Jev run was cut off when the
-> TypeSafe credits ran out, and will be completed before the answers are published.
+> **Status.** The saved answers live in a local `data/` directory (git-ignored), so
+> `make check` needs that directory present. The raw answer CSVs are not redistributed
+> with this package: either generate them with `make run` (which needs API keys, see
+> below) or drop the saved CSVs into `data/`. The committed `analysis/` JSON is the
+> source of truth for every number in the article regardless. JevBench is not included
+> yet: the Jev run was cut off when the TypeSafe credits ran out.
 
 ## Run the models on the benchmark samples
 

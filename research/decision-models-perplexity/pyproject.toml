@@ -7,7 +7,6 @@ dependencies = [
   "openai>=3.26.0",
   "google-genai",
   "datasets",
-  "huggingface-hub",
   "pandas",
   "numpy",
   "tqdm",
