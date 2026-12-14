@@ -1,0 +1,52 @@
+---
+import comparison from "../../../../../../research/decision-models-perplexity/analysis/comparison.json";
+import Figure from "../../figure/Figure.astro";
+import ColumnChart from "../../figure/chart/ColumnChart.astro";
+
+const models = [
+  { id: "gemini-decision-1", label: "Gemini" },
+  { id: "jev-1.14.0", label: "Jev" },
+  { id: "gpt-6-luna", label: "Luna" },
+] as const;
+
+const data = comparison.DecisionBench;
+
+const accuracy = models.map(({ id, label }) => ({
+  label,
+  value: data[id].accuracy,
+  display: `${data[id].accuracy.toFixed(1)}%`,
+  tip: `${label}\nAccuracy ${data[id].accuracy}%`,
+}));
+
+const confidentWrong = models.map(({ id, label }) => ({
+  label,
+  value: data[id].confident_and_wrong,
+  display: `${data[id].confident_and_wrong.toFixed(1)}%`,
+  tip: `${label}\nConfident and wrong ${data[id].confident_and_wrong}% of all answers`,
+}));
+---
+
+<Figure title="Right about equally often, wrong very differently" width="wide">
+  <div class="avc">
+    <section>
+      <p class="eyebrow">Accuracy</p>
+      <ColumnChart bins={accuracy} max={100} yTicks={[0, 25, 50, 75, 100]} yFormat={(v) => `${v}%`} height={220} />
+    </section>
+    <section>
+      <p class="eyebrow">Confident and wrong</p>
+      <ColumnChart bins={confidentWrong} max={8} yTicks={[0, 2, 4, 6, 8]} yFormat={(v) => `${v}%`} height={220} />
+    </section>
+  </div>
+  <Fragment slot="caption">
+    DecisionBench, 22,297 questions. On the left, 2.5 points separate the most and least accurate model. On the
+    right, the share of answers each model gave at 0.9 confidence or higher that turned out wrong: Luna makes
+    more than two and a half times as many confident mistakes as Gemini. Accuracy counts a hesitant mistake and
+    a confident one the same; perplexity does not.
+  </Fragment>
+</Figure>
+
+<style>
+  .avc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); }
+  .avc .eyebrow { margin: 0 0 var(--space-3); }
+  @media (max-width: 560px) { .avc { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); } }
+</style>

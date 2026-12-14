@@ -10,8 +10,12 @@ draft: true
 
 {/* DRAFT. Numbers are rebuilt from research/decision-models-perplexity (DecisionBench and
     HaluBench). JevBench is pending the Jev rerun: when it lands, add it to the tables and to the
-    per-dataset figures (Figures 4, 6 and 10). Each FIGURE comment is a brief for the figure
-    component to be built; until then the `> **Figure N.**` lines stand in as placeholders. */}
+    per-dataset figures (Figures 4, 6 and 10). The remaining FIGURE comments are briefs for the
+    components still to be built; those `> **Figure N.**` lines stand in as placeholders. */}
+
+import PerplexityByDataset from "../../components/figures/decision-models-perplexity/PerplexityByDataset.astro";
+import AccuracyVsConfidentWrong from "../../components/figures/decision-models-perplexity/AccuracyVsConfidentWrong.astro";
+import ReliabilityCurves from "../../components/figures/decision-models-perplexity/ReliabilityCurves.astro";
 
 We gave a model 1,000 yes/no questions about financial reports. It got 65% of them right. A coin would get 50%.
 
@@ -172,16 +176,7 @@ A blind guesser scores 7.4 on DecisionBench, so knowing nothing there is like pi
 | `gpt-6-luna` | 1.91 |
 | blind guess | 7.42 |
 
-{/* FIGURE 4 — "Perplexity on each dataset" (the main results figure)
-    Type: two small panels side by side, one per dataset, horizontal bars.
-    Panel DecisionBench: gemini 1.647, jev 1.710, luna 1.911, with a dashed vertical line at
-    7.419 labelled "blind guess".
-    Panel HaluBench: gemini 1.361, luna 1.499, jev 1.510, dashed line at 2.0 "blind guess".
-    IMPORTANT: the two panels must NOT share an x axis, and should say so ("each panel has its
-    own scale"). Comparing bar lengths across panels is exactly the mistake section
-    "Rethinking perplexity" warns about. Start each axis at 1 (perfect), not 0. */}
-
-> **Figure 4.** Perplexity of each model, next to the blind guess. Lower is better and 1 is perfect. Each dataset has its own scale.
+<PerplexityByDataset />
 
 ### Accuracy says "about the same". Perplexity disagrees.
 
@@ -197,14 +192,7 @@ Here is the same comparison with accuracy next to it:
 
 By accuracy, 2.5 points separate the best model from the worst. You could call that a tie. By perplexity, the worst is 16% above the best. The gap does not come from how often the models are right. It comes from **how sure they are when they are wrong**. gpt-6-luna makes more than two and a half times as many confident mistakes as Gemini.
 
-{/* FIGURE 5 — "Accuracy hides the gap"
-    Type: two bar charts side by side for DecisionBench, same three models, same colours.
-    Left: accuracy (83.2, 82.7, 80.7). Use a 0–100 axis so the bars look nearly identical,
-    which is the honest picture.
-    Right: share of answers that are confident and wrong (2.7, 4.9, 7.0).
-    Caption idea: "Same height on the left. Not on the right." */}
-
-> **Figure 5.** The three models are right about equally often (left). They are not wrong in the same way (right).
+<AccuracyVsConfidentWrong />
 
 This matters the moment you use the probabilities, which is the whole point of a decision model. A common setup would be to act automatically when the model is above 0.9, send the rest to a person. The confident mistakes are exactly the ones that go through with nobody looking.
 
@@ -214,25 +202,7 @@ This matters the moment you use the probabilities, which is the whole point of a
 
 So we sort each model's answers into confidence bands and ask how often the answers in each band were actually correct. A perfectly calibrated model lands on the diagonal: its 70% answers are right 70% of the time.
 
-{/* FIGURE 6 — "When it says 90%, is it right 90% of the time?" (reliability diagram)
-    Type: reliability curve. X axis: the model's confidence (the probability it put on the option
-    it chose), 50% to 100%. Y axis: accuracy within that band, 50% to 100%. A dashed 45-degree
-    diagonal is perfect calibration; points below it are overconfident. One line per model, same
-    colours as the other figures. Two panels, DecisionBench and HaluBench, and here the panels MAY
-    share axes, because both are "accuracy versus confidence" (unlike the perplexity figures).
-    Plot each band at its midpoint on the x axis: 55, 65, 75, 85, 92.5, 97, 99.5.
-    DecisionBench (band -> accuracy %):
-      gemini: 52.1, 60.3, 67.7, 79.5, 87.7, 94.3, 98.2
-      jev:    48.3, 55.1, 62.7, 72.2, 78.6, 86.9, 96.3
-      luna:   44.5, 55.0, 64.1, 69.4, 75.0, 83.6, 94.0
-    HaluBench (band -> accuracy %):
-      gemini: 52.5, 54.7, 65.1, 76.4, 85.4, 95.0, 99.4
-      jev:    53.1, 55.5, 60.7, 67.5, 71.2, 84.0, 97.0
-      luna:   53.7, 59.8, 65.7, 76.2, 81.1, 88.4, 95.9
-    Optionally size each point by how many answers fell in the band (most mass is in the top two
-    bands). The message: Gemini hugs the diagonal; Jev and Luna sag below it. */}
-
-> **Figure 6.** Accuracy within each confidence band, against the diagonal of perfect calibration. Every line sits below the diagonal, so all three models are overconfident — but by very different amounts.
+<ReliabilityCurves />
 
 All three models are overconfident on DecisionBench: every point sits below the diagonal. What differs is how far. Gemini stays within a few points of the line the whole way up, so its probability is close to a true correctness rate. Jev and Luna sag well below it. When Gemini reports 90% to 95%, it is right 88% of the time; Jev is right 79% and Luna 75%. The gap is widest through the middle of the range, which is exactly where you would be tempted to set a threshold.
 
