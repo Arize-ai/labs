@@ -1,9 +1,16 @@
 ---
 import Figure from "../../figure/Figure.astro";
 
-// A schematic distribution over options. One bar is the correct answer.
-const dist = [22, 38, 64, 100, 54, 30, 18, 12];
-const correct = 3; // index of the tallest / correct bar
+// Left: a closed LLM's hidden distribution over its whole vocabulary (schematic, many bars).
+const vocab = [22, 38, 64, 100, 54, 30, 18, 12];
+
+// Right: a decision model's distribution over the four options from the earlier example.
+const options = [
+  { label: "log it", value: 82, correct: true },
+  { label: "phone alert", value: 10, correct: false },
+  { label: "wake resident", value: 5, correct: false },
+  { label: "floodlights on", value: 3, correct: false },
+];
 ---
 
 <Figure title="Where the probabilities live">
@@ -14,7 +21,7 @@ const correct = 3; // index of the tallest / correct bar
         <div class="wp-cloud">
           <span class="d-tag">hidden inside the API</span>
           <div class="wp-bars wp-hidden" aria-hidden="true">
-            {dist.map((h) => (
+            {vocab.map((h) => (
               <span class="wp-bar" style={`height: ${h}%`}></span>
             ))}
           </div>
@@ -32,19 +39,21 @@ const correct = 3; // index of the tallest / correct bar
         <div class="wp-cloud wp-open">
           <span class="d-tag">returned to you</span>
           <div class="wp-bars">
-            {dist.map((h, i) => (
-              <span class="wp-bar" data-correct={i === correct ? "" : undefined} style={`height: ${h}%`}></span>
+            {options.map((o) => (
+              <span class="wp-bar" data-correct={o.correct ? "" : undefined} style={`height: ${o.value}%`}></span>
             ))}
           </div>
         </div>
         <span class="wp-arrow" aria-hidden="true"></span>
-        <div class="wp-out wp-dist" aria-label="the full distribution, highlighting the correct option">
-          <div class="wp-bars">
-            {dist.map((h, i) => (
-              <span class="wp-bar" data-correct={i === correct ? "" : undefined} style={`height: ${h}%`}></span>
+        <div class="wp-out wp-dist" aria-label="a probability for each option, highlighting the correct one">
+          <div class="wp-cols">
+            {options.map((o) => (
+              <div class="wp-col">
+                <span class="wp-coltrack"><span class="wp-colbar" data-correct={o.correct ? "" : undefined} style={`height: ${o.value}%`}></span></span>
+                <span class="wp-collabel" data-correct={o.correct ? "" : undefined}>{o.label}</span>
+              </div>
             ))}
           </div>
-          <span class="wp-pin">p(correct)</span>
         </div>
       </div>
       <p class="wp-note">You get a probability for every option. That is all perplexity needs.</p>
@@ -75,8 +84,14 @@ const correct = 3; // index of the tallest / correct bar
   .wp-arrow::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 6px; height: 6px; border-right: 1px solid var(--fig-line-strong); border-bottom: 1px solid var(--fig-line-strong); transform: translateX(-50%) rotate(45deg); }
   .wp-out { width: 100%; }
   .wp-token { border: 1px solid var(--fig-line-strong); border-radius: var(--radius-sm, 4px); background: var(--bg); padding: var(--space-2) var(--space-4); text-align: center; font-size: 13px; color: var(--fg); }
-  .wp-dist { position: relative; border: 1px solid var(--rule); border-radius: var(--radius-sm, 4px); background: var(--bg); padding: var(--space-3); }
-  .wp-pin { position: absolute; right: var(--space-3); top: var(--space-2); font-size: 10px; color: var(--accent); font-weight: 600; }
+  .wp-dist { border: 1px solid var(--rule); border-radius: var(--radius-sm, 4px); background: var(--bg); padding: var(--space-3); }
+  .wp-cols { display: flex; align-items: flex-end; gap: var(--space-2); }
+  .wp-col { flex: 1; display: grid; justify-items: center; gap: 4px; min-width: 0; }
+  .wp-coltrack { width: 100%; height: 52px; display: flex; align-items: flex-end; }
+  .wp-colbar { width: 100%; background: var(--fig-line-strong); border-radius: 2px 2px 0 0; }
+  .wp-colbar[data-correct] { background: var(--accent); }
+  .wp-collabel { font-size: 10px; line-height: 1.15; color: var(--soft); text-align: center; hyphens: auto; }
+  .wp-collabel[data-correct] { color: var(--accent); font-weight: 600; }
   .wp-note { font-size: 12px; color: var(--soft); margin: 0; }
   @media (max-width: 560px) { .wp { grid-template-columns: minmax(0, 1fr); } }
 </style>
