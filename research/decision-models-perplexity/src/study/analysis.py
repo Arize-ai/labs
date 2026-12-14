@@ -21,7 +21,7 @@ from src.config import (
     OPTION_NAMES,
     RESULT_FILES,
 )
-from src.stats import perplexity, remaining_uncertainty
+from src.stats import perplexity, remaining_uncertainty, wilson_interval
 
 NUMERIC = ["p_gold", "correct", "confidence", "n_options"]
 
@@ -147,11 +147,15 @@ def _reliability(results, datasets):
             bands = []
             for name, lo, hi in zip(CONFIDENCE_NAMES, CONFIDENCE_EDGES[:-1], CONFIDENCE_EDGES[1:]):
                 band = g[(g["confidence"] >= lo) & (g["confidence"] < hi)]
+                if len(band):
+                    ci_lo, ci_hi = wilson_interval(int(band["correct"].sum()), len(band))
                 bands.append(
                     {
                         "band": name,
                         "n": int(len(band)),
                         "accuracy": round(band["correct"].mean() * 100, 1) if len(band) else None,
+                        "mean_confidence": round(band["confidence"].mean() * 100, 1) if len(band) else None,
+                        "ci95": [round(ci_lo * 100, 1), round(ci_hi * 100, 1)] if len(band) else None,
                     }
                 )
             confident = g[g["confidence"] >= 0.95]

@@ -5,37 +5,72 @@
         {
           "band": "50-60",
           "n": 1523,
-          "accuracy": 52.1
+          "accuracy": 52.1,
+          "mean_confidence": 54.9,
+          "ci95": [
+            49.6,
+            54.6
+          ]
         },
         {
           "band": "60-70",
           "n": 1541,
-          "accuracy": 60.3
+          "accuracy": 60.3,
+          "mean_confidence": 65.1,
+          "ci95": [
+            57.8,
+            62.7
+          ]
         },
         {
           "band": "70-80",
           "n": 1636,
-          "accuracy": 67.7
+          "accuracy": 67.7,
+          "mean_confidence": 75.1,
+          "ci95": [
+            65.4,
+            69.9
+          ]
         },
         {
           "band": "80-90",
           "n": 2144,
-          "accuracy": 79.5
+          "accuracy": 79.5,
+          "mean_confidence": 85.2,
+          "ci95": [
+            77.8,
+            81.2
+          ]
         },
         {
           "band": "90-95",
           "n": 1838,
-          "accuracy": 87.7
+          "accuracy": 87.7,
+          "mean_confidence": 92.7,
+          "ci95": [
+            86.1,
+            89.1
+          ]
         },
         {
           "band": "95-99",
           "n": 3835,
-          "accuracy": 94.3
+          "accuracy": 94.3,
+          "mean_confidence": 97.5,
+          "ci95": [
+            93.5,
+            95.0
+          ]
         },
         {
           "band": "99-100",
           "n": 8437,
-          "accuracy": 98.2
+          "accuracy": 98.2,
+          "mean_confidence": 99.8,
+          "ci95": [
+            97.9,
+            98.4
+          ]
         }
       ],
       "at_least_95": {
@@ -48,37 +83,72 @@
         {
           "band": "50-60",
           "n": 1278,
-          "accuracy": 48.3
+          "accuracy": 48.3,
+          "mean_confidence": 54.4,
+          "ci95": [
+            45.5,
+            51.0
+          ]
         },
         {
           "band": "60-70",
           "n": 1248,
-          "accuracy": 55.1
+          "accuracy": 55.1,
+          "mean_confidence": 64.5,
+          "ci95": [
+            52.4,
+            57.9
+          ]
         },
         {
           "band": "70-80",
           "n": 1313,
-          "accuracy": 62.7
+          "accuracy": 62.7,
+          "mean_confidence": 74.5,
+          "ci95": [
+            60.0,
+            65.3
+          ]
         },
         {
           "band": "80-90",
           "n": 1939,
-          "accuracy": 72.2
+          "accuracy": 72.2,
+          "mean_confidence": 84.9,
+          "ci95": [
+            70.1,
+            74.1
+          ]
         },
         {
           "band": "90-95",
           "n": 1578,
-          "accuracy": 78.6
+          "accuracy": 78.6,
+          "mean_confidence": 92.2,
+          "ci95": [
+            76.6,
+            80.6
+          ]
         },
         {
           "band": "95-99",
           "n": 2519,
-          "accuracy": 86.9
+          "accuracy": 86.9,
+          "mean_confidence": 96.7,
+          "ci95": [
+            85.5,
+            88.2
+          ]
         },
         {
           "band": "99-100",
           "n": 11611,
-          "accuracy": 96.3
+          "accuracy": 96.3,
+          "mean_confidence": 99.9,
+          "ci95": [
+            96.0,
+            96.7
+          ]
         }
       ],
       "at_least_95": {
@@ -91,37 +161,72 @@
         {
           "band": "50-60",
           "n": 1199,
-          "accuracy": 44.5
+          "accuracy": 44.5,
+          "mean_confidence": 54.6,
+          "ci95": [
+            41.7,
+            47.4
+          ]
         },
         {
           "band": "60-70",
           "n": 1221,
-          "accuracy": 55.0
+          "accuracy": 55.0,
+          "mean_confidence": 64.6,
+          "ci95": [
+            52.2,
+            57.8
+          ]
         },
         {
           "band": "70-80",
           "n": 1341,
-          "accuracy": 64.1
+          "accuracy": 64.1,
+          "mean_confidence": 74.5,
+          "ci95": [
+            61.5,
+            66.7
+          ]
         },
         {
           "band": "80-90",
           "n": 1878,
-          "accuracy": 69.4
+          "accuracy": 69.4,
+          "mean_confidence": 84.8,
+          "ci95": [
+            67.3,
+            71.4
+          ]
         },
         {
           "band": "90-95",
           "n": 1556,
-          "accuracy": 75.0
+          "accuracy": 75.0,
+          "mean_confidence": 92.2,
+          "ci95": [
+            72.8,
+            77.1
+          ]
         },
         {
           "band": "95-99",
           "n": 3013,
-          "accuracy": 83.6
+          "accuracy": 83.6,
+          "mean_confidence": 96.9,
+          "ci95": [
+            82.2,
+            84.9
+          ]
         },
         {
           "band": "99-100",
           "n": 11284,
-          "accuracy": 94.0
+          "accuracy": 94.0,
+          "mean_confidence": 99.8,
+          "ci95": [
+            93.6,
+            94.4
+          ]
         }
       ],
       "at_least_95": {
@@ -136,37 +241,72 @@
         {
           "band": "50-60",
           "n": 674,
-          "accuracy": 52.5
+          "accuracy": 52.5,
+          "mean_confidence": 55.2,
+          "ci95": [
+            48.7,
+            56.3
+          ]
         },
         {
           "band": "60-70",
           "n": 764,
-          "accuracy": 54.7
+          "accuracy": 54.7,
+          "mean_confidence": 65.2,
+          "ci95": [
+            51.2,
+            58.2
+          ]
         },
         {
           "band": "70-80",
           "n": 1051,
-          "accuracy": 65.1
+          "accuracy": 65.1,
+          "mean_confidence": 75.3,
+          "ci95": [
+            62.1,
+            67.9
+          ]
         },
         {
           "band": "80-90",
           "n": 1829,
-          "accuracy": 76.4
+          "accuracy": 76.4,
+          "mean_confidence": 85.6,
+          "ci95": [
+            74.4,
+            78.3
+          ]
         },
         {
           "band": "90-95",
           "n": 1833,
-          "accuracy": 85.4
+          "accuracy": 85.4,
+          "mean_confidence": 92.8,
+          "ci95": [
+            83.7,
+            86.9
+          ]
         },
         {
           "band": "95-99",
           "n": 4463,
-          "accuracy": 95.0
+          "accuracy": 95.0,
+          "mean_confidence": 97.6,
+          "ci95": [
+            94.3,
+            95.6
+          ]
         },
         {
           "band": "99-100",
           "n": 4286,
-          "accuracy": 99.4
+          "accuracy": 99.4,
+          "mean_confidence": 99.5,
+          "ci95": [
+            99.1,
+            99.6
+          ]
         }
       ],
       "at_least_95": {
@@ -179,37 +319,72 @@
         {
           "band": "50-60",
           "n": 731,
-          "accuracy": 53.1
+          "accuracy": 53.1,
+          "mean_confidence": 54.9,
+          "ci95": [
+            49.5,
+            56.7
+          ]
         },
         {
           "band": "60-70",
           "n": 809,
-          "accuracy": 55.5
+          "accuracy": 55.5,
+          "mean_confidence": 64.6,
+          "ci95": [
+            52.1,
+            58.9
+          ]
         },
         {
           "band": "70-80",
           "n": 1048,
-          "accuracy": 60.7
+          "accuracy": 60.7,
+          "mean_confidence": 74.6,
+          "ci95": [
+            57.7,
+            63.6
+          ]
         },
         {
           "band": "80-90",
           "n": 1593,
-          "accuracy": 67.5
+          "accuracy": 67.5,
+          "mean_confidence": 84.9,
+          "ci95": [
+            65.1,
+            69.7
+          ]
         },
         {
           "band": "90-95",
           "n": 1240,
-          "accuracy": 71.2
+          "accuracy": 71.2,
+          "mean_confidence": 92.2,
+          "ci95": [
+            68.6,
+            73.7
+          ]
         },
         {
           "band": "95-99",
           "n": 1930,
-          "accuracy": 84.0
+          "accuracy": 84.0,
+          "mean_confidence": 96.8,
+          "ci95": [
+            82.3,
+            85.6
+          ]
         },
         {
           "band": "99-100",
           "n": 7549,
-          "accuracy": 97.0
+          "accuracy": 97.0,
+          "mean_confidence": 99.8,
+          "ci95": [
+            96.6,
+            97.4
+          ]
         }
       ],
       "at_least_95": {
@@ -222,37 +397,72 @@
         {
           "band": "50-60",
           "n": 1134,
-          "accuracy": 53.7
+          "accuracy": 53.7,
+          "mean_confidence": 54.8,
+          "ci95": [
+            50.8,
+            56.6
+          ]
         },
         {
           "band": "60-70",
           "n": 1096,
-          "accuracy": 59.8
+          "accuracy": 59.8,
+          "mean_confidence": 64.2,
+          "ci95": [
+            56.8,
+            62.6
+          ]
         },
         {
           "band": "70-80",
           "n": 1104,
-          "accuracy": 65.7
+          "accuracy": 65.7,
+          "mean_confidence": 74.6,
+          "ci95": [
+            62.8,
+            68.4
+          ]
         },
         {
           "band": "80-90",
           "n": 1426,
-          "accuracy": 76.2
+          "accuracy": 76.2,
+          "mean_confidence": 84.9,
+          "ci95": [
+            73.9,
+            78.3
+          ]
         },
         {
           "band": "90-95",
           "n": 1199,
-          "accuracy": 81.1
+          "accuracy": 81.1,
+          "mean_confidence": 92.3,
+          "ci95": [
+            78.8,
+            83.2
+          ]
         },
         {
           "band": "95-99",
           "n": 2500,
-          "accuracy": 88.4
+          "accuracy": 88.4,
+          "mean_confidence": 96.9,
+          "ci95": [
+            87.1,
+            89.6
+          ]
         },
         {
           "band": "99-100",
           "n": 6441,
-          "accuracy": 95.9
+          "accuracy": 95.9,
+          "mean_confidence": 99.6,
+          "ci95": [
+            95.4,
+            96.4
+          ]
         }
       ],
       "at_least_95": {
