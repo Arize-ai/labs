@@ -49,7 +49,7 @@ const panels = benchmarks.map(({ id, label, note }) => {
   <div class="cs">
     <div class="cs-head" aria-hidden="true">
       <span></span>
-      <span>Answers at 95% probability or higher, as a share of all answers</span>
+      <span>Answers at 95% confidence or higher, as a share of all answers</span>
       <span class="cs-right">Confident</span>
       <span class="cs-right">Of those, wrong</span>
     </div>
@@ -84,9 +84,9 @@ const panels = benchmarks.map(({ id, label, note }) => {
     </p>
   </div>
   <Fragment slot="caption">
-    Each bar is the share of a model's answers that it gave at 95% probability or higher, and the orange portion
+    Each bar is the share of a model's answers that it gave at 95% confidence or higher, and the orange portion
     of the bar is the part of those that were wrong. The numbers beside each bar show the percentages and
-    counts. Probability here is the raw probability the model put on its answer, not the separate confidence
+    counts. Confidence here is the probability the model put on its answer, not the separate confidence
     field that some of the APIs also return. HaluBench results are reported with the 202 disputed items removed.
     Hover over or focus a row for the 95% confidence interval.
   </Fragment>

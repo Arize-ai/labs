@@ -107,12 +107,11 @@ const panels = benchmarks.map(({ id, label, detail }) => ({
     <span><i class="rel-key-dash" aria-hidden="true"></i>Perfectly calibrated</span>
   </p>
   <Fragment slot="caption">
-    Each panel plots accuracy against confidence on one benchmark. Each point is a bin of answers with similar
-    confidence, 10 points wide up to 90% and narrower above, and the vertical lines are 95% confidence intervals.
-    On the dashed diagonal, accuracy equals confidence, so the closer a curve sits to it, the better calibrated the
-    model. Points below the diagonal are overconfident. Calibration error is the average gap between confidence
-    and accuracy, in points, and lower is better. The baseline is the error a perfectly calibrated model would
-    still show by chance. Hover over or focus a point for its confidence, accuracy, and number of answers.
+    Each panel plots accuracy against mean confidence for bins of answers on one benchmark. The plot uses
+    narrower bins at the high end. Vertical lines mark 95% confidence intervals. On the dashed diagonal,
+    accuracy equals confidence. Points below it are overconfident. The calibration error above each panel uses
+    10 equal-width bins and is reported in percentage points. The baseline shows the error expected from chance
+    alone. Hover over or focus a point for its confidence, accuracy, and number of answers.
   </Fragment>
 </Figure>
 

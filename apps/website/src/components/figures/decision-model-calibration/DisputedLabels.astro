@@ -28,7 +28,7 @@ const panels = models.map((model) => ({
       hi: 100 * hi,
       display: `${wrong} of ${count(n)}`,
       tone: "tone" in model ? model.tone : ("muted" as const),
-      tip: `${model.label}, ${sample.label.toLowerCase()}\n${wrong} wrong of ${count(n)} answers at 95% or higher (${value.toFixed(1)}%)\n95% interval ${(100 * lo).toFixed(1)}% to ${(100 * hi).toFixed(1)}%`,
+      tip: `${model.label}, ${sample.label.toLowerCase()}\n${wrong} wrong of ${count(n)} answers at 95% confidence or higher (${value.toFixed(1)}%)\n95% interval ${(100 * lo).toFixed(1)}% to ${(100 * hi).toFixed(1)}%`,
     };
   }),
 }));
