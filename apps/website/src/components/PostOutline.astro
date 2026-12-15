@@ -1,19 +1,20 @@
 ---
 /**
  * A post's outline: its sections as a numbered list of links, at the top of
- * the post. Beside the list goes the post's generated cover art, when it has
- * some; otherwise the list runs in two columns in the reading column. Set
- * `outline: true` in a post's frontmatter. See DESIGN.md, "Outline".
+ * the post. Beside the list goes the post's generated cover art, when the
+ * post opens with `header: below`; otherwise the list runs in two columns in
+ * the reading column. Set `outline: true` in a post's frontmatter. See
+ * DESIGN.md, "Outline".
  */
 import type { MarkdownHeading } from "astro";
-import { coverArt, type ArtKind, type ViewBox } from "./art/cover-art";
+import { coverArt, type ViewBox } from "./art/cover-art";
 import { outlineOf } from "../lib/content";
 
 export interface Props {
   /** The post's headings, from `render(post)`. */
   headings: MarkdownHeading[];
-  /** The cover art to print beside the list: the post id and its `art` kind. */
-  art?: { seed: string; kind?: ArtKind };
+  /** The cover art to print beside the list: the post's art seed and its `art` name. */
+  art?: { seed: string; kind?: string };
 }
 const { headings, art } = Astro.props;
 const sections = outlineOf(headings);

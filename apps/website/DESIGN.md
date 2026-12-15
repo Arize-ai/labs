@@ -62,15 +62,38 @@ In order, top to bottom:
 Spacing is fixed by the component: `--space-9` above the title and
 `--space-7` below the block (`--space-7` and `--space-6` under 720px).
 
+**Posts with generated cover art** choose how they open with `header` in
+frontmatter. Posts with a cover image or a video always keep the plain title
+block in the reading column, with the image or video under it.
+
+- `beside` (the default) opens like the post's social card, with
+  [`PostHero`](./src/components/PostHero.astro): the same title block in
+  the left of the content column, and the cover art printed large on the
+  right. The art's dot ground runs the full width of the window, entering
+  from the left edge, with a hard top edge against the nav, and fades out
+  past the hero into the start of the body. The meta line sits under the
+  intro, as in the plain title block, but in the reading column. As the
+  page scrolls, the art, the title and the meta line fade away together
+  (not with reduced motion). Under 840px the art becomes a full-width band
+  above the title block.
+- `below` keeps the plain title block in the reading column, and the art
+  follows it as the post's first content, where a cover image would sit:
+  the full content width, in the social card's 40:21 shape, framed by the
+  card's corner ticks rather than a border.
+- `text` is the plain title block alone. The post's card in lists and its
+  social card still carry the art.
+
+To compare the three on any post, run `astro dev` and open
+`/dev/post-headers`.
+
 **Outline.** A long post can open with an outline,
 [`PostOutline`](./src/components/PostOutline.astro): set `outline: true` in
 its frontmatter. Under the title block, between two rules, "In this post"
 and the post's `##` headings as numbered links, without an Appendix or
-References section. A post with generated cover art shows it beside the
-list, from the reading column's right to the content column's edge, fading
-in with no frame, so the art isn't repeated as an image in the body. A post
-with a `cover` image or a video, and any post under 900px, gets the list
-alone, in two columns (one under 560px).
+References section. With `header: below`, the art sits beside the list
+rather than above it, from the reading column's right to the content
+column's edge, fading in with no frame. With any other header, and under
+900px, the post gets the list alone, in two columns (one under 560px).
 
 ## Long-form content (`.prose`)
 

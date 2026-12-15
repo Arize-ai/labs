@@ -11,7 +11,7 @@
  */
 import { getEntries, getEntry } from "astro:content";
 import { stripBase, withBase } from "../url";
-import { getPosts, getTeam, readingMinutes, type Member, type Post } from "../content";
+import { getPosts, getTeam, postArtSeed, readingMinutes, type Member, type Post } from "../content";
 import { site } from "../../site.config";
 import { OG_HEIGHT, OG_WIDTH, cardFormat, type Card } from "./render";
 
@@ -77,7 +77,7 @@ function generated(key: string, panel: Card["panel"], alt: string): SocialImage 
 
 function postPanel(post: Post): Card["panel"] {
   const { cover, art, video } = post.data;
-  return video ? { image: video.poster, video: video.duration } : cover ? { image: cover } : { art, seed: post.id };
+  return video ? { image: video.poster, video: video.duration } : cover ? { image: cover } : { art, seed: postArtSeed(post) };
 }
 
 function memberPanel(member: Member): Card["panel"] {

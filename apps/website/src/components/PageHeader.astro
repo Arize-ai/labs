@@ -25,7 +25,7 @@ const { heading, intro, eyebrow, width = "content" } = Astro.props;
   {eyebrow && <p class="eyebrow">{eyebrow}</p>}
   <h1>{heading}</h1>
   {intro && <p class="intro">{intro}</p>}
-  {Astro.slots.has("meta") && <div class="meta eyebrow"><slot name="meta" /></div>}
+  {Astro.slots.has("meta") && <div class="meta meta-line eyebrow"><slot name="meta" /></div>}
   <slot />
 </header>
 
@@ -37,9 +37,7 @@ const { heading, intro, eyebrow, width = "content" } = Astro.props;
      column it spans the column. */
   .intro { max-width: 52ch; margin-top: var(--space-4); color: var(--soft); font-size: var(--text-intro); line-height: 1.45; }
   .reading-column .intro { max-width: none; }
-  /* One line of mono caps; items wrap on narrow screens. */
-  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-6); margin: var(--space-6) 0 0; }
-  .meta :global(a) { color: inherit; }
+  .meta { margin: var(--space-6) 0 0; }
 
   @media (max-width: 720px) {
     .page-header { padding: var(--space-7) 0 var(--space-6); }
