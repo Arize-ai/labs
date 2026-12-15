@@ -183,6 +183,8 @@ img[data-lb-active] { visibility: hidden; }
 .lb .lb-slide > .lb-live { max-width: none; margin: auto; }
 .lb .lb-live > .fig-frame { box-shadow: var(--lb-shadow); }
 .lb .lb-live > figcaption, .lb .lb-live > .lb-expand, .lb .lb-live [data-fig-expand] { display: none; }
+/* While the viewer tries widths for a live item, nothing in it may be mid-transition. */
+.lb .lb-fitting, .lb .lb-fitting *, .lb .lb-fitting *::before, .lb .lb-fitting *::after { transition-property: none !important; }
 /* Full screen is the overview: diagrams fit rather than scroll (pinch to zoom on a phone). */
 .lb .d-svg { min-width: 0; }
 

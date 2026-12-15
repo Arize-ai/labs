@@ -1,0 +1,83 @@
+---
+import reliability from "../../../../../../research/decision-model-calibration/analysis/reliability.json";
+import Figure from "../../figure/Figure.astro";
+import BarTable from "./BarTable.astro";
+
+const benchmarks = [
+  { id: "proofwriter", label: "ProofWriter" },
+  { id: "judgebench", label: "JudgeBench" },
+  { id: "halubench", label: "HaluBench" },
+] as const;
+
+const configurations = [
+  { id: "luna", label: "Decisions API" },
+  { id: "luna-llm-none", label: "LLM, reasoning off" },
+  { id: "luna-llm", label: "LLM, high reasoning" },
+] as const;
+
+const count = (value: number) => value.toLocaleString("en-US");
+// Tile color: accuracy from FLOOR (no tint) to 100% (full tint), the same scale as the accuracy figure.
+const FLOOR = 0.6;
+const tint = (accuracy: number) => Math.round((Math.max(accuracy - FLOOR, 0) / (1 - FLOOR)) * 60);
+
+const sections = [
+  {
+    title: "Accuracy",
+    heat: true,
+    rows: configurations.map(({ id, label }) => ({
+      label,
+      cells: benchmarks.map((benchmark) => {
+        const { accuracy, n } = reliability.samples[benchmark.id].models[id];
+        return {
+          value: 100 * accuracy,
+          tint: tint(accuracy),
+          display: `${(100 * accuracy).toFixed(0)}%`,
+          tip: `${label}, ${benchmark.label}\n${count(Math.round(accuracy * n))} of ${count(n)} right`,
+        };
+      }),
+    })),
+  },
+  {
+    title: "Answers at 95% confidence or higher, as a share of all answers",
+    rows: configurations.map(({ id, label }) => ({
+      label,
+      cells: benchmarks.map((benchmark) => {
+        const run = reliability.samples[benchmark.id].models[id];
+        const { n: confident, num_wrong: wrong } = run.at_or_above["0.95"];
+        return {
+          // Bar length: confident answers as a share of all answers. Solid end: the wrong ones, on the same scale.
+          value: (100 * confident) / run.n,
+          part: (100 * wrong) / run.n,
+          display: `${((100 * confident) / run.n).toFixed(0)}%`,
+          tip: `${label}, ${benchmark.label}\n${count(wrong)} of ${count(confident)} confident answers wrong (${((100 * wrong) / confident).toFixed(1)}%)`,
+        };
+      }),
+    })),
+  },
+];
+---
+
+<Figure title="Luna through the Decisions API and as an LLM">
+  <BarTable columns={benchmarks.map(({ label }) => label)} sections={sections} />
+  <p class="luna-key">
+    <span>Less accurate<i class="luna-key-heat" aria-hidden="true"></i>More accurate</span>
+    <span><i class="luna-key-bar" aria-hidden="true"></i>Confident answers</span>
+    <span><i class="luna-key-wrong" aria-hidden="true"></i>Confident and wrong</span>
+  </p>
+  <Fragment slot="caption">
+    The top rows are the accuracy of each Luna configuration on each benchmark, and the deeper the orange, the
+    more accurate. Each bar below is the share of answers given at 95% confidence or higher, and the orange
+    portion of the bar is the part of those that were wrong. The Decisions API returns a label probability, and
+    the LLM reports its own confidence. HaluBench counts all 2,580 items. Hover over or focus a cell for its
+    counts.
+  </Fragment>
+</Figure>
+
+<style>
+  .luna-key { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: var(--space-4) 0 0; font-size: 13px; color: var(--soft); }
+  .luna-key span { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .luna-key i { display: inline-block; width: 18px; height: 10px; border-radius: 0 2px 2px 0; }
+  .luna-key-bar { background: radial-gradient(circle, var(--fig-texture) 0.9px, transparent 1.2px) 0 0 / 3px 3px; box-shadow: inset 0 0 0 1px var(--fig-line-strong); }
+  .luna-key-wrong { background: var(--accent); }
+  .luna-key i.luna-key-heat { width: 72px; border-radius: 0; background: linear-gradient(to right, var(--fig-zone-solid), color-mix(in srgb, var(--accent) 60%, var(--fig-zone-solid))); }
+</style>

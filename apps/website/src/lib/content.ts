@@ -35,9 +35,23 @@ export async function getTags(): Promise<{ name: string; slug: string; count: nu
   return [...counts.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }
 
-/** Reading time at about 230 words a minute, from the raw Markdown body. */
-export const readingMinutes = (post: Post) =>
-  Math.max(1, Math.round((post.body ?? "").split(/\s+/).filter(Boolean).length / 230));
+/**
+ * Reading time at about 230 words a minute, rounded down. Counts only the
+ * prose a reader sees: an appendix or reference list at the end of a post,
+ * MDX imports, component tags and link URLs are left out.
+ */
+export const readingMinutes = (post: Post) => {
+  const prose = (post.body ?? "")
+    .split(/^##\s+(?:Appendix|References)\b/m)[0]
+    .replace(/^(?:import|export)\s.*$/gm, "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\]\([^)]*\)/g, "]");
+  return Math.max(1, Math.floor(prose.split(/\s+/).filter(Boolean).length / 230));
+};
+
+/** The sections a post's outline lists: its `##` headings, without an appendix or reference list. */
+export const outlineOf = <H extends { depth: number; text: string }>(headings: H[]) =>
+  headings.filter((h) => h.depth === 2 && !/^(?:Appendix|References)\b/.test(h.text));
 
 /** The seed a post's generated art is drawn with. */
 export const postArtSeed = (post: Post) => post.data.artSeed ?? post.id;

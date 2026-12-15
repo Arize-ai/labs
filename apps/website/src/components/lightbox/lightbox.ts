@@ -1,3 +1,5 @@
+import { icon } from "./icons";
+
 /**
  * Full screen viewer for the images and figures on a page.
  *
@@ -62,6 +64,8 @@ interface Slide {
   /** Live items: puts the element back, and the placeholder holding its place. */
   restore?: () => void;
   ph?: HTMLElement;
+  /** Live items: the width it has on the page. */
+  natural?: number;
 }
 
 const DEFAULT_GROUP = "page";
@@ -88,13 +92,6 @@ function move(node: Node, parent: Node, before: Node | null = null) {
   parent.insertBefore(node, before);
 }
 
-const ICONS = {
-  expand: '<path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>',
-  close: '<path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
-  prev: '<path d="M10 3.5L5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>',
-  next: '<path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>',
-};
-const icon = (name: keyof typeof ICONS) => `<svg viewBox="0 0 16 16" aria-hidden="true">${ICONS[name]}</svg>`;
 
 /* ---- Items ------------------------------------------------------------ */
 
@@ -227,6 +224,11 @@ export function initLightbox(root: ParentNode = document) {
 }
 
 /* ---- Viewer ----------------------------------------------------------- */
+
+/** Live items in the viewer: how many widths to try, and how far they scale. */
+const LIVE_WIDTHS = 6;
+const LIVE_SCALE_MIN = 0.6;
+const LIVE_SCALE_MAX = 1.5;
 
 class Viewer {
   dialog!: HTMLDialogElement;
@@ -462,6 +464,7 @@ class Viewer {
       el,
       content: src,
       ph,
+      natural: r.width,
       restore: () => {
         src.classList.remove("lb-live");
         if (style === null) src.removeAttribute("style");
@@ -504,21 +507,40 @@ class Viewer {
       return;
     }
 
-    // Live content: height grows with width for diagrams (SVG) and barely for
-    // charts (HTML). Measure at two widths, solve for the width that fills the
-    // stage's height, and cap prose-width figures at the content column.
+    // Live content keeps its own layout and is scaled as a whole, so nothing
+    // in it is squeezed and all of it is on screen. Height grows with width
+    // for diagrams (SVG) and barely for charts (HTML), and a figure can lay
+    // out differently when it's wider, so try a few widths, from the one it
+    // has on the page up to the stage (the content column for prose-width
+    // figures), and keep the one that shows it largest.
     const el = slide.content;
     const capRaw = el.dataset.width === "prose" ? getComputedStyle(document.documentElement).getPropertyValue("--content-max") : "";
-    const cap = Math.min(w, parseFloat(capRaw) || Infinity);
-    el.style.width = `${cap}px`;
-    const h1 = el.offsetHeight;
-    if (h1 <= h) return;
-    el.style.width = `${cap / 2}px`;
-    const h2 = el.offsetHeight;
-    const slope = (h1 - h2) / (cap / 2);
-    const fixed = h1 - slope * cap;
-    const fitted = slope > 0.05 ? (h - fixed) / slope : cap;
-    el.style.width = `${Math.max(Math.min(cap, 320), Math.min(cap, fitted))}px`;
+    const natural = Math.min(slide.natural || w, w);
+    // A layout wider than the stage is fine when it's scaled down to fit.
+    const widest = Math.max(natural, parseFloat(capRaw) || w);
+    // With reduced motion, global.css gives every element a near-instant transition, and a layout
+    // that is still in transition measures as the old one. Switch them off while trying widths.
+    el.classList.add("lb-fitting");
+    el.style.zoom = "";
+    let best = { width: natural, scale: 1, score: 0 };
+    for (let k = 0; k < LIVE_WIDTHS; k++) {
+      const width = Math.round(natural + ((widest - natural) * k) / (LIVE_WIDTHS - 1));
+      el.style.width = `${width}px`;
+      const height = el.offsetHeight;
+      // A pixel short of the stage, so rounding never leaves a scrollbar.
+      const scale = Math.floor(Math.min(w / width, (h - 1) / height, LIVE_SCALE_MAX) * 1000) / 1000;
+      // Its area on screen, weighted by scale so that larger type wins over a
+      // wider layout of the same size.
+      const score = width * height * scale ** 3;
+      if (scale >= LIVE_SCALE_MIN && score > best.score * 1.01) best = { width, scale, score };
+      if (widest === natural) break;
+    }
+    // Too tall to read at any width (a long chart on a phone): keep it at the
+    // page's size and let the slide scroll.
+    el.style.width = `${best.width}px`;
+    if (Math.abs(best.scale - 1) > 0.01) el.style.zoom = String(best.scale);
+    void el.offsetHeight;
+    el.classList.remove("lb-fitting");
   }
 
   /* -- Navigation -- */
