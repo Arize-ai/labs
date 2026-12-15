@@ -83,6 +83,7 @@ const breakable = (name: string) => name.replace(/([a-z])([A-Z])/g, "$1<wbr>$2")
   .bt:not([data-end]) .bt-row { grid-template-columns: var(--label-w) repeat(var(--bt-cols), minmax(0, 1fr)); }
   .bt-head { min-height: 0; align-items: end; font-size: 12px; line-height: 1.3; color: var(--dim); }
   .bt-head .bt-end { color: var(--dim); font: inherit; }
+  .bt-col { text-align: center; }
   .bt-label { color: var(--fg); }
   .bt-cell { display: grid; grid-template-columns: minmax(0, 1fr) var(--num-w); column-gap: var(--space-2); align-items: center; height: 100%; outline-offset: -1px; }
   .bt-cell[data-tip]:hover, .bt-cell[data-tip]:focus-visible { background: var(--fig-zone); }
@@ -117,11 +118,10 @@ const breakable = (name: string) => name.replace(/([a-z])([A-Z])/g, "$1<wbr>$2")
     .bt { --label-w: 5.5rem; --num-w: 2.4rem; font-size: 12.5px; }
     .bt[data-end] { --end-w: 3.4rem; }
     .bt-row { column-gap: var(--space-2); }
-    .bt-cell { grid-template-columns: var(--num-w); justify-content: end; }
+    .bt-cell { grid-template-columns: var(--num-w); justify-content: center; }
     .bt-track { display: none; }
     .bt-row-heat { min-height: 34px; }
     .bt-cell.bt-heat { grid-template-columns: none; justify-content: stretch; font-size: 12.5px; }
     .bt-head { font-size: 11px; }
-    .bt-col { text-align: right; }
   }
 </style>

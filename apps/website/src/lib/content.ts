@@ -35,9 +35,14 @@ export async function getTags(): Promise<{ name: string; slug: string; count: nu
   return [...counts.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }
 
-/** Reading time at about 230 words a minute, from the raw Markdown body. */
-export const readingMinutes = (post: Post) =>
-  Math.max(1, Math.round((post.body ?? "").split(/\s+/).filter(Boolean).length / 230));
+/**
+ * Reading time at about 230 words a minute, from the raw Markdown body. An
+ * appendix or reference list at the end of a post is left out of the count.
+ */
+export const readingMinutes = (post: Post) => {
+  const main = (post.body ?? "").split(/^##\s+(?:Appendix|References)\b/m)[0];
+  return Math.max(1, Math.round(main.split(/\s+/).filter(Boolean).length / 230));
+};
 
 export const postUrl = (post: Post) => withBase(`/blog/${post.id}`);
 export const memberUrl = (member: Member | { id: string }) => withBase(`/team/${member.id}`);
