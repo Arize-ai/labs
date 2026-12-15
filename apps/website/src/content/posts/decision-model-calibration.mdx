@@ -150,13 +150,13 @@ It's important to check the probabilities on your own data and pick a cutoff tha
 
 Not to pick on Luna, but it was by far the weakest of the three if you want probabilities you can rely on. It was confidently wrong 8% to 17% of the time. Its probabilities were a better signal than the Luna LLM's self-reported confidence, but its answers were no more accurate than the LLM's with reasoning off. Gemini was the most consistently calibrated. It was the only model that stayed under the 5% "confidently wrong" limit on every benchmark, however I treated the disputed labels, but it was also the most cautious. Jev offered a good balance. It was the most accurate decision model on two of the three benchmarks and about as well calibrated as Gemini on both. It only slipped on HaluBench, where the result depends on how you treat the disputed labels.
 
-I still think it's a great idea to use a decision model as the first-pass judge in evaluation workflows, and Jev and Gemini are both good models for this. But I can't over-emphasize how important it is to check accuracy and probabilities on your own data first. These findings come from three benchmarks, and your mileage may vary a lot depending on your decision tasks.
+I still think it's a great idea to use a decision model as the first-pass judge in evaluation workflows, and I would consider using either Jev or Gemini. But I can't over-emphasize how important it is to check accuracy and probabilities on your own data first. These findings come from three benchmarks, and your mileage may vary a lot depending on your decision tasks.
 
 ## Appendix
 
 ### Calibration error
 
-Calibration error is the average absolute gap between mean confidence and accuracy across 10 equal-width bins, weighted by the number of answers in each bin and expressed in percentage points. The number in parentheses is the model's baseline, averaged over 2,000 simulations using its confidence scores. The baseline differs by model because each model spreads its confidences differently, so compare each score with its own baseline, not with another model's. The last column leaves out the 202 disputed items.
+Calibration error is the average absolute gap between mean confidence and accuracy across 10 equal-width bins, weighted by the number of answers in each bin and expressed in percentage points. The number in parentheses is the model's baseline, averaged over 2,000 simulations using its confidence scores. The baseline differs by model because each model spreads its confidences differently.
 
 | Model | ProofWriter | JudgeBench | HaluBench | HaluBench, disputed items excluded |
 | --- | ---: | ---: | ---: | ---: |
@@ -168,7 +168,7 @@ Calibration error is the average absolute gap between mean confidence and accura
 | Luna LLM, high reasoning | 1.7 (0.2) | 5.1 (0.9) | 14.8 (0.3) | 8.6 (0.3) |
 | Luna LLM, reasoning off | 31.8 (0.3) | 27.2 (0.8) | 23.8 (0.2) | 18.8 (0.2) |
 
-Opus and Sol define which items are disputed, so that column doesn't score them.
+Opus and Sol define which items are disputed, so those scores are excluded.
 
 ### Errors among answers at 95% confidence or higher
 
@@ -202,7 +202,7 @@ Estimates from the tokens each run used, at each provider's list prices in Novem
 
 ### Code and data
 
-The [study code](https://github.com/Arize-ai/labs/tree/875f8a27bdd49e71f7189464ee3759dfb45f13d3/research/decision-model-calibration) rebuilds every number in this post from the [published model answers](https://huggingface.co/datasets/arize-ai/labs-decision-model-calibration/tree/324c815183c8485b48dc9d1ac64669dfcba0c0e8) with `make check`, without API keys or benchmark text. I ran the models over three days in late November 2026. HaluBench ran in two batches, 600 items and then 1,980 more. The Luna LLM runs on the second batch came later, on December 10, and a repeat of Luna's Decisions API that day matched its November answers on all 1,980.
+The [study code](https://github.com/Arize-ai/labs/tree/875f8a27bdd49e71f7189464ee3759dfb45f13d3/research/decision-model-calibration) rebuilds every number in this post from the [published model answers](https://huggingface.co/datasets/arize-ai/labs-decision-model-calibration/tree/324c815183c8485b48dc9d1ac64669dfcba0c0e8) with `make check`, without API keys or benchmark text.
 
 ## References
 
