@@ -8,8 +8,7 @@ const models = [
   { id: "luna", label: "Luna" },
 ] as const;
 
-// HaluBench is scored without the 202 items whose label Opus and Sol both reject. The caption gives the
-// rates with them counted.
+// HaluBench is scored without the 202 items whose label Opus and Sol both reject.
 const benchmarks = [
   { id: "proofwriter", label: "ProofWriter", note: "" },
   { id: "judgebench", label: "JudgeBench", note: "" },
@@ -19,9 +18,6 @@ const benchmarks = [
 const count = (value: number) => value.toLocaleString("en-US");
 const percent = (value: number, digits: number) => `${(100 * value).toFixed(digits)}%`;
 const ticks = [0, 25, 50, 75, 100];
-
-const allItems = reliability.samples.halubench.models;
-const withDisputed = models.map(({ id, label }) => `${percent(allItems[id].at_or_above["0.95"].error_rate, 1)} for ${label}`);
 
 const panels = benchmarks.map(({ id, label, note }) => {
   const sample = reliability.samples[id].models;
@@ -42,7 +38,7 @@ const panels = benchmarks.map(({ id, label, note }) => {
         shareCount: `${count(confident.n)} of ${count(result.n)}`,
         wrongText: confident.num_wrong === 0 ? "0%" : percent(confident.error_rate, 1),
         wrongCount: `${count(confident.num_wrong)} of ${count(confident.n)}`,
-        tip: `${model.label}, ${label}\n${confident.num_wrong === 0 ? "0%" : percent(confident.error_rate, 1)} wrong when confident\n95% interval ${percent(lo, 1)} to ${percent(hi, 1)}`,
+        tip: `${model.label}, ${label}\nWrong share, 95% confidence interval: ${percent(lo, 1)} to ${percent(hi, 1)}`,
       };
     }),
   };
@@ -53,7 +49,7 @@ const panels = benchmarks.map(({ id, label, note }) => {
   <div class="cs">
     <div class="cs-head" aria-hidden="true">
       <span></span>
-      <span>Answers at 95% confidence or higher, as a share of all answers</span>
+      <span>Answers at 95% probability or higher, as a share of all answers</span>
       <span class="cs-right">Confident</span>
       <span class="cs-right">Of those, wrong</span>
     </div>
@@ -88,11 +84,11 @@ const panels = benchmarks.map(({ id, label, note }) => {
     </p>
   </div>
   <Fragment slot="caption">
-    Luna was wrong on 8% to 17% of its confident answers, and Jev and Gemini on 0% to 3%. Each bar is the share
-    of a model's answers that it gave at 95% confidence or higher, and the orange end of the bar is the part of
-    them that was wrong. The numbers beside each bar give the same two shares with their counts. HaluBench
-    leaves out the 202 items with disputed labels. With those counted, the error rates are {withDisputed[0]},
-    {withDisputed[1]}, and {withDisputed[2]}. Hover over or focus a row for the 95% interval.
+    Each bar is the share of a model's answers that it gave at 95% probability or higher, and the orange portion
+    of the bar is the part of those that were wrong. The numbers beside each bar show the percentages and
+    counts. Probability here is the raw probability the model put on its answer, not the separate confidence
+    field that some of the APIs also return. HaluBench results are reported with the 202 disputed items removed.
+    Hover over or focus a row for the 95% confidence interval.
   </Fragment>
 </Figure>
 

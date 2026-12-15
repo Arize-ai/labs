@@ -68,9 +68,9 @@ const panels = benchmarks.map(({ id, label, detail }) => ({
       <section class="rel-panel" aria-label={`${label}, ${detail}`}>
         <p class="eyebrow"><b>{label}</b>, {detail}</p>
         <p class="rel-error">
-          <span class="rel-error-title">Calibration error, in points</span>
+          <span class="rel-error-title">Calibration error</span>
           {series.map((s) => <span class="rel-error-item"><i data-tone={s.tone} aria-hidden="true"></i>{s.label}<b>{s.error}</b></span>)}
-          <span class="rel-error-base">Baseline if perfectly calibrated: {baseline(series)}</span>
+          <span class="rel-error-item rel-error-base">Baseline<b>{baseline(series)}</b></span>
         </p>
         <div class="rel-chart" role="group" aria-label={`Accuracy against confidence on ${label}, ${detail}`}>
           <div class="rel-y" aria-hidden="true">
@@ -104,21 +104,15 @@ const panels = benchmarks.map(({ id, label, detail }) => ({
   </div>
   <p class="rel-key">
     {models.map((m) => <span><i data-tone={m.tone} aria-hidden="true"></i>{m.label}</span>)}
-    <span><i class="rel-key-dash" aria-hidden="true"></i>Calibrated: accuracy equals confidence</span>
+    <span><i class="rel-key-dash" aria-hidden="true"></i>Perfectly calibrated</span>
   </p>
   <Fragment slot="caption">
-    Jev and Gemini stay close to the dashed diagonal on ProofWriter and JudgeBench. Luna sits below it on every
-    benchmark, so it was right less often than its confidence said. On HaluBench all three fall below the
-    diagonal, and by less once the 202 disputed items are left out. Each point is one confidence bin, placed at
-    its answers' mean confidence and accuracy. The bins are 10 points wide up to 90%, then 90% to 95%, 95% to 99%,
-    and 99% and up. Bins with fewer than 15 answers are left out. Vertical lines are 95% Wilson intervals.
-    The axes start at 25% because a model's confidence is the probability of its top label, which can't go below
-    50% with two labels or 33% with ProofWriter's three.
-    Calibration error is the average gap between confidence and accuracy over 10 equal-width bins, in
-    percentage points, and lower is better. The baseline is what a simulated model scores when it reports the
-    same confidences and is right exactly that often, because even a perfectly calibrated model scores above zero
-    on a finite sample. Hover over
-    or focus a point for its numbers.
+    Each panel plots accuracy against confidence on one benchmark. Each point is a bin of answers with similar
+    confidence, 10 points wide up to 90% and narrower above, and the vertical lines are 95% confidence intervals.
+    On the dashed diagonal, accuracy equals confidence, so the closer a curve sits to it, the better calibrated the
+    model. Points below the diagonal are overconfident. Calibration error is the average gap between confidence
+    and accuracy, in points, and lower is better. The baseline is the error a perfectly calibrated model would
+    still show by chance. Hover over or focus a point for its confidence, accuracy, and number of answers.
   </Fragment>
 </Figure>
 
@@ -173,7 +167,8 @@ const panels = benchmarks.map(({ id, label, detail }) => ({
   .rel-x span { position: absolute; top: var(--space-1); transform: translateX(-50%); color: var(--dim); white-space: nowrap; }
   .rel-x-title { grid-row: 3; grid-column: 2; font-size: 12px; color: var(--dim); text-align: right; margin-right: var(--space-2); }
   .rel-error { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: 13px; color: var(--soft); }
-  .rel-error-title, .rel-error-base { flex-basis: 100%; font-size: 12px; color: var(--dim); }
+  .rel-error-title { flex-basis: 100%; font-size: 12px; color: var(--dim); }
+  .rel-error-base, .rel-error .rel-error-base b { color: var(--dim); font-weight: 400; }
   .rel-error-item { display: inline-flex; align-items: center; gap: var(--space-2); }
   .rel-error i { display: inline-block; }
   .rel-error b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }

@@ -46,7 +46,7 @@ const panels = models.map(({ id, label }) => {
     points,
     acc: line("acc"),
     conf: line("conf"),
-    gap: `${gap > 0 ? "+" : gap < 0 ? "−" : ""}${Math.abs(gap)} pts`,
+    gap: gap === 0 ? "Confidence matches accuracy" : `${gap > 0 ? "Overconfident" : "Underconfident"} by ${Math.abs(gap)} pts`,
   };
 });
 ---
@@ -56,7 +56,7 @@ const panels = models.map(({ id, label }) => {
     {panels.map(({ id, label, points, acc, conf, gap }) => (
       <section class="dc-panel" aria-label={label}>
         <p class="eyebrow"><b>{label}</b></p>
-        <p class="dc-gap">Confidence minus accuracy, depth {HARD} and up: <b>{gap}</b></p>
+        <p class="dc-gap"><b>{gap}</b> at depth {HARD} and up</p>
         <div class="dc-chart">
           <div class="dc-y" aria-hidden="true">
             {ticks.map((t) => <span class="ch-num" style={`bottom: ${y(t)}%`}>{t}%</span>)}
@@ -107,7 +107,7 @@ const panels = models.map(({ id, label }) => {
   .dc-panel p { margin: 0; }
   .dc-panel .eyebrow b { color: var(--fg); font-weight: 600; }
   .dc-gap { font-size: 12px; line-height: 1.35; color: var(--dim); min-height: 2.7em; }
-  .dc-gap b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .dc-gap b { display: block; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
   .dc-chart { display: grid; grid-template-columns: 2.25rem 1fr; column-gap: var(--space-1); margin-top: var(--space-2); }
   .dc-y { grid-row: 1; grid-column: 1; position: relative; }
   .dc-y span { position: absolute; right: var(--space-1); transform: translateY(50%); color: var(--dim); }
