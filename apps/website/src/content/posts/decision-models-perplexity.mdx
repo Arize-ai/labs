@@ -137,7 +137,20 @@ We tested over two public datasets, built by different teams for different purpo
 
 Every model saw every question once, and we only score questions that all three models answered. We also keep a reference called the **blind guesser**, which is a "model" that gives every option the same probability and works as a baseline. A useful model has to beat it clearly.
 
-{/* TODO: when JevBench is run, add a third row here (231 questions, 2 to 6 options). */}
+Not every question came back, though. A model sometimes refuses to answer, and an API call sometimes errors out. Here is what each model returned on each dataset:
+
+| Dataset | Questions | Model | Answered | Refused | Errored |
+|---|---|---|---|---|---|
+| DecisionBench | 22,776 | `gemini-decision-1` | 22,768 | 0 | 8 |
+|  |  | `jev-1.14.0` | 22,525 | 0 | 251 |
+|  |  | `gpt-6-luna` | 22,556 | 220 | 0 |
+| HaluBench | 14,900 | `gemini-decision-1` | 14,900 | 0 | 0 |
+|  |  | `jev-1.14.0` | 14,900 | 0 | 0 |
+|  |  | `gpt-6-luna` | 14,900 | 0 | 0 |
+
+We then score only the questions that all three models answered: 22,297 on DecisionBench, where the 479 that any model missed are dropped, and all 14,900 on HaluBench. The DecisionBench counts already leave out one task whose labels did not match its texts.
+
+{/* TODO: when JevBench is run, add a third block here (231 questions, 2 to 6 options). */}
 
 ## What we found
 
@@ -235,7 +248,7 @@ Lets split DecisionBench by how many options the questions had, and look at Gemi
 | 21 to 100 | 1.72 | 56.6 |
 | 101 to 255 | 1.27 | 155.9 |
 
-Look at the first and last rows. **1.28 and 1.27.** They are almost same number.
+Look at the first and last rows. **1.28 and 1.27.** They are almost the same number.
 
 But they are not the same result. With 2 options, going from 2 down to 1.28 is good, but there were only two options to tell apart anyway. With more than 100 options however, going from 156 down to 1.27 means the model threw away more than a hundred wrong answers and almost always landed on the right one.
 

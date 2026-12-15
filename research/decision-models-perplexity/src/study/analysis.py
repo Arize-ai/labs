@@ -19,6 +19,7 @@ from src.config import (
     MODELS,
     OPTION_EDGES,
     OPTION_NAMES,
+    REFUSED,
     RESULT_FILES,
 )
 from src.stats import perplexity, remaining_uncertainty, wilson_interval
@@ -212,10 +213,34 @@ def _floor_sensitivity(results):
     }
 
 
+def _coverage(results, datasets):
+    """Per dataset and model: how many questions each model answered, refused, or errored.
+
+    The base is the questions in each dataset after the mislabelled task is dropped, so
+    answered + refused + errored sums to the question count, and the questions all models
+    answered are what the rest of the study scores.
+    """
+    out = {}
+    for dataset in datasets:
+        sub = results[results["dataset"] == dataset]
+        error = sub["error"].fillna("") if "error" in sub.columns else pd.Series("", index=sub.index)
+        rows = {}
+        for model in [m for m in MODELS if (sub["model"] == m).any()]:
+            err = error[sub["model"] == model]
+            rows[model] = {
+                "answered": int((err == "").sum()),
+                "refused": int((err == REFUSED).sum()),
+                "errored": int(((err != "") & (err != REFUSED)).sum()),
+            }
+        out[dataset] = {"questions": int(sub["row_id"].nunique()), "models": rows}
+    return out
+
+
 def compute_all(results):
     datasets = _datasets(results)
     return {
         "overall": _overall(results, datasets),
+        "coverage": _coverage(results, datasets),
         "comparison": _comparison(results, datasets),
         "remaining_uncertainty": _remaining_uncertainty(results, datasets),
         "by_options": _by_options(results),

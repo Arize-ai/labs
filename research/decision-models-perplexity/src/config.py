@@ -41,3 +41,6 @@ CONFIDENCE_NAMES = ["50-60", "60-70", "70-80", "80-90", "90-95", "95-99", "99-10
 
 # An answer is "confident" at this probability or above.
 CONFIDENT = 0.9
+
+# The error message stored for a refusal, as opposed to an API failure.
+REFUSED = "the model refused to answer"

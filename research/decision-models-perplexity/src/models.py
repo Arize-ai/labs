@@ -13,7 +13,7 @@ A reusable module: it must not import the study (``src.study``).
 import json
 from functools import cache
 
-REFUSED = "the model refused to answer"
+from src.config import REFUSED
 
 
 @cache
