@@ -2,6 +2,7 @@
 import { Image, getImage } from "astro:assets";
 import { withBase } from "../lib/url";
 import { getEntries } from "astro:content";
+import type { MarkdownHeading } from "astro";
 import BaseLayout from "./BaseLayout.astro";
 import PageHeader from "../components/PageHeader.astro";
 import Byline from "../components/Byline.astro";
@@ -9,6 +10,7 @@ import FormattedDate from "../components/FormattedDate.astro";
 import TagList from "../components/TagList.astro";
 import ShareLinks from "../components/ShareLinks.astro";
 import Citation from "../components/Citation.astro";
+import PostOutline from "../components/PostOutline.astro";
 import type { Author, SocialVideo } from "../components/BaseHead.astro";
 import { memberUrl, postUrl, readingMinutes, type Post } from "../lib/content";
 import { postSocialImage } from "../lib/og/cards";
@@ -17,9 +19,11 @@ import { site } from "../site.config";
 
 export interface Props {
   post: Post;
+  /** The body's headings, from `render(post)`, for the outline. */
+  headings?: MarkdownHeading[];
 }
-const { post } = Astro.props;
-const { title, description, pubDate, updatedDate, authors, tags, cover } = post.data;
+const { post, headings = [] } = Astro.props;
+const { title, description, pubDate, updatedDate, authors, tags, cover, outline, art } = post.data;
 // A video's `src` and `captions` may be root-relative files under public/, so they carry the base path.
 const rawVideo = post.data.video;
 const video = rawVideo && {
@@ -123,6 +127,8 @@ const jsonLd = {
         <Image src={cover} alt="" widths={[720, 1084, 2168]} sizes="(max-width: 1100px) 100vw, 1084px" />
       </figure>
     )}
+
+    {outline && <PostOutline headings={headings} art={!rawVideo && !cover ? { seed: post.id, kind: art } : undefined} />}
 
     <div class="prose body reading-column">
       <slot />

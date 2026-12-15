@@ -609,28 +609,37 @@ function verdicts(g: Graphic, rand: Rand) {
   }
 }
 
+/**
+ * Calibration: three models on a reliability plot, confidence across and
+ * accuracy up. Two follow the dashed diagonal, where the two are equal. The
+ * third sags below it, and the gap between them is the orange mark.
+ */
 function calibration(g: Graphic) {
-  const left = 103, right = 297, top = 56, bottom = 194;
-  const diagonal: Pt[] = [[left, bottom], [right, top]];
-  const curve: Pt[] = [[left, bottom], [145, 165], [185, 142], [225, 120], [269, 107], [right, 104]];
-  const highlighted: Pt = [269, 107];
-  const [hx, hy] = highlighted;
-  const referenceY = bottom - ((hx - left) / (right - left)) * (bottom - top);
+  const left = 100, right = 300, top = Y0, bottom = Y1;
+  const at = (confidence: number, accuracy: number): Pt => [left + (right - left) * confidence, bottom - (bottom - top) * accuracy];
+  const close: Pt[] = [at(0.08, 0.1), at(0.26, 0.3), at(0.45, 0.42), at(0.62, 0.66), at(0.8, 0.79), at(0.97, 0.955)];
+  const closer: Pt[] = [at(0.1, 0.17), at(0.3, 0.27), at(0.5, 0.52), at(0.68, 0.63), at(0.84, 0.86), at(0.97, 0.985)];
+  const sagging: Pt[] = [at(0.12, 0.15), at(0.3, 0.27), at(0.48, 0.34), at(0.64, 0.4), at(0.8, 0.5), at(0.92, 0.64), at(0.98, 0.83)];
+  // The gap: from where the third curve leaves the diagonal to its last point.
+  const gap: Pt[] = [at(0.3, 0.3), ...sagging.slice(1), at(0.98, 0.98)];
+  const gapLeft = gap[0][0];
+  const dot = (x: number, y: number, r: number) => `M${num(x - r)} ${num(y)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
 
   g.print((x, y) => {
-    const curveDistance = sdPolyline(x, y, curve);
-    const markerDistance = Math.hypot(x - hx, y - hy) - 4;
-    const gapDistance = sdPolyline(x, y, [[hx, referenceY], highlighted]);
-    return [
-      0.52 * glow(curveDistance, 10),
-      Math.max(solid(markerDistance), 0.45 * glow(gapDistance, 7)),
-    ];
+    const ink = Math.max(0.42 * glow(sdPolyline(x, y, close), 6), 0.34 * glow(sdPolyline(x, y, closer), 6));
+    // The gap prints heavier toward high confidence, where it matters most.
+    const t = clamp((x - gapLeft) / (right - gapLeft));
+    const sig = inPolygon(x, y, gap) ? 0.12 + 0.78 * t * t : 0.3 * glow(sdPolyline(x, y, sagging), 5);
+    return [ink, sig];
   });
 
-  g.line(`M${left} ${top}V${bottom}H${right}`, "faint");
-  g.line(polyD(diagonal), "soft", { dash: "3 5" });
-  g.line(polyD(curve), "ink", { width: 1.5 });
-  g.line(`M${hx - 4} ${num(referenceY)}h8M${hx} ${num(referenceY)}V${hy}`, "sig");
+  g.line(`M${left + 0.5} ${top - 4}V${bottom + 0.5}H${right + 4}`, "faint");
+  g.line(polyD([at(0, 0), at(1, 1)]), "soft", { dash: "3 5" });
+  g.line(polyD(closer), "soft", { width: 1.5 });
+  g.line(polyD(close), "ink", { width: 1.5 });
+  g.line(polyD(sagging), "sig", { width: 2 });
+  for (const [x, y] of sagging) g.line(dot(x, y, 2.6), "sig", { fill: true });
+  for (const [x, y] of close) g.line(dot(x, y, 2.2), "ink", { fill: true });
 }
 
 const KINDS: Record<ArtKind, (g: Graphic, rand: Rand, seed: number) => void> = { mark, pulse, bloom, trace, graph, signal, sandbox, verdicts, calibration };

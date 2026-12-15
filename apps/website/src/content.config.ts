@@ -62,6 +62,11 @@ const posts = defineCollection({
       ogImage: image().optional(),
       /** Style of the generated cover art when there's no `cover` image; picked from the post id if omitted. */
       art: z.enum(ART_KINDS).optional(),
+      /**
+       * Opens the post with an outline: its sections as a list of links,
+       * beside the generated cover art when the post has no `cover` or video.
+       */
+      outline: z.boolean().default(false),
       draft: z.boolean().default(false),
     }),
 });
