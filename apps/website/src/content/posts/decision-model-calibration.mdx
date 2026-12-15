@@ -16,7 +16,7 @@ import ConfidentShare from "../../components/figures/decision-model-calibration/
 import ReliabilityCurves from "../../components/figures/decision-model-calibration/ReliabilityCurves.astro";
 import ModelAccuracy from "../../components/figures/decision-model-calibration/ModelAccuracy.astro";
 
-Decision models are up to 200 times faster and 440 times cheaper than traditional LLMs on classification tasks ([TypeSafe, 2026](https://typesafe.ai/blog/introducing-system-one-models-and-jev)). I'm especially excited about the claim that their probabilities are well-calibrated. If true, this would make decision models especially appealing for evaluation workflows. You could use a decision model as a first pass and forward only low-confidence responses to a more expensive judge, like a human or a reasoning model.
+Decision models are up to 200 times faster and 440 times cheaper than traditional LLMs on classification tasks ([TypeSafe, 2026](https://typesafe.ai/blog/introducing-system-one-models-and-jev)). I'm especially excited about the claim that their probabilities are well-calibrated, meaning that when a model gives an answer a probability of 90%, it's right about 90% of the time. If true, this would make decision models especially appealing for evaluation workflows. You could use a decision model as a first pass and forward only low-confidence responses to a more expensive judge, like a human or a reasoning model.
 
 But LLMs are historically bad at self-reported confidence ([Xiong et al., 2024](https://arxiv.org/abs/2306.13063)). By now I'm sure we have all experienced an LLM being confidently wrong. So can decision models be confidently wrong too, or are they built different?
 
@@ -27,8 +27,6 @@ Since then, OpenAI and Google have both released decision APIs. Little is known 
 Given that the Google and OpenAI decision models repurpose existing LLMs, I also wondered if they might be less well calibrated than models like Jev, which have been trained with calibration in mind. This report explores these questions by comparing Jev, Luna, and Gemini decision models across three public benchmarks.
 
 My experiments showed that Jev and Gemini were rarely confidently wrong, and their probabilities generally matched how often they were correct. Luna, on the other hand, was wrong on 8% to 17% of the answers it gave at 95% confidence or higher. Based on these results, I'm more confident in Jev and Gemini (no pun intended). For a first-pass evaluator, I would not yet rely on Luna's probabilities.
-
-<ConfidentShare />
 
 ## Methodology
 
@@ -67,6 +65,8 @@ Take the "Charlie is big" example from the ProofWriter benchmark. Jev answered `
 
 So Jev was confident and right, Gemini right but cautiously, and Luna was confidently wrong. This pattern emerged across all three benchmarks. Luna had the highest rate of confident errors on every dataset, as Figure 1 shows.
 
+<ConfidentShare />
+
 At a 95% confidence cutoff, I'd expect a calibrated model to be wrong at most 5% of the time. On ProofWriter and JudgeBench, Jev and Gemini stayed well within that limit, with at most 3% of their confident answers wrong. About 17% of Luna's confident answers were wrong on those two benchmarks. That's more than 3 times the limit we expect from a calibrated model.
 
 The error rate among confident answers is only half the picture. The share of answers at 95% confidence or higher also differed by model and dataset. Gemini was the most cautious, giving fewer confident answers than Jev on every benchmark, and fewer than Luna on all but ProofWriter, where they tied. Between Jev and Luna, there was no clear pattern. Jev cleared the cutoff more often on ProofWriter, and Luna cleared it more often on JudgeBench and HaluBench. Interestingly, more confident answers didn't correlate with a higher rate of confident errors. On ProofWriter, Jev was confident three times as often as Luna (58% versus 19%) and was wrong on only 0.3% of those answers compared to Luna's 17%.
@@ -77,7 +77,7 @@ I report the results on HaluBench separately because of the disputed labels. Wit
 
 There are clear differences between how the models performed at the 95% confidence cutoff, but that's only one small part of the probability distribution. If we want to trust decision models as first-pass evaluators, we also care that the models are well calibrated at every level of confidence.
 
-To check for overall calibration, I sorted each model's answers into confidence bins and counted how often the answers in each bin were right. A perfectly calibrated model's 70% answers should be right 70% of the time, so its points would land on the diagonal in Figure 2.
+To check for overall calibration, I sorted each model's answers into confidence bins and counted how often the answers in each bin were right. A perfectly calibrated model's points would land on the diagonal in Figure 2.
 
 <ReliabilityCurves />
 
@@ -92,6 +92,10 @@ On ProofWriter and JudgeBench, Jev and Gemini scored 1.9 to 3.4 points, and the 
 Luna's calibration error was 16.5 points on ProofWriter and 17.3 on JudgeBench, against baselines of 3.3 and 1.8 points. Luna's errors were about 5 to 9 times as large as Jev's and Gemini's on those benchmarks, so I wouldn't call Luna well-calibrated.
 
 On HaluBench, all three curves fall below the diagonal, so every model was overconfident there. Calibration error was 10.5 points for Jev, 4.4 for Gemini, and 15.1 for Luna, against a baseline of about 1 point for each. Leaving out the disputed items brought those down to 6.3, 2.9, and 10.7, as the last panel of Figure 2 shows. Gemini was the closest to calibrated, with less than half of Jev's error, and Luna was the furthest.
+
+Calibration depends on the task as well as the model, which is why the same model can look calibrated on one dataset and overconfident on another. I can't fully explain why HaluBench was harder for all three. The disputed labels account for part of it, since leaving them out cut each model's calibration error by about a third.
+
+This matters any time you use a model's probabilities to interpret its answers, for example when setting a threshold. If a model is overconfident, as Luna was, its answers are wrong more often than its probabilities suggest.
 
 ## Does confidence fall when the questions get harder?
 
@@ -149,7 +153,7 @@ It's important to check the probabilities on your own data and pick a cutoff tha
 
 Not to pick on Luna, but it was by far the weakest of the three if you want probabilities you can rely on. It was confidently wrong 8% to 17% of the time. Its probabilities were a better signal than the Luna LLM's self-reported confidence, but its answers were no more accurate than the LLM's with reasoning off. Gemini was the most consistently calibrated. It was the only model that stayed under the 5% "confidently wrong" limit on every benchmark, however I treated the disputed labels, but it was also the most cautious. Jev offered a good balance. It was the most accurate decision model on two of the three benchmarks and about as well calibrated as Gemini on both. It only slipped on HaluBench, where the result depends on how you treat the disputed labels.
 
-I still think it's a great idea to use a decision model as the first-pass judge in evaluation workflows, and I would consider using either Jev or Gemini. But I can't over-emphasize how important it is to check accuracy and probabilities on your own data first. These findings come from three benchmarks, and your mileage may vary a lot depending on your decision tasks.
+I still think it's a great idea to use a decision model as the first-pass judge in evaluation workflows, and I would consider using either Jev or Gemini. But these findings come from three public benchmarks, which the models may have seen during training, and calibration could be worse on tasks outside the models' training distribution. The best way to be confident and right? Test the models on your own decision tasks before you trust their probabilities.
 
 ## Appendix
 
