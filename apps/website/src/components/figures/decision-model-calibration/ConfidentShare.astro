@@ -36,7 +36,7 @@ const panels = benchmarks.map(({ id, label, note }) => {
         wrong: (100 * confident.num_wrong) / result.n,
         shareText: percent(confident.n / result.n, 0),
         wrongText: confident.num_wrong === 0 ? "0%" : percent(confident.error_rate, 1),
-        tip: `${model.label}, ${label}\nConfident on ${count(confident.n)} of ${count(result.n)} answers, wrong on ${count(confident.num_wrong)} of those\nWrong share, 95% confidence interval: ${percent(lo, 1)} to ${percent(hi, 1)}`,
+        tip: `${model.label}, ${label}\nConfident: ${count(confident.n)} of ${count(result.n)}\nWrong: ${count(confident.num_wrong)} of ${count(confident.n)}\n95% confidence interval: ${(100 * lo).toFixed(1)} to ${percent(hi, 1)}`,
       };
     }),
   };
