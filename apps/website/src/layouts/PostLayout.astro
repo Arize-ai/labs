@@ -2,6 +2,7 @@
 import { Image, getImage } from "astro:assets";
 import { withBase } from "../lib/url";
 import { getEntries } from "astro:content";
+import type { MarkdownHeading } from "astro";
 import BaseLayout from "./BaseLayout.astro";
 import PageHeader from "../components/PageHeader.astro";
 import PostHero from "../components/PostHero.astro";
@@ -9,6 +10,7 @@ import PostMeta from "../components/PostMeta.astro";
 import CoverArt from "../components/art/CoverArt.astro";
 import TagList from "../components/TagList.astro";
 import Citation from "../components/Citation.astro";
+import PostOutline from "../components/PostOutline.astro";
 import type { Author, SocialVideo } from "../components/BaseHead.astro";
 import { memberUrl, postArtSeed, postUrl, type Post } from "../lib/content";
 import { postSocialImage } from "../lib/og/cards";
@@ -16,14 +18,18 @@ import { site } from "../site.config";
 
 export interface Props {
   post: Post;
+  /** The body's headings, from `render(post)`, for the outline. */
+  headings?: MarkdownHeading[];
   /** Overrides the post's `header`, for the dev header review (src/dev). */
   header?: Post["data"]["header"];
 }
-const { post } = Astro.props;
-const { title, description, pubDate, updatedDate, authors, tags, cover, art } = post.data;
+const { post, headings = [] } = Astro.props;
+const { title, description, pubDate, updatedDate, authors, tags, cover, outline, art } = post.data;
 // A cover image or a video always opens under a plain title block.
 const header = post.data.video || cover ? "media" : (Astro.props.header ?? post.data.header);
 const artSeed = postArtSeed(post);
+// With an outline, art that would sit under the title goes beside the list instead.
+const artBesideOutline = outline && header === "below";
 // A video's `src` and `captions` may be root-relative files under public/, so they carry the base path.
 const rawVideo = post.data.video;
 const video = rawVideo && {
@@ -100,7 +106,7 @@ const jsonLd = {
       </PageHeader>
     )}
 
-    {header === "below" && (
+    {header === "below" && !artBesideOutline && (
       <figure class="cover art" aria-hidden="true">
         <CoverArt seed={artSeed} kind={art} />
       </figure>
@@ -130,6 +136,8 @@ const jsonLd = {
         <Image src={cover} alt="" widths={[720, 1084, 2168]} sizes="(max-width: 1100px) 100vw, 1084px" />
       </figure>
     )}
+
+    {outline && <PostOutline headings={headings} art={artBesideOutline ? { seed: artSeed, kind: art } : undefined} />}
 
     <div class="prose body reading-column">
       <slot />

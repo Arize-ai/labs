@@ -6,6 +6,17 @@
       "name": "Website: development server",
       "request": "launch",
       "type": "node-terminal"
+    },
+    {
+      "command": "pnpm --filter website dev",
+      "name": "Website: preview the open post",
+      "request": "launch",
+      "type": "node-terminal",
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "localhost:([0-9]+)",
+        "uriFormat": "http://localhost:%s/labs/blog/${fileBasenameNoExtension}/"
+      }
     }
   ]
 }

@@ -79,6 +79,12 @@ const posts = defineCollection({
        * - `text`: a plain title block and no art; the social card keeps it.
        */
       header: z.enum(["beside", "below", "text"]).default("beside"),
+      /**
+       * Opens the post with an outline: its sections as a list of links under
+       * the title block. With `header: below`, the art sits beside the list
+       * instead of above it.
+       */
+      outline: z.boolean().default(false),
       draft: z.boolean().default(false),
     }),
 });

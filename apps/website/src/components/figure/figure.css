@@ -23,13 +23,13 @@
 
 .fig-head {
   display: flex;
-  flex-wrap: wrap;
   align-items: end;
   justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
+  gap: var(--space-4);
   margin-bottom: var(--space-3);
 }
 .fig-title {
+  min-width: 0;
   font: 600 var(--text-micro) / 1.4 var(--font-mono);
   letter-spacing: var(--tracking-micro);
   text-transform: uppercase;
@@ -41,7 +41,7 @@
   margin-right: 1.2ch;
   color: var(--dim);
 }
-.fig-controls { display: flex; align-items: center; gap: var(--space-2); }
+.fig-controls { display: flex; flex: none; align-items: center; gap: var(--space-2); }
 .fig-btn {
   display: grid;
   place-items: center;
@@ -335,6 +335,17 @@
   outline-offset: -2px;
 }
 .ch-row:hover, .ch-row:focus-visible { background: linear-gradient(to right, transparent, var(--fig-zone) 20%, var(--fig-zone) 80%, transparent); }
+/*
+ * A hover and focus highlight that reaches --hover-bleed past the element's
+ * sides, so content flush with its edges isn't flush with the highlight. It is
+ * drawn on a pseudo-element, so the layout doesn't change. Keep the bleed at
+ * or under half the gap to the nearest neighbor that also highlights.
+ */
+.fig-hover { --hover-bleed: var(--space-2); position: relative; isolation: isolate; }
+.fig-hover::before { content: ""; position: absolute; inset: 0 calc(-1 * var(--hover-bleed)); z-index: -1; pointer-events: none; }
+.fig-hover:hover::before, .fig-hover:focus-visible::before { background: var(--fig-zone); }
+.fig-hover:focus-visible { outline: none; }
+.fig-hover:focus-visible::before { outline: 2px solid var(--accent); outline-offset: -2px; }
 .ch-label { padding-right: var(--space-3); font-size: 13.5px; color: var(--soft); overflow-wrap: anywhere; }
 .ch-row[data-tone="accent"] .ch-label { font-weight: 600; color: var(--fg); }
 .ch-track { position: relative; height: 34px; margin-right: var(--pad-r); }
@@ -367,6 +378,8 @@
 .ch-pt { position: absolute; top: 50%; left: calc(var(--v) * 1%); width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--fg); box-shadow: 0 0 0 2px var(--fig-ground); }
 .ch-pt[data-sign="pos"] { background: var(--accent); }
 .ch-pt[data-sign="zero"] { background: var(--fig-ground); box-shadow: inset 0 0 0 1.5px var(--dim), 0 0 0 2px var(--fig-ground); }
+.ch-row[data-tone="accent"] .ch-pt { background: var(--accent); }
+.ch-row[data-tone="muted"] .ch-pt { background: var(--dim); }
 .ch-ci + .ch-pt + .ch-val { left: calc(var(--hi) * 1%); }
 
 /* Columns (vertical bars) */
