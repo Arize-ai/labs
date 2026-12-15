@@ -178,6 +178,11 @@ which is drawn 1032 units across so one diagram unit is one pixel. Under
 820px a diagram stops shrinking and scrolls sideways inside its frame, like a
 table, rather than shrinking its text below about 10px.
 
+**Height.** A figure fits on a laptop screen without scrolling: header, frame
+and caption together stay under about 700px at 1440px wide. A chart that
+runs taller gets tighter rows, one shared axis rather than one per panel, or
+plots that are wider than they are tall.
+
 **Encoding.** The same meaning gets the same mark in every figure:
 
 | Mark | Means |
@@ -230,6 +235,7 @@ Checklist for a new figure:
 - [ ] Only the encodings above; tokens for every colour.
 - [ ] Checked at 1440px and 390px, light and dark, with motion and with
       reduced motion.
+- [ ] At 1440px wide, all of it is on screen at once, caption included.
 
 ## Full screen
 

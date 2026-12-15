@@ -4,10 +4,15 @@ import Figure from "../../figure/Figure.astro";
 
 // Bins with fewer answers than this are left out: their intervals span most of the chart.
 const MIN_BIN = 15;
-// Both axes share one range, so a calibrated model's points fall on the corner-to-corner diagonal.
-const [min, max] = [25, 100];
-const at = (value: number) => ((value - min) / (max - min)) * 100;
-const ticks = [40, 60, 80, 100];
+// Each axis starts at the last tick below its data, so every edge of the plot is a labelled grid
+// line. No bin has a mean confidence under 40%, and the lowest interval ends near 28% accuracy.
+const X = [40, 100] as const;
+const Y = [20, 100] as const;
+const span = ([lo, hi]: readonly [number, number]) => (value: number) => ((value - lo) / (hi - lo)) * 100;
+const atX = span(X);
+const atY = span(Y);
+const xTicks = [40, 60, 80, 100];
+const yTicks = [20, 40, 60, 80, 100];
 
 const models = [
   { id: "jev", label: "Jev", tone: "ink" },
@@ -16,9 +21,9 @@ const models = [
 ] as const;
 
 const benchmarks = [
-  { id: "proofwriter", label: "ProofWriter", detail: "540 questions" },
+  { id: "proofwriter", label: "ProofWriter", detail: "540 answers" },
   { id: "judgebench", label: "JudgeBench", detail: "1,240 answers" },
-  { id: "halubench", label: "HaluBench", detail: "all 2,580 items" },
+  { id: "halubench", label: "HaluBench", detail: "all 2,580 answers" },
   { id: "halubench_excluding_disputed_labels", label: "HaluBench", detail: "202 disputed items left out" },
 ] as const;
 
@@ -42,11 +47,12 @@ const panels = benchmarks.map(({ id, label, detail }) => ({
         const [lo, hi] = bin.accuracy_ci95_wilson as number[];
         const conf = 100 * (bin.mean_confidence as number);
         const acc = 100 * (bin.accuracy as number);
+        if (conf < X[0] || 100 * lo < Y[0]) throw new Error(`${modelLabel} on ${label} has a bin outside the plot's axes`);
         return {
-          x: at(conf),
-          y: at(acc),
-          lo: at(100 * lo),
-          hi: at(100 * hi),
+          x: atX(conf),
+          y: atY(acc),
+          lo: atY(100 * lo),
+          hi: atY(100 * hi),
           tip: `${modelLabel}, ${label}\nConfidence ${conf.toFixed(conf > 99.5 && conf < 100 ? 1 : 0)}%, accuracy ${acc.toFixed(0)}%\n${bin.n.toLocaleString("en-US")} answers`,
         };
       });
@@ -67,23 +73,24 @@ const panels = benchmarks.map(({ id, label, detail }) => ({
   <div class="rel-grid">
     {panels.map(({ label, detail, series }) => (
       <section class="rel-panel" aria-label={`${label}, ${detail}`}>
-        <p class="eyebrow"><b>{label}</b>, {detail}</p>
-        <p class="rel-error">
-          <span class="rel-error-title">Calibration error</span>
-          {series.map((s) => <span class="rel-error-item"><i data-tone={s.tone} aria-hidden="true"></i>{s.label}<b>{s.error}</b></span>)}
-          <span class="rel-error-item rel-error-base">Baseline<b>{baseline(series)}</b></span>
-        </p>
+        <p class="eyebrow"><b>{label}</b><span class="rel-comma">, </span><span class="rel-detail">{detail}</span></p>
+        <div class="rel-error">
+          <p class="rel-error-title">Calibration error <span>(baseline {baseline(series)})</span></p>
+          <p class="rel-error-items">
+            {series.map((s) => <span class="rel-error-item"><span class="rel-error-name"><i data-tone={s.tone} aria-hidden="true"></i>{s.label}</span><b>{s.error}</b></span>)}
+          </p>
+        </div>
         <div class="rel-chart" role="group" aria-label={`Accuracy against confidence on ${label}, ${detail}`}>
           <div class="rel-y" aria-hidden="true">
-            {ticks.map((t) => <span class="ch-num" style={`bottom: ${at(t)}%`}>{t}%</span>)}
+            {yTicks.map((t) => <span class="ch-num" style={`bottom: ${atY(t)}%`}>{t}%</span>)}
           </div>
           <div class="rel-plot">
-            {ticks.map((t) => <span class="rel-hline" style={`bottom: ${at(t)}%`} aria-hidden="true"></span>)}
-            {ticks.map((t) => <span class="rel-vline" style={`left: ${at(t)}%`} aria-hidden="true"></span>)}
+            {yTicks.map((t) => <span class="rel-hline" style={`bottom: ${atY(t)}%`} aria-hidden="true"></span>)}
+            {xTicks.map((t) => <span class="rel-vline" style={`left: ${atX(t)}%`} aria-hidden="true"></span>)}
             <span class="rel-note rel-note-y" aria-hidden="true">Accuracy</span>
-            <span class="rel-note rel-note-over" aria-hidden="true">Overconfident</span>
+            <span class="rel-note rel-note-x" aria-hidden="true">Confidence</span>
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-              <line class="rel-diagonal" x1="0" y1="100" x2="100" y2="0" />
+              <line class="rel-diagonal" x1={atX(Math.max(X[0], Y[0]))} y1={100 - atY(Math.max(X[0], Y[0]))} x2="100" y2="0" />
               {series.map((s) => <polyline class="rel-line" data-tone={s.tone} points={s.line} />)}
             </svg>
             {series.map((s) =>
@@ -96,18 +103,13 @@ const panels = benchmarks.map(({ id, label, detail }) => ({
             )}
           </div>
           <div class="rel-x" aria-hidden="true">
-            {ticks.map((t) => <span class="ch-num" style={`left: ${at(t)}%`}>{t}%</span>)}
+            {xTicks.map((t) => <span class="ch-num" style={`left: ${atX(t)}%`}>{t}%</span>)}
           </div>
-          <span class="rel-x-title">Confidence</span>
         </div>
       </section>
     ))}
   </div>
   </div>
-  <p class="rel-key">
-    {models.map((m) => <span><i data-tone={m.tone} aria-hidden="true"></i>{m.label}</span>)}
-    <span><i class="rel-key-dash" aria-hidden="true"></i>Perfectly calibrated</span>
-  </p>
   <Fragment slot="caption">
     Each panel plots accuracy against mean confidence for bins of answers on one benchmark. The plot uses
     narrower bins at the high end. Vertical lines mark 95% confidence intervals. On the dashed diagonal,
@@ -118,31 +120,36 @@ const panels = benchmarks.map(({ id, label, detail }) => ({
 </Figure>
 
 <style>
-  .rel-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6) var(--space-5); }
+  /* Three sizes, by how much each thing should be noticed: the models and their calibration errors,
+     then the line that says what those numbers are, then the axes. */
+  .rel-wrap { --rel-strong: 14px; --rel-label: 13px; --rel-quiet: 11px; --y-w: 2.25rem; container-type: inline-size; }
+  /* Every panel's heading, errors and plot share one left edge. The accuracy axis hangs in a margin
+     left of that edge, printed once per row of plots. */
+  .rel-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); padding-left: var(--y-w); }
   .rel-panel { display: grid; gap: var(--space-2); align-content: start; min-width: 0; }
   .rel-panel p { margin: 0; }
+  .rel-panel .eyebrow { line-height: 1.3; }
   .rel-panel .eyebrow b { color: var(--fg); font-weight: 600; }
-  .rel-chart {
-    display: grid;
-    grid-template-columns: 2.25rem 1fr;
-    column-gap: var(--space-1);
-  }
-  .rel-y { grid-row: 1; grid-column: 1; position: relative; }
-  .rel-y span { position: absolute; right: var(--space-1); transform: translateY(50%); color: var(--dim); }
-  .rel-plot {
-    grid-row: 1;
-    grid-column: 2;
-    position: relative;
-    aspect-ratio: 1;
-    margin-right: var(--space-2);
-  }
+  .rel-error { display: grid; gap: var(--space-1); line-height: 1.3; }
+  .rel-error-title { font-size: var(--rel-label); color: var(--soft); }
+  .rel-error-title span { color: var(--dim); }
+  .rel-error-items { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); font-size: var(--rel-strong); color: var(--fg); }
+  .rel-error-item, .rel-error-name { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .rel-error i { display: inline-block; flex: none; }
+  .rel-error b { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .rel-chart { display: grid; grid-template-columns: 0 minmax(0, 1fr); }
+  .rel-y { grid-row: 1; grid-column: 1; position: relative; width: var(--y-w); margin-left: calc(-1 * var(--y-w)); }
+  .rel-y span { position: absolute; right: var(--space-2); transform: translateY(50%); }
+  .rel-y span, .rel-x span { font-size: var(--rel-quiet); color: var(--dim); }
+  .rel-plot { grid-row: 1; grid-column: 2; position: relative; aspect-ratio: 1; }
   .rel-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .rel-hline, .rel-vline { position: absolute; background: var(--fig-line); }
   .rel-hline { left: 0; right: 0; height: 1px; }
   .rel-vline { top: 0; bottom: 0; width: 1px; }
-  .rel-note { position: absolute; font-size: 12px; line-height: 1; color: var(--dim); background: var(--fig-ground); }
+  /* The axis titles sit inside the plot, in the two corners the data never reaches. */
+  .rel-note { position: absolute; font-size: var(--rel-quiet); line-height: 1; color: var(--dim); background: var(--fig-ground); }
   .rel-note-y { left: var(--space-1); top: var(--space-1); padding: 0 var(--space-1) var(--space-1) 0; }
-  .rel-note-over { right: var(--space-2); bottom: var(--space-2); }
+  .rel-note-x { right: var(--space-1); bottom: var(--space-1); padding: var(--space-1) 0 0 var(--space-1); }
   .rel-diagonal { stroke: var(--fig-line-strong); stroke-width: 1; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
   .rel-line { fill: none; stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
   .rel-line[data-tone="ink"] { stroke: var(--fg); }
@@ -152,7 +159,7 @@ const panels = benchmarks.map(({ id, label, detail }) => ({
   .rel-whisker[data-tone="ink"] { background: var(--fg); }
   .rel-whisker[data-tone="ring"] { background: var(--fig-line-strong); }
   .rel-whisker[data-tone="accent"] { background: var(--accent); }
-  .rel-dot, .rel-key i, .rel-error i {
+  .rel-dot, .rel-error i {
     width: 8px;
     height: 8px;
     border-radius: 50%;
@@ -161,28 +168,35 @@ const panels = benchmarks.map(({ id, label, detail }) => ({
   /* A hover target wider than the dot itself. */
   .rel-dot::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; }
   .rel-dot:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
-  [data-tone="ink"].rel-dot, .rel-key i[data-tone="ink"], .rel-error i[data-tone="ink"] { background: var(--fg); }
-  [data-tone="ring"].rel-dot, .rel-key i[data-tone="ring"], .rel-error i[data-tone="ring"] { background: var(--fig-ground); box-shadow: inset 0 0 0 2px var(--fig-line-strong); }
-  [data-tone="accent"].rel-dot, .rel-key i[data-tone="accent"], .rel-error i[data-tone="accent"] { background: var(--accent); }
-  .rel-x { grid-row: 2; grid-column: 2; position: relative; height: 1.25rem; margin-right: var(--space-2); }
-  .rel-x span { position: absolute; top: var(--space-1); transform: translateX(-50%); color: var(--dim); white-space: nowrap; }
-  .rel-x-title { grid-row: 3; grid-column: 2; font-size: 12px; color: var(--dim); text-align: right; margin-right: var(--space-2); }
-  .rel-error { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: 13px; color: var(--soft); }
-  .rel-error-title { flex-basis: 100%; font-size: 12px; color: var(--dim); }
-  .rel-error-base, .rel-error .rel-error-base b { color: var(--dim); font-weight: 400; }
-  .rel-error-item { display: inline-flex; align-items: center; gap: var(--space-2); }
-  .rel-error i { display: inline-block; }
-  .rel-error b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
-  .rel-key { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: var(--space-5) 0 0; font-size: 13px; color: var(--soft); }
-  .rel-key span { display: inline-flex; align-items: center; gap: var(--space-2); }
-  .rel-key i { display: inline-block; }
-  .rel-key i.rel-key-dash { width: 20px; height: 0; border-radius: 0; border-top: 1px dashed var(--fig-line-strong); }
-  @media (max-width: 560px) { .rel-grid { grid-template-columns: minmax(0, 1fr); } }
-  /* With room for it (full screen), the four panels sit in one row, and their
-     headings, errors and plots line up across it. */
-  .rel-wrap { container-type: inline-size; }
+  [data-tone="ink"].rel-dot, .rel-error i[data-tone="ink"] { background: var(--fg); }
+  [data-tone="ring"].rel-dot, .rel-error i[data-tone="ring"] { background: var(--fig-ground); box-shadow: inset 0 0 0 2px var(--fig-line-strong); }
+  [data-tone="accent"].rel-dot, .rel-error i[data-tone="accent"] { background: var(--accent); }
+  .rel-x { grid-row: 2; grid-column: 2; position: relative; height: 1.125rem; }
+  .rel-x span { position: absolute; top: var(--space-2); transform: translateX(-50%); white-space: nowrap; }
+  /* The end labels stay inside the plot's width, so neighbouring plots' labels never touch. */
+  .rel-x span:first-child { transform: none; }
+  .rel-x span:last-child { transform: translateX(-100%); }
+
+  /* In the article: two rows of two. The plots are wider than tall, so both rows fit on a laptop
+     screen. Every plot is a closed box that names both axes. The tick labels are printed on the
+     grid's outer edges only: accuracy once per row, on the left, and confidence once per column,
+     under the bottom row. */
+  @container (min-width: 480px) and (max-width: 899.98px) {
+    .rel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rel-plot { aspect-ratio: 5 / 3; }
+    .rel-panel:nth-child(even) .rel-y { display: none; }
+    .rel-panel:nth-child(-n + 2) .rel-x { display: none; }
+  }
+  /* With room for it (full screen): one row of four square plots that share one accuracy axis. Their
+     headings, errors and plots line up across the row, and each panel lists its errors as a small table. */
   @container (min-width: 900px) {
     .rel-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .rel-panel { grid-row: span 3; grid-template-rows: subgrid; }
+    .rel-comma { display: none; }
+    .rel-detail { display: block; }
+    .rel-error-items { display: grid; grid-template-columns: max-content max-content; justify-content: start; gap: 2px var(--space-4); }
+    .rel-error-item { display: contents; }
+    .rel-error b { justify-self: end; }
+    .rel-panel:not(:first-child) .rel-y { display: none; }
   }
 </style>

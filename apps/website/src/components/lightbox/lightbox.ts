@@ -523,6 +523,9 @@ class Viewer {
     const natural = Math.min(slide.natural || w, w);
     // A layout wider than the stage is fine when it's scaled down to fit.
     const widest = Math.max(natural, parseFloat(capRaw) || w);
+    // With reduced motion, global.css gives every element a near-instant transition, and a layout
+    // that is still in transition measures as the old one. Switch them off while trying widths.
+    el.classList.add("lb-fitting");
     el.style.zoom = "";
     let best = { width: natural, scale: 1, score: 0 };
     for (let k = 0; k < LIVE_WIDTHS; k++) {
@@ -541,6 +544,8 @@ class Viewer {
     // page's size and let the slide scroll.
     el.style.width = `${best.width}px`;
     if (Math.abs(best.scale - 1) > 0.01) el.style.zoom = String(best.scale);
+    void el.offsetHeight;
+    el.classList.remove("lb-fitting");
   }
 
   /* -- Navigation -- */
