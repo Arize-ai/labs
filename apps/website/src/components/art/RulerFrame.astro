@@ -1,0 +1,99 @@
+---
+/**
+ * Frames cover art in one of two ways (see Frame in rulers.ts). "ticks" puts
+ * the contact-sheet card's corner ticks over the art. "rulers" frames it the
+ * way the landing page frames its content: the dot
+ * ground stops at a ruler, leaving a clear perimeter. Here the ruler is only
+ * drawn at the corners, as an L whose two arms are set separately (see
+ * rulers.ts). Ticks point inward, into the dots, as the gutter rulers' do.
+ * The frame draws no border of its own: the rulers are the card's edge.
+ * Under 720px (the phone thumbnail) the art runs to the edge, unruled.
+ */
+import { CORNERS, DEFAULT_FRAME, rulerVars, type Frame, type Rulers } from "./rulers";
+
+export interface Props {
+  frame?: Frame;
+  rulers?: Partial<Rulers>;
+}
+const { frame = DEFAULT_FRAME, rulers } = Astro.props;
+---
+
+<span class="ruler-frame" style={rulerVars(rulers)} data-ruler-frame data-frame={frame}>
+  <span class="art"><slot /></span>
+  {CORNERS.map((c) => <span class:list={["corner", c]} />)}
+  <span class="ticks tick-card" />
+</span>
+
+<style>
+  .ruler-frame { position: relative; display: block; width: 100%; height: 100%; background: var(--bg); }
+  /*
+   * The dots fade out over --ruler-fade, so they are gone by the time they
+   * reach the ruler line. The ramp is eased (smoothstep) rather than linear,
+   * so the fade has no visible start or end.
+   */
+  .art {
+    --a: var(--ruler-inset);
+    --f: var(--ruler-fade);
+    --ramp:
+      transparent var(--a),
+      rgb(0 0 0 / 0.1) calc(var(--a) + var(--f) * 0.2),
+      rgb(0 0 0 / 0.35) calc(var(--a) + var(--f) * 0.4),
+      rgb(0 0 0 / 0.65) calc(var(--a) + var(--f) * 0.6),
+      rgb(0 0 0 / 0.9) calc(var(--a) + var(--f) * 0.8),
+      #000 calc(var(--a) + var(--f));
+    display: block;
+    width: 100%;
+    height: 100%;
+    mask-image:
+      linear-gradient(to right, var(--ramp)), linear-gradient(to left, var(--ramp)),
+      linear-gradient(to bottom, var(--ramp)), linear-gradient(to top, var(--ramp));
+    mask-composite: intersect;
+  }
+  .art :global(svg) { display: block; width: 100%; height: 100%; }
+
+  .ticks { position: absolute; inset: 0; --card: transparent; pointer-events: none; }
+  [data-frame="ticks"] .art { mask-image: none; }
+  [data-frame="ticks"] .corner, [data-frame="rulers"] .ticks { display: none; }
+
+  /*
+   * Line and ticks are one 1px translucent colour, so no two layers may
+   * share a pixel or the overlap would print darker: the ticks start one pixel off the line, skip the tick at
+   * the corner (the other arm's line), and a mid tick only extends its minor
+   * tick. That holds while --minor-len < --minor and --mid-len < --mid.
+   */
+  .corner {
+    --minor: 10px;
+    --mid: 50px;
+    --minor-len: 3px;
+    --mid-len: 6px;
+    --t: var(--cover-ruler);
+    --line: linear-gradient(var(--t), var(--t));
+    --h-minor: repeating-linear-gradient(var(--h-dir), transparent 0 calc(var(--minor) - 1px), var(--t) 0 var(--minor));
+    --h-mid: repeating-linear-gradient(var(--h-dir), transparent 0 calc(var(--mid) - 1px), var(--t) 0 var(--mid));
+    --v-minor: repeating-linear-gradient(var(--v-dir), transparent 0 calc(var(--minor) - 1px), var(--t) 0 var(--minor));
+    --v-mid: repeating-linear-gradient(var(--v-dir), transparent 0 calc(var(--mid) - 1px), var(--t) 0 var(--mid));
+    --ext: calc(var(--mid-len) - var(--minor-len));
+    position: absolute;
+    width: max(var(--x), var(--mid-len) + 1px);
+    height: max(var(--y), var(--mid-len) + 1px);
+    pointer-events: none;
+    background:
+      var(--line) var(--ax) 0 var(--ay) 0 / var(--x) 1px,
+      var(--line) var(--ax) 0 var(--ay) 1px / 1px max(0px, var(--y) - 1px),
+      var(--h-minor) var(--ax) 1px var(--ay) 1px / max(0px, var(--x) - 1px) var(--minor-len),
+      var(--h-mid) var(--ax) 1px var(--ay) calc(1px + var(--minor-len)) / max(0px, var(--x) - 1px) var(--ext),
+      var(--v-minor) var(--ax) 1px var(--ay) 1px / var(--minor-len) max(0px, var(--y) - 1px),
+      var(--v-mid) var(--ax) calc(1px + var(--minor-len)) var(--ay) 1px / var(--ext) max(0px, var(--y) - 1px);
+    background-repeat: no-repeat;
+  }
+  /* The ruler line sits just outside the dots; its ticks hang inward. */
+  .tl { --x: var(--ruler-tl-x); --y: var(--ruler-tl-y); --ax: left; --ay: top; --h-dir: to right; --v-dir: to bottom; top: calc(var(--ruler-inset) - 1px); left: calc(var(--ruler-inset) - 1px); }
+  .tr { --x: var(--ruler-tr-x); --y: var(--ruler-tr-y); --ax: right; --ay: top; --h-dir: to left; --v-dir: to bottom; top: calc(var(--ruler-inset) - 1px); right: calc(var(--ruler-inset) - 1px); }
+  .br { --x: var(--ruler-br-x); --y: var(--ruler-br-y); --ax: right; --ay: bottom; --h-dir: to left; --v-dir: to top; bottom: calc(var(--ruler-inset) - 1px); right: calc(var(--ruler-inset) - 1px); }
+  .bl { --x: var(--ruler-bl-x); --y: var(--ruler-bl-y); --ax: left; --ay: bottom; --h-dir: to right; --v-dir: to top; bottom: calc(var(--ruler-inset) - 1px); left: calc(var(--ruler-inset) - 1px); }
+
+  @media (max-width: 720px) {
+    .art { mask-image: none; }
+    .corner, .ticks { display: none; }
+  }
+</style>

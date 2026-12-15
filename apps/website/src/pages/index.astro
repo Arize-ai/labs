@@ -12,6 +12,7 @@ import PageMarkings from "../components/PageMarkings.astro";
 import type { Run } from "../components/PageMarkings.astro";
 import { getPosts, getTeam } from "../lib/content";
 import { site } from "../site.config";
+import OpenInferenceWordmark from "../assets/openinference/openinference-wordmark-paper.svg";
 
 const pillars = [
   { name: "Open Tooling", body: "Open-source tools for building agents, with good practices built in." },
@@ -29,7 +30,8 @@ const projects = [
   },
   {
     name: "OpenInference",
-    scene: "rack" as const,
+    logo: OpenInferenceWordmark,
+    scene: "openinference" as const,
     href: "https://github.com/Arize-ai/openinference",
     cta: "View on GitHub",
     body: "A set of semantic conventions and instrumentation libraries, complementary to OpenTelemetry, for agent observability. OpenInference defines how LLM calls, retrievals, tool use and agent steps are recorded, and ships auto-instrumentation for popular model providers and frameworks across Python, JavaScript, Java and Go.",

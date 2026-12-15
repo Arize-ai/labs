@@ -9,9 +9,10 @@
  */
 import ProductArt from "../art/ProductArt.astro";
 import type { SceneId } from "../art/product-art";
+import type { SvgComponent } from "astro/types";
 
 export interface Props {
-  items: { name: string; body: string; href?: string; cta?: string; scene?: SceneId }[];
+  items: { name: string; body: string; href?: string; cta?: string; scene?: SceneId; logo?: SvgComponent }[];
 }
 const { items } = Astro.props;
 ---
@@ -23,7 +24,9 @@ const { items } = Astro.props;
         {item.scene ? <ProductArt scene={item.scene} /> : "[ art ]"}
       </figure>
       <div class="text tick-card">
-        <h3>{item.name}</h3>
+        {item.logo
+          ? <h3 class="logo"><item.logo role="img" aria-label={item.name} /></h3>
+          : <h3>{item.name}</h3>}
         <p>{item.body}</p>
         {item.href && <a class="button" href={item.href}>{item.cta ?? "Learn more"}</a>}
       </div>
@@ -60,6 +63,9 @@ const { items } = Astro.props;
   .art-right .text { justify-self: start; }
   .text.tick-card { --card: transparent; --tick-len: 0px; }
   h3 { margin-bottom: var(--space-4); font: 600 var(--text-feature) / 1.05 var(--font-sans); letter-spacing: var(--tracking-tight); }
+  /* The wordmark's caps match the cap height of a text heading. */
+  .logo :global(svg) { display: block; width: auto; max-width: 100%; height: 1.05em; }
+  .logo :global(g) { fill: currentColor; }
   p { color: var(--soft); font-size: var(--text-body-lg); line-height: 1.5; }
   .button { margin-top: 28px; }
 
