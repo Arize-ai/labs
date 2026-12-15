@@ -150,6 +150,8 @@ Not every question came back, though. A model sometimes refuses to answer, and a
 
 We then score only the questions that all three models answered: 22,297 on DecisionBench, where the 479 that any model missed are dropped, and all 14,900 on HaluBench. The DecisionBench counts already leave out one task whose labels did not match its texts.
 
+Jev's 251 errors are all the same case: every one is a question from a single entity-matching task that offered 255 options, and the long option list pushed the request over Jev's input-token limit, so the API rejected it before it could answer. Gemini and Luna accepted those same prompts.
+
 {/* TODO: when JevBench is run, add a third block here (231 questions, 2 to 6 options). */}
 
 ## What we found
@@ -317,7 +319,6 @@ Remaining uncertainty is our proposal, not a standard metric. The only caveat is
 - **Missing answers.** On DecisionBench, 479 questions (2%) were left out because at least one model refused or failed. On HaluBench, all three answered everything.
 - **Labels.** We removed one DecisionBench task whose labels did not match its texts.
 - **The floor.** Perplexities are reported at a floor of 0.01. The gaps between models grow with a lower floor. The order did not change.
-- **JevBench is not in yet.** The Jev run stopped when its API credits ran out, so JevBench is held back until all three models have answered it.
 
 ## Code and data
 
