@@ -2,12 +2,15 @@
 /**
  * A table whose cells are small bars: one row per model or configuration, one column per benchmark.
  * Every bar runs from 0 to 100%. A cell can mark the last `part` of its bar in the accent color, and a
- * row can end with a plain text column such as a price.
+ * row can end with a plain text column such as a price. A section marked `heat` shows each cell as a
+ * number on a tinted tile instead of a bar.
  */
 export interface Cell {
   value: number;
   display: string;
   part?: number;
+  /** Heat sections only: how much accent to mix into the tile, as a percentage. */
+  tint?: number;
   strong?: boolean;
   tip?: string;
 }
@@ -19,6 +22,7 @@ export interface Row {
 export interface Section {
   title?: string;
   rows: Row[];
+  heat?: boolean;
 }
 export interface Props {
   columns: string[];
@@ -39,13 +43,17 @@ const breakable = (name: string) => name.replace(/([a-z])([A-Z])/g, "$1<wbr>$2")
     {columns.map((column) => <span class="bt-col" set:html={breakable(column)} />)}
     {endLabel && <span class="bt-end">{endLabel}</span>}
   </div>
-  {sections.map(({ title, rows }) => (
+  {sections.map(({ title, rows, heat }) => (
     <section aria-label={title}>
       {title && <p class="eyebrow">{title}</p>}
       {rows.map((row) => (
-        <div class="bt-row">
+        <div class:list={["bt-row", { "bt-row-heat": heat }]}>
           <span class="bt-label">{row.label}</span>
-          {row.cells.map((cell, index) => (
+          {row.cells.map((cell, index) => heat ? (
+            <span class="bt-cell bt-heat" style={`--tint: ${cell.tint ?? 0}%`} tabindex={cell.tip ? 0 : undefined} data-tip={cell.tip} aria-label={(cell.tip ?? `${row.label}, ${columns[index]}: ${cell.display}`).replaceAll("\n", ", ")}>
+              {cell.display}
+            </span>
+          ) : (
             <span class="bt-cell" tabindex={cell.tip ? 0 : undefined} data-tip={cell.tip} aria-label={(cell.tip ?? `${row.label}, ${columns[index]}: ${cell.display}`).replaceAll("\n", ", ")}>
               <span class="bt-track" aria-hidden="true">
                 <span class="bt-bar" style={`width: ${cell.value}%`}></span>
@@ -89,12 +97,30 @@ const breakable = (name: string) => name.replace(/([a-z])([A-Z])/g, "$1<wbr>$2")
   .bt-num { text-align: right; color: var(--soft); }
   .bt-num[data-strong] { font-weight: 700; color: var(--fg); }
   .bt-end { text-align: right; color: var(--soft); }
+  .bt-row-heat { min-height: 38px; align-items: stretch; margin-bottom: var(--space-1); }
+  .bt-row-heat .bt-label { align-self: center; }
+  .bt-cell.bt-heat {
+    display: grid;
+    grid-template-columns: none;
+    place-items: center;
+    font: 500 15px / 1 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--fg);
+    background: color-mix(in srgb, var(--accent) var(--tint), var(--fig-zone-solid));
+    cursor: default;
+  }
+  .bt-cell.bt-heat[data-tip]:hover, .bt-cell.bt-heat[data-tip]:focus-visible {
+    background: color-mix(in srgb, var(--accent) var(--tint), var(--fig-zone-solid));
+    box-shadow: inset 0 0 0 1.5px var(--fig-line-strong);
+  }
   @media (max-width: 560px) {
     .bt { --label-w: 5.5rem; --num-w: 2.4rem; font-size: 12.5px; }
     .bt[data-end] { --end-w: 3.4rem; }
     .bt-row { column-gap: var(--space-2); }
     .bt-cell { grid-template-columns: var(--num-w); justify-content: end; }
     .bt-track { display: none; }
+    .bt-row-heat { min-height: 34px; }
+    .bt-cell.bt-heat { grid-template-columns: none; justify-content: stretch; font-size: 12.5px; }
     .bt-head { font-size: 11px; }
     .bt-col { text-align: right; }
   }
