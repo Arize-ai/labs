@@ -6,13 +6,19 @@
  * canonical drawn artwork for "arize" and "labs" (never retyped). The files
  * are outlines, so they need no font. This module reads that artwork for the
  * guidelines page and derives the construction geometry used in its diagrams.
+ *
+ * `arize-labs-wordmark-line.svg` sets the same drawn letters on one line: the
+ * stacked wordmark's "labs" paths, moved onto the baseline of "arize" with a
+ * 160-unit word space (the translate in the file).
  */
 import markSvg from "../assets/brand/arize-labs-mark.svg?raw";
 import lockupSvg from "../assets/brand/arize-labs-lockup.svg?raw";
 import wordmarkSvg from "../assets/brand/arize-labs-wordmark.svg?raw";
+import wordmarkLineSvg from "../assets/brand/arize-labs-wordmark-line.svg?raw";
 import markUrl from "../assets/brand/arize-labs-mark.svg?url";
 import lockupUrl from "../assets/brand/arize-labs-lockup.svg?url";
 import wordmarkUrl from "../assets/brand/arize-labs-wordmark.svg?url";
+import wordmarkLineUrl from "../assets/brand/arize-labs-wordmark-line.svg?url";
 
 export interface ViewBox {
   x: number;
@@ -47,6 +53,7 @@ export const art = {
   mark: artwork("arize-labs-mark.svg", markUrl, markSvg),
   lockup: artwork("arize-labs-lockup.svg", lockupUrl, lockupSvg),
   wordmark: artwork("arize-labs-wordmark.svg", wordmarkUrl, wordmarkSvg),
+  "wordmark-line": artwork("arize-labs-wordmark-line.svg", wordmarkLineUrl, wordmarkLineSvg),
 } as const;
 
 export type ArtworkName = keyof typeof art;

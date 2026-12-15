@@ -87,18 +87,20 @@ function inches(px: number): string {
 }
 
 function readme(pack: Pack): string {
+  const nameWidth = Math.max(...artworks.map((name) => name.length));
   const sizes = artworks.map((name) => {
     const { w, h } = art[name].viewBox;
     const scale = PRINT_LONG_EDGE / Math.max(w, h);
     const [pw, ph] = [Math.round(w * scale), Math.round(h * scale)];
-    return `  ${name.padEnd(9)} ${pw} × ${ph} px  (${inches(pw)} × ${inches(ph)} in at ${PRINT_DPI} dpi)`;
+    return `  ${name.padEnd(nameWidth)} ${pw} × ${ph} px  (${inches(pw)} × ${inches(ph)} in at ${PRINT_DPI} dpi)`;
   });
   const width = Math.max(...pack.tones.map((t) => t.label.length));
   const tones = pack.tones.map((t) => `  ${t.label.padEnd(width)} ${t.hex}  for ${t.use}`);
   return [
     `Arize Labs asset pack: ${pack.label.toLowerCase()}`,
     "",
-    "Each colour folder holds the lockup, mark and wordmark as:",
+    "Each colour folder holds the lockup, mark, wordmark (stacked) and",
+    "wordmark-line (\"arize labs\" on one line) as:",
     "  .svg        single-colour outlines; scale to any size",
     `  -print.png  transparent, ${PRINT_DPI} dpi, ${PRINT_LONG_EDGE} px on the long edge`,
     "",
@@ -118,7 +120,18 @@ function readme(pack: Pack): string {
   ].join("\n");
 }
 
-export async function renderPack(pack: Pack): Promise<Buffer> {
+/** Each archive is built once, so the brand page can read its size and the route reuse it. */
+const archives = new Map<string, Promise<Buffer>>();
+export function renderPack(pack: Pack): Promise<Buffer> {
+  if (!archives.has(pack.file)) archives.set(pack.file, buildPack(pack));
+  return archives.get(pack.file)!;
+}
+
+/** A file size for download labels, such as "10.4 MB". */
+export const formatSize = (bytes: number) =>
+  bytes >= 1e6 ? `${(bytes / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1e3))} KB`;
+
+async function buildPack(pack: Pack): Promise<Buffer> {
   const root = pack.file.replace(/\.zip$/, "");
   const entries: ZipEntry[] = [{ name: `${root}/README.txt`, data: Buffer.from(readme(pack)) }];
   for (const tone of pack.tones) {
