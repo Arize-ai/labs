@@ -162,36 +162,6 @@ const misuse = [
     ))}
   </ul>
   <p class="note">Every file has a transparent ground; the panels only show the ground each variant is for. The SVG is single-colour outlines, so it needs no font and can be set in ink or paper. Where an SVG won’t do, use the PNG: ink for light grounds, paper for dark ones.</p>
-  <section class="packs" id="packs" aria-labelledby="packs-title">
-    <h2 class="eyebrow" id="packs-title">Asset packs for print</h2>
-    <p class="note">Each pack has the lockup, mark and wordmark as SVG and as a transparent {PRINT_DPI} dpi PNG, {PRINT_LONG_EDGE} px on the long edge: enough to fill a 12 × 16 in full-front print, so merch editors such as Fourthwall take it at any placement. Each tile shows its colour on a garment it prints well on.</p>
-    {packGroups.map((group) => (
-      <>
-        <h3 class="pack-group">{group.label}</h3>
-        <ul class="grid four pack-tiles" aria-label={group.label}>
-          {group.tones.map((tone) => (
-            <li>
-              <figure class="pack-tile">
-                <div class="swatch-stage" style={`background:${tone.ground};color:${tone.hex}`}>
-                  <BrandArt name="mark" label={`Arize Labs mark in ${tone.label.toLowerCase()}`} />
-                </div>
-                <figcaption>
-                  <span class="tone-name"><b>{tone.label}</b> {tone.hex}</span>
-                  <a class="button" href={packUrl(tone.pack)} download={tone.pack.file} aria-label={`Download the ${tone.label.toLowerCase()} asset pack, ZIP`}>ZIP</a>
-                  <span class="tone-use">For {tone.use}</span>
-                </figcaption>
-              </figure>
-            </li>
-          ))}
-        </ul>
-      </>
-    ))}
-    <ul class="files bundles" aria-label="Download bundles">
-      {bundles.map((pack) => (
-        <li><a class="button" href={packUrl(pack)} download={pack.file} aria-label={`Download the ${pack.label.toLowerCase()} bundle, ZIP`}>{pack.label}</a></li>
-      ))}
-    </ul>
-  </section>
 
   <Section
     id="logo"
@@ -362,7 +332,47 @@ const misuse = [
       ))}
     </ul>
   </Section>
+  <details class="packs" id="packs">
+    <summary><span class="eyebrow">Asset packs for print</span><span class="summary-meta">{coreTones.length + merchTones.length} colours · SVG and {PRINT_DPI} dpi PNG</span></summary>
+    <p class="note">Each pack has the lockup, mark and wordmark as SVG and as a transparent {PRINT_DPI} dpi PNG, {PRINT_LONG_EDGE} px on the long edge: enough to fill a 12 × 16 in full-front print, so merch editors such as Fourthwall take it at any placement. Each tile shows its colour on a garment it prints well on.</p>
+    {packGroups.map((group) => (
+      <>
+        <h3 class="pack-group">{group.label}</h3>
+        <ul class="grid four pack-tiles" aria-label={group.label}>
+          {group.tones.map((tone) => (
+            <li>
+              <figure class="pack-tile">
+                <div class="swatch-stage" style={`background:${tone.ground};color:${tone.hex}`}>
+                  <BrandArt name="mark" label={`Arize Labs mark in ${tone.label.toLowerCase()}`} />
+                </div>
+                <figcaption>
+                  <span class="tone-name"><b>{tone.label}</b> {tone.hex}</span>
+                  <a class="button" href={packUrl(tone.pack)} download={tone.pack.file} aria-label={`Download the ${tone.label.toLowerCase()} asset pack, ZIP`}>ZIP</a>
+                  <span class="tone-use">For {tone.use}</span>
+                </figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      </>
+    ))}
+    <ul class="files bundles" aria-label="Download bundles">
+      {bundles.map((pack) => (
+        <li><a class="button" href={packUrl(pack)} download={pack.file} aria-label={`Download the ${pack.label.toLowerCase()} bundle, ZIP`}>{pack.label}</a></li>
+      ))}
+    </ul>
+  </details>
 </PageLayout>
+
+<script>
+  // Open the asset packs when a link lands on them.
+  const openPacks = () => {
+    const packs = document.getElementById("packs");
+    if (packs instanceof HTMLDetailsElement && location.hash === "#packs") packs.open = true;
+  };
+  openPacks();
+  addEventListener("hashchange", openPacks);
+</script>
 
 <style>
   .hero { padding: var(--space-7) 0; border-top: 1px solid var(--fg); }
@@ -379,7 +389,15 @@ const misuse = [
   .variants .paper .button:is(:hover, :focus-visible) { background: var(--color-ink); color: #fff; }
   .variants .ink .button:is(:hover, :focus-visible) { background: var(--color-paper); color: var(--color-ink); }
   .note { margin-top: var(--space-3); color: var(--dim); font-size: var(--text-small); }
-  .packs { margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px solid var(--rule); }
+  /* Asset packs: collapsed at the foot of the page. */
+  .packs { margin-top: var(--space-8); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .packs summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-4); padding: var(--space-4) 0; cursor: pointer; list-style: none; }
+  .packs summary::-webkit-details-marker { display: none; }
+  .packs summary::before { content: "+"; width: 1ch; color: var(--dim); font-family: var(--font-mono); }
+  .packs[open] summary::before { content: "−"; }
+  .packs summary:hover .eyebrow { color: var(--fg); }
+  .summary-meta { color: var(--dim); font-size: var(--text-small); }
+  .packs[open] { padding-bottom: var(--space-6); }
   .pack-group { margin-top: var(--space-6); font: 600 var(--text-h4) / 1.2 var(--font-sans); }
   .pack-tiles { margin-top: var(--space-3); }
   .pack-tile { display: flex; flex-direction: column; height: 100%; margin: 0; border: 1px solid var(--rule); }
