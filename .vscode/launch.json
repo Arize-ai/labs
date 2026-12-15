@@ -15,7 +15,7 @@
       "serverReadyAction": {
         "action": "openExternally",
         "pattern": "localhost:([0-9]+)",
-        "uriFormat": "http://localhost:%s/labs/blog/${fileBasenameNoExtension}/"
+        "uriFormat": "http://localhost:%s/blog/${fileBasenameNoExtension}/"
       }
     }
   ]

@@ -58,7 +58,7 @@ const panels = benchmarks.map(({ id, label, note }) => {
             {ticks.map((t) => <span style={`left: ${t}%`} data-zero={t === 0 ? "" : undefined}></span>)}
           </div>
           {rows.map((row) => (
-            <div class="cs-row" tabindex="0" data-tip={row.tip} aria-label={row.tip.replaceAll("\n", ", ")}>
+            <div class="cs-row fig-hover" tabindex="0" data-tip={row.tip} aria-label={row.tip.replaceAll("\n", ", ")}>
               <span class="cs-label">{row.label}</span>
               <span class="cs-track">
                 <span class="cs-bar" style={`width: ${row.share}%`}></span>
@@ -112,8 +112,7 @@ const panels = benchmarks.map(({ id, label, note }) => {
   }
   .cs-grid span { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--fig-line); }
   .cs-grid span[data-zero] { background: var(--fig-line-strong); }
-  .cs-row { position: relative; min-height: 28px; outline-offset: -2px; }
-  .cs-row:hover, .cs-row:focus-visible { background: var(--fig-zone); }
+  .cs-row { min-height: 28px; }
   .cs-label { color: var(--fg); }
   .cs-track { position: relative; height: 16px; }
   .cs-bar, .cs-wrong { position: absolute; top: 0; bottom: 0; }

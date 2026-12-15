@@ -212,6 +212,10 @@ Give anything a scene will change a `k` (it becomes `data-key`).
 `ColumnChart`, and `VariantControl` to switch between `[data-variant]`
 panels. They reflow at any width, take `tip` text for the hover and focus
 tooltip, and grow in when they scroll into view.
+A hand-built figure whose rows or cells take a tooltip gets its highlight from
+the `fig-hover` class: it extends `--hover-bleed` (8px) past the element's
+sides so text at the edges doesn't touch the ends of the highlight, without
+moving anything.
 
 **Motion.** An animated figure's markup is its finished state, which is what
 readers see without JavaScript, with reduced motion, and when the animation

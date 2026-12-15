@@ -10,7 +10,7 @@ pnpm install
 pnpm dev
 ```
 
-Open [the local website](http://localhost:4321/labs/). For other commands, run
+Open [the local website](http://localhost:4321/). For other commands, run
 `pnpm --filter website COMMAND` from the root or `pnpm COMMAND` from
 `apps/website/`.
 
@@ -26,9 +26,12 @@ The [deployment workflow](../../.github/workflows/deploy-website.yml) publishes
 the site to GitHub Pages when a push to `main` changes the website or workspace
 files.
 
-The site uses the `/labs` base path on GitHub Pages. In Astro and JSX, pass
-root-relative internal links through `withBase` from `src/lib/url.ts`. Markdown
-links and images in Markdown and MDX get the base path automatically.
+GitHub Pages serves the site at <https://labs.arize.com>, the custom domain in
+the repository's Pages settings. The workflow reads the origin and base path
+from those settings, so the site also builds correctly under a base path such
+as `/labs`. To keep that true, pass root-relative internal links in Astro and
+JSX through `withBase` from `src/lib/url.ts`. Links and images in Markdown and
+MDX get the base path automatically.
 
 ## Add content
 
