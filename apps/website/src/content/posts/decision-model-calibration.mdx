@@ -5,17 +5,15 @@ pubDate: 2026-12-14
 authors: [elizabeth-hutton]
 tags: [evals, llm-as-a-judge, calibration, jev]
 art: calibration
+outline: true
 ---
 
-import CoverArt from "../../components/art/CoverArt.astro";
 import DepthConfidence from "../../components/figures/decision-model-calibration/DepthConfidence.astro";
 import AnswerOrder from "../../components/figures/decision-model-calibration/AnswerOrder.astro";
 import LunaConfigurations from "../../components/figures/decision-model-calibration/LunaConfigurations.astro";
 import ConfidentShare from "../../components/figures/decision-model-calibration/ConfidentShare.astro";
 import ReliabilityCurves from "../../components/figures/decision-model-calibration/ReliabilityCurves.astro";
 import ModelAccuracy from "../../components/figures/decision-model-calibration/ModelAccuracy.astro";
-
-<CoverArt seed="decision-model-calibration-hero" kind="calibration" />
 
 Decision models are up to 200 times faster and 440 times cheaper than traditional LLMs on classification tasks ([TypeSafe, 2026](https://typesafe.ai/blog/introducing-system-one-models-and-jev)). I'm especially excited about the claim that their probabilities are well-calibrated. If true, this would make decision models especially appealing for evaluation workflows. You could use a decision model as a first pass and forward only low-confidence responses to a more expensive judge, like a human or a reasoning model.
 
