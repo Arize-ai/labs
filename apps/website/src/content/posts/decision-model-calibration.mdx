@@ -27,7 +27,7 @@ Since then, OpenAI and Google have both released decision APIs. Little is known 
 
 Given that the Google and OpenAI decision models repurpose existing LLMs, I also wondered if they might be less well calibrated than models like Jev, which have been trained with calibration in mind. This report explores these questions by comparing Jev, Luna, and Gemini decision models across three public benchmarks.
 
-My experiments showed that Jev and Gemini were rarely confidently wrong, and their probabilities generally matched how often they were correct. Luna, on the other hand, was wrong on 13% to 17% of the answers it gave with >95% confidence, behaving much more like Luna the LLM with reasoning turned off. Based on these results, I'm more confident in Jev and Gemini (no pun intended). For a first-pass evaluator, I would not yet rely on Luna's probabilities.
+My experiments showed that Jev and Gemini were rarely confidently wrong, and their probabilities generally matched how often they were correct. Luna, on the other hand, was wrong on 8% to 17% of the answers it gave with >95% confidence. Based on these results, I'm more confident in Jev and Gemini (no pun intended). For a first-pass evaluator, I would not yet rely on Luna's probabilities.
 
 <ConfidentShare />
 
