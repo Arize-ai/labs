@@ -23,13 +23,13 @@
 
 .fig-head {
   display: flex;
-  flex-wrap: wrap;
   align-items: end;
   justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
+  gap: var(--space-4);
   margin-bottom: var(--space-3);
 }
 .fig-title {
+  min-width: 0;
   font: 600 var(--text-micro) / 1.4 var(--font-mono);
   letter-spacing: var(--tracking-micro);
   text-transform: uppercase;
@@ -41,7 +41,7 @@
   margin-right: 1.2ch;
   color: var(--dim);
 }
-.fig-controls { display: flex; align-items: center; gap: var(--space-2); }
+.fig-controls { display: flex; flex: none; align-items: center; gap: var(--space-2); }
 .fig-btn {
   display: grid;
   place-items: center;
