@@ -4,22 +4,26 @@ import { withBase } from "../lib/url";
 import { getEntries } from "astro:content";
 import BaseLayout from "./BaseLayout.astro";
 import PageHeader from "../components/PageHeader.astro";
-import Byline from "../components/Byline.astro";
-import FormattedDate from "../components/FormattedDate.astro";
+import PostHero from "../components/PostHero.astro";
+import PostMeta from "../components/PostMeta.astro";
+import CoverArt from "../components/art/CoverArt.astro";
 import TagList from "../components/TagList.astro";
-import ShareLinks from "../components/ShareLinks.astro";
 import Citation from "../components/Citation.astro";
 import type { Author, SocialVideo } from "../components/BaseHead.astro";
-import { memberUrl, postUrl, readingMinutes, type Post } from "../lib/content";
+import { memberUrl, postArtSeed, postUrl, type Post } from "../lib/content";
 import { postSocialImage } from "../lib/og/cards";
-import { formatDuration } from "../lib/og/render";
 import { site } from "../site.config";
 
 export interface Props {
   post: Post;
+  /** Overrides the post's `header`, for the dev header review (src/dev). */
+  header?: Post["data"]["header"];
 }
 const { post } = Astro.props;
-const { title, description, pubDate, updatedDate, authors, tags, cover } = post.data;
+const { title, description, pubDate, updatedDate, authors, tags, cover, art } = post.data;
+// A cover image or a video always opens under a plain title block.
+const header = post.data.video || cover ? "media" : (Astro.props.header ?? post.data.header);
+const artSeed = postArtSeed(post);
 // A video's `src` and `captions` may be root-relative files under public/, so they carry the base path.
 const rawVideo = post.data.video;
 const video = rawVideo && {
@@ -29,7 +33,6 @@ const video = rawVideo && {
 };
 const members = await getEntries(authors);
 const people: Author[] = members.map((m) => ({ name: m.data.name, url: memberUrl(m), x: m.data.links.x }));
-const minutes = readingMinutes(post);
 
 const abs = (url: string) => new URL(url, Astro.site).href;
 const image = postSocialImage(post);
@@ -86,18 +89,22 @@ const jsonLd = {
   jsonLd={jsonLd}
   markdown
 >
-  <article class="post" data-markdown>
-    <PageHeader heading={title} intro={description} width="prose">
-      <Fragment slot="meta">
-        <span>
-          <FormattedDate date={pubDate} />
-          {updatedDate && <> · Updated <FormattedDate date={updatedDate} /></>}
-        </span>
-        <span>By <Byline authors={authors} /></span>
-        <span>{video ? `${formatDuration(video.duration)} video` : `${minutes} min read`}</span>
-        <ShareLinks title={title} />
-      </Fragment>
-    </PageHeader>
+  <article class="post" data-markdown data-header={header}>
+    {header === "beside" ? (
+      <PostHero heading={title} intro={description} seed={artSeed} kind={art}>
+        <Fragment slot="meta"><PostMeta post={post} /></Fragment>
+      </PostHero>
+    ) : (
+      <PageHeader heading={title} intro={description} width="prose">
+        <Fragment slot="meta"><PostMeta post={post} /></Fragment>
+      </PageHeader>
+    )}
+
+    {header === "below" && (
+      <figure class="cover art" aria-hidden="true">
+        <CoverArt seed={artSeed} kind={art} />
+      </figure>
+    )}
 
     {video ? (
       <figure class="cover video" style={`aspect-ratio: ${video.width} / ${video.height}`}>
@@ -136,9 +143,16 @@ const jsonLd = {
 </BaseLayout>
 
 <style>
+  /* A subgrid of the page grid, so the art post's hero can run full width. */
+  .post { grid-column: full; display: grid; grid-template-columns: subgrid; }
+  .post > :global(*) { grid-column: content; min-width: 0; }
+  .post > :global(.post-hero) { grid-column: full; }
   /* A cover image or video keeps the full content width. */
   .cover { margin-bottom: var(--space-7); border: 1px solid var(--rule); }
   .video { background: var(--surface); }
+  /* Generated art under the title: the social card's shape, framed by its
+     corner ticks rather than a border. */
+  .cover.art { aspect-ratio: 40 / 21; border: 0; }
   .video iframe, .video video { display: block; width: 100%; height: 100%; border: 0; }
   .post-footer { display: grid; gap: var(--space-6); margin-top: var(--space-8); padding-top: var(--space-5); border-top: 1px solid var(--rule); }
 </style>

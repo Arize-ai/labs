@@ -39,6 +39,9 @@ export async function getTags(): Promise<{ name: string; slug: string; count: nu
 export const readingMinutes = (post: Post) =>
   Math.max(1, Math.round((post.body ?? "").split(/\s+/).filter(Boolean).length / 230));
 
+/** The seed a post's generated art is drawn with. */
+export const postArtSeed = (post: Post) => post.data.artSeed ?? post.id;
+
 export const postUrl = (post: Post) => withBase(`/blog/${post.id}`);
 export const memberUrl = (member: Member | { id: string }) => withBase(`/team/${member.id}`);
 export const tagUrl = (tag: string) => withBase(`/blog/tags/${tagSlug(tag)}`);

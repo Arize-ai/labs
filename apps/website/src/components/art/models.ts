@@ -2,18 +2,18 @@
  * Geometry for the product art, ported from the prototype's 3D playground
  * (website-prototype/prototypes/playground/3d/models.js). Each model is
  * centred and scaled to a unit bounding sphere, and carries an `accent`
- * attribute (1 on parts drawn in signal orange, such as the rack's LEDs).
+ * attribute (1 on parts drawn in signal orange).
  */
 import * as THREE from "three";
 import { SVGLoader } from "three/addons/loaders/SVGLoader.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { phoenixGlyph } from "./phoenix-glyph";
 
-export type ModelId = "phoenix" | "rackShort";
+export type ModelId = "phoenix" | "dial";
 
 const BUILDERS: Record<ModelId, () => THREE.BufferGeometry> = {
   phoenix: buildPhoenix,
-  rackShort: () => buildRack(1, 0.8),
+  dial: buildDial,
 };
 
 const cache = new Map<ModelId, THREE.BufferGeometry>();
@@ -27,9 +27,11 @@ export function loadModel(id: ModelId): THREE.BufferGeometry {
   return g;
 }
 
+/** A model with `userData.axial` set stays centred on its vertical axis, which it turns about. */
 function normalise(g: THREE.BufferGeometry) {
   g.computeBoundingBox();
   const c = g.boundingBox!.getCenter(new THREE.Vector3());
+  if (g.userData.axial) c.x = c.z = 0;
   g.translate(-c.x, -c.y, -c.z);
   g.computeBoundingSphere();
   const s = 1 / g.boundingSphere!.radius;
@@ -97,55 +99,7 @@ function kit() {
     geo.setAttribute("accent", new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count).fill(accent), 1));
     parts.push(geo);
   };
-  const box = (w: number, h: number, d: number, at?: Placement, accent = 0) => add(new THREE.BoxGeometry(w, h, d), accent, at);
-  return { add, box, done: () => mergeGeometries(parts) };
-}
-
-function rng(seed: number) {
-  let s = seed | 0;
-  return () => {
-    s = (s + 0x6d2b79f5) | 0;
-    let t = Math.imul(s ^ (s >>> 15), 1 | s);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-/**
- * Metres. A rack unit stays 1U (about 44.5mm) whatever the height, so a short
- * rack holds fewer servers rather than squashed ones. The short one is about
- * 20U by 800mm deep, a common size.
- */
-function buildRack(H = 2, D = 0.9) {
-  const { box, done } = kit();
-  const W = 0.6, U = 2 / 44, rand = rng(42);
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(0.035, H, 0.035, { x: sx * (W / 2 - 0.0175), z: sz * (D / 2 - 0.0175) });
-  for (const sy of [-1, 1]) {
-    box(W, 0.04, D, { y: sy * (H / 2 - 0.02) });
-    for (const sx of [-1, 1]) box(0.035, 0.035, D, { x: sx * (W / 2 - 0.0175), y: sy * (H / 2 - 0.06) });
-  }
-  box(W - 0.07, 0.03, 0.02, { y: H / 2 - 0.08, z: D / 2 - 0.01 });
-  const plan = [2, 1, 1, 4, 1, 2, 2, 1, 3, 1, 1, 2, 4, 1, 2, 1, 1, 2, 3, 1];
-  let y = -H / 2 + 0.1;
-  const iw = W - 0.09, front = D / 2 - 0.04;
-  for (const u of plan) {
-    const h = u * U, cy = y + h / 2;
-    if (cy + h / 2 > H / 2 - 0.12) continue;
-    box(iw, h * 0.94, D - 0.14, { y: cy, z: -0.02 });
-    box(iw + 0.03, h * 0.94, 0.018, { y: cy, z: front });
-    for (const sx of [-1, 1]) box(0.018, h * 0.6, 0.03, { x: sx * (iw / 2 - 0.01), y: cy, z: front + 0.02 });
-    if (u >= 2) {
-      const bays = u >= 3 ? 6 : 4, rows = u >= 4 ? 2 : 1, bw = (iw * 0.62) / bays;
-      for (let r = 0; r < rows; r++) for (let b = 0; b < bays; b++) box(bw * 0.86, (h * 0.8) / rows - 0.008, 0.012, { x: -iw * 0.36 + bw * (b + 0.5), y: cy - h * 0.4 + ((r + 0.5) * h * 0.8) / rows, z: front + 0.012 });
-    } else {
-      for (let v = 0; v < 9; v++) box(0.022, h * 0.45, 0.01, { x: -iw * 0.38 + v * 0.032, y: cy, z: front + 0.01 });
-    }
-    const leds = 1 + Math.floor(rand() * 3);
-    for (let l = 0; l < leds; l++) box(0.014, 0.014, 0.012, { x: iw * 0.36 - l * 0.026, y: cy + h * 0.18, z: front + 0.014 }, rand() < 0.75 ? 1 : 0);
-    box(0.06, h * 0.34, 0.008, { x: iw * 0.25, y: cy - h * 0.12, z: front + 0.012 });
-    y += h + 0.004;
-  }
-  return done();
+  return { add, done: () => mergeGeometries(parts) };
 }
 
 /**
@@ -165,4 +119,47 @@ function buildPhoenix() {
     }
   }
   return done();
+}
+
+
+/**
+ * A trace as a flame graph wound into a ring, for a dial scene to turn. Angle
+ * is time, and each level of the span tree is a ring outside its parent's,
+ * stepping up like a bowl so the far side faces the reader. The innermost ring
+ * is unbroken: the conventions every trace is recorded on. On it, three
+ * agent runs, each with its model and tool calls, and under the tools their
+ * retrieval and other steps.
+ */
+const DIAL_RINGS = [
+  { r0: 1.5, r1: 2, h: 0.2 },
+  { r0: 2.06, r1: 2.5, h: 0.36 },
+  { r0: 2.56, r1: 2.92, h: 0.5 },
+  { r0: 2.98, r1: 3.28, h: 0.62 },
+];
+/** Spans as [ring, start°, end°], three runs a turn. */
+const DIAL_SPANS: [ring: number, start: number, end: number][] = [
+  [1, 2, 112], [2, 5, 30], [2, 33, 80], [3, 36, 55], [3, 58, 77], [2, 83, 109],
+  [1, 122, 232], [2, 125, 160], [2, 163, 229], [3, 166, 195], [3, 198, 226],
+  [1, 242, 352], [2, 245, 262], [2, 265, 298], [2, 301, 349], [3, 304, 322],
+];
+const RAD = Math.PI / 180;
+
+function buildDial() {
+  const { add, done } = kit();
+  // Facets about 2° wide, under the edge levels' threshold, so arcs draw smooth.
+  const extrude = (shape: THREE.Shape, deg: number, h: number) =>
+    add(new THREE.ExtrudeGeometry(shape, { depth: h, curveSegments: Math.max(2, Math.ceil(deg / 4)), bevelEnabled: false }), 0, { rx: Math.PI / 2, y: h });
+  const base = DIAL_RINGS[0];
+  const ring = new THREE.Shape().absarc(0, 0, base.r1, 0, Math.PI * 2, false);
+  ring.holes.push(new THREE.Path().absarc(0, 0, base.r0, 0, Math.PI * 2, true));
+  extrude(ring, 360, base.h);
+  for (const [level, start, end] of DIAL_SPANS) {
+    const { r0, r1, h } = DIAL_RINGS[level];
+    const s = new THREE.Shape().absarc(0, 0, r1, start * RAD, end * RAD, false);
+    s.absarc(0, 0, r0, end * RAD, start * RAD, true);
+    extrude(s, end - start, h);
+  }
+  const g = done();
+  g.userData.axial = true;
+  return g;
 }
