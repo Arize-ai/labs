@@ -63,6 +63,7 @@ const panels = benchmarks.map(({ id, label, detail }) => ({
 ---
 
 <Figure title="Accuracy at each confidence level, on every benchmark">
+  <div class="rel-wrap">
   <div class="rel-grid">
     {panels.map(({ label, detail, series }) => (
       <section class="rel-panel" aria-label={`${label}, ${detail}`}>
@@ -101,6 +102,7 @@ const panels = benchmarks.map(({ id, label, detail }) => ({
         </div>
       </section>
     ))}
+  </div>
   </div>
   <p class="rel-key">
     {models.map((m) => <span><i data-tone={m.tone} aria-hidden="true"></i>{m.label}</span>)}
@@ -176,4 +178,11 @@ const panels = benchmarks.map(({ id, label, detail }) => ({
   .rel-key i { display: inline-block; }
   .rel-key i.rel-key-dash { width: 20px; height: 0; border-radius: 0; border-top: 1px dashed var(--fig-line-strong); }
   @media (max-width: 560px) { .rel-grid { grid-template-columns: minmax(0, 1fr); } }
+  /* With room for it (full screen), the four panels sit in one row, and their
+     headings, errors and plots line up across it. */
+  .rel-wrap { container-type: inline-size; }
+  @container (min-width: 900px) {
+    .rel-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .rel-panel { grid-row: span 3; grid-template-rows: subgrid; }
+  }
 </style>

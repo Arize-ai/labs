@@ -214,8 +214,13 @@ when there's more than one item, a counter (`03 / 12`), previous and next
 buttons and a strip of thumbnails, the current one ruled in accent.
 Images open at the largest file in their `srcset`, never past their own
 size. Figures are moved into the viewer live and back on close, so
-animations keep playing and tooltips and variant controls keep working;
-diagrams fit the screen there rather than scrolling sideways.
+animations keep playing and tooltips and variant controls keep working.
+A figure keeps its layout there and is scaled as a whole, up to 1.5 times,
+so all of it is on screen without scrolling and nothing in it is squeezed;
+the viewer tries a few widths and keeps the one that shows it largest, so a
+figure can lay out differently with more room (a container query). Only a
+figure that would have to shrink below 0.6 times, such as a long chart on a
+phone, stays at the page's size and scrolls.
 
 **Browsing.** Everything on a page is one sequence, in reading order.
 Arrow keys, Page Up and Down, Home and End move through it, as do sideways
