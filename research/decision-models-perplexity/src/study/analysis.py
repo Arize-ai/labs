@@ -9,8 +9,6 @@ import numpy as np
 import pandas as pd
 
 from src.config import (
-    CONFIDENCE_EDGES,
-    CONFIDENCE_NAMES,
     CONFIDENT,
     DATA_DIR,
     EXCLUDED_TASKS,
@@ -22,7 +20,7 @@ from src.config import (
     REFUSED,
     RESULT_FILES,
 )
-from src.stats import perplexity, remaining_uncertainty, wilson_interval
+from src.stats import perplexity, remaining_uncertainty
 
 NUMERIC = ["p_gold", "correct", "confidence", "n_options"]
 
@@ -139,38 +137,6 @@ def _by_options(results):
     return {"models": models, "buckets": buckets}
 
 
-def _reliability(results, datasets):
-    out = {}
-    for dataset in datasets:
-        fair, models, _ = _fair(results, dataset)
-        rows = {}
-        for model, g in _by_model(fair, models).items():
-            bands = []
-            for name, lo, hi in zip(CONFIDENCE_NAMES, CONFIDENCE_EDGES[:-1], CONFIDENCE_EDGES[1:]):
-                band = g[(g["confidence"] >= lo) & (g["confidence"] < hi)]
-                if len(band):
-                    ci_lo, ci_hi = wilson_interval(int(band["correct"].sum()), len(band))
-                bands.append(
-                    {
-                        "band": name,
-                        "n": int(len(band)),
-                        "accuracy": round(band["correct"].mean() * 100, 1) if len(band) else None,
-                        "mean_confidence": round(band["confidence"].mean() * 100, 1) if len(band) else None,
-                        "ci95": [round(ci_lo * 100, 1), round(ci_hi * 100, 1)] if len(band) else None,
-                    }
-                )
-            confident = g[g["confidence"] >= 0.95]
-            rows[model] = {
-                "bands": bands,
-                "at_least_95": {
-                    "share": round(len(confident) / len(g) * 100, 1),
-                    "accuracy": round(confident["correct"].mean() * 100, 1) if len(confident) else None,
-                },
-            }
-        out[dataset] = rows
-    return out
-
-
 def _by_source(results):
     if (results["dataset"] == "HaluBench").sum() == 0:
         return {}
@@ -244,7 +210,6 @@ def compute_all(results):
         "comparison": _comparison(results, datasets),
         "remaining_uncertainty": _remaining_uncertainty(results, datasets),
         "by_options": _by_options(results),
-        "reliability": _reliability(results, datasets),
         "by_source": _by_source(results),
         "floor_sensitivity": _floor_sensitivity(results),
     }

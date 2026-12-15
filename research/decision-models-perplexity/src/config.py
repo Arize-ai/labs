@@ -35,10 +35,6 @@ EXCLUDED_TASKS = ["online_safety/guardrails_moderation/ordinal_scoring/toxicity_
 OPTION_EDGES = [1, 2, 5, 20, 100, 255]
 OPTION_NAMES = ["2", "3 to 5", "6 to 20", "21 to 100", "101 to 255"]
 
-# Confidence bands for the reliability curve, by the probability on the chosen option.
-CONFIDENCE_EDGES = [0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.99, 1.0001]
-CONFIDENCE_NAMES = ["50-60", "60-70", "70-80", "80-90", "90-95", "95-99", "99-100"]
-
 # An answer is "confident" at this probability or above.
 CONFIDENT = 0.9
 

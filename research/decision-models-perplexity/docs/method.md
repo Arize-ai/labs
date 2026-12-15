@@ -74,9 +74,6 @@ perplexity.
 - **Confidence**: the highest probability the model put on any one option.
 - **Confident and wrong**: a share of all answers where confidence is `0.9` or more
   and the chosen option was not correct.
-- **Reliability band**: answers grouped by confidence into
-  50–60, 60–70, 70–80, 80–90, 90–95, 95–99 and 99–100%. A calibrated model's accuracy
-  within a band equals the band.
 
 ## Statistics
 

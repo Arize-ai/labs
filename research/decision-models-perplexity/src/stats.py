@@ -35,18 +35,3 @@ def remaining_uncertainty(p_gold, n_options, floor):
 def geometric_mean(values):
     """The multiplicative average, used for the blind guess's number of options."""
     return math.exp(np.log(np.asarray(values, dtype=float)).mean())
-
-
-def wilson_interval(successes, total, z=1.96):
-    """95% Wilson score interval for a proportion, returned as ``(low, high)``.
-
-    Steadier than the normal approximation for shares near 0 or 1, and for small
-    samples. ``z`` is the standard-normal quantile (1.96 for 95%).
-    """
-    if total == 0:
-        return (0.0, 0.0)
-    p = successes / total
-    denom = 1 + z**2 / total
-    center = (p + z**2 / (2 * total)) / denom
-    half = z * math.sqrt(p * (1 - p) / total + z**2 / (4 * total**2)) / denom
-    return (center - half, center + half)
