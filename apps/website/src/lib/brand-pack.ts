@@ -1,6 +1,6 @@
 /**
- * Asset packs: the brand artwork as ZIP files, one per brand colour and one
- * with every colour, for merch and print. Drawn at build time from the SVGs
+ * Asset packs: the brand artwork as ZIP files, one per colour (the four core
+ * colours and the merch colours), plus bundles, for merch and print. Drawn at build time from the SVGs
  * by /brand/packs/[file].ts, so they can't drift from the artwork.
  *
  * Each colour holds the lockup, mark and wordmark as an SVG and as a
@@ -8,7 +8,7 @@
  * 300 dpi, so print-on-demand editors such as Fourthwall don't flag it as
  * low quality at any placement.
  */
-import { art, colors, type ArtworkName } from "./brand";
+import { art, colors, merchColors, type ArtworkName } from "./brand";
 import { artworkSvg, renderArtwork } from "./brand-raster";
 import { withBase } from "./url";
 import { zip, type ZipEntry } from "./zip";
@@ -18,23 +18,35 @@ export const PRINT_DPI = 300;
 /** Pixels along each PNG's longer edge: 16 in at 300 dpi. */
 export const PRINT_LONG_EDGE = 4800;
 
-export type PackColor = keyof typeof colors;
-
 export interface PackTone {
-  id: PackColor;
+  id: string;
   label: string;
   hex: string;
-  /** Which grounds this colour is for. */
+  /** Which grounds or garments this colour is for. */
   use: string;
+  /** A ground it prints well on, for previews. */
+  ground: string;
+  group: "core" | "merch";
 }
 
-/** In the order the guidelines list them. */
-export const packTones: PackTone[] = [
-  { id: "ink", label: "Ink", hex: colors.ink, use: "light grounds and garments" },
-  { id: "paper", label: "Paper", hex: colors.paper, use: "dark grounds and garments" },
-  { id: "white", label: "White", hex: colors.white, use: "dark garments, where paper reads too warm" },
-  { id: "black", label: "Black", hex: colors.black, use: "light garments, where a process needs pure black" },
-];
+/** The core colours, in the order the guidelines list them. */
+export const coreTones: PackTone[] = [
+  { id: "ink", label: "Ink", hex: colors.ink, use: "light grounds and garments", ground: colors.paper },
+  { id: "paper", label: "Paper", hex: colors.paper, use: "dark grounds and garments", ground: colors.ink },
+  { id: "white", label: "White", hex: colors.white, use: "dark garments, where paper reads too warm", ground: "#1E2B4A" },
+  { id: "black", label: "Black", hex: colors.black, use: "light garments, where a process needs pure black", ground: "#C9C7C3" },
+].map((tone) => ({ ...tone, group: "core" as const }));
+
+export const merchTones: PackTone[] = merchColors.map(({ id, name, hex, ground, on }) => ({
+  id,
+  label: name,
+  hex,
+  use: `garments in ${on}`,
+  ground,
+  group: "merch" as const,
+}));
+
+export const packTones: PackTone[] = [...coreTones, ...merchTones];
 
 export interface Pack {
   /** File name, and the last segment of its URL under /brand/packs/. */
@@ -46,10 +58,19 @@ export interface Pack {
 /** Where each pack is served. */
 export const packUrl = (pack: Pack) => withBase(`/brand/packs/${pack.file}`);
 
-export const packs: Pack[] = [
-  ...packTones.map((tone) => ({ file: `arize-labs-${tone.id}.zip`, label: tone.label, tones: [tone] })),
+/** One pack per colour, keyed by the colour's id. */
+export const tonePacks = new Map<string, Pack>(
+  packTones.map((tone) => [tone.id, { file: `arize-labs-${tone.id}.zip`, label: tone.label, tones: [tone] }]),
+);
+
+/** Bundles of several colours. */
+export const bundles: Pack[] = [
+  { file: "arize-labs-core-colours.zip", label: "Core colours", tones: coreTones },
+  { file: "arize-labs-merch-colours.zip", label: "Merch colours", tones: merchTones },
   { file: "arize-labs-all-colours.zip", label: "All colours", tones: packTones },
 ];
+
+export const packs: Pack[] = [...tonePacks.values(), ...bundles];
 
 const artworks = Object.keys(art) as ArtworkName[];
 
@@ -72,7 +93,8 @@ function readme(pack: Pack): string {
     const [pw, ph] = [Math.round(w * scale), Math.round(h * scale)];
     return `  ${name.padEnd(9)} ${pw} × ${ph} px  (${inches(pw)} × ${inches(ph)} in at ${PRINT_DPI} dpi)`;
   });
-  const tones = pack.tones.map((t) => `  ${t.label.padEnd(6)} ${t.hex}  for ${t.use}`);
+  const width = Math.max(...pack.tones.map((t) => t.label.length));
+  const tones = pack.tones.map((t) => `  ${t.label.padEnd(width)} ${t.hex}  for ${t.use}`);
   return [
     `Arize Labs asset pack: ${pack.label.toLowerCase()}`,
     "",

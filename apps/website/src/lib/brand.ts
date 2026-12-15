@@ -58,6 +58,39 @@ export const colors = {
   black: "#000000",
 } as const;
 
+/**
+ * Merch colours: single inks the mark can be printed in on garments and
+ * goods, beyond the four core colours. Each names a garment colour it prints
+ * well on (`ground`, for previews) and the garments it suits. The mark is
+ * still one flat colour; these only widen which colour that is.
+ */
+export interface MerchColor {
+  id: string;
+  name: string;
+  hex: string;
+  ground: string;
+  on: string;
+}
+
+export const merchColors: MerchColor[] = [
+  { id: "signal", name: "Signal", hex: "#FF5A1F", ground: "#111111", on: "black, navy, charcoal, white" },
+  { id: "bone", name: "Bone", hex: "#E9E1CF", ground: "#234232", on: "forest, navy, brown, black" },
+  { id: "sand", name: "Sand", hex: "#CDB991", ground: "#3B2F2A", on: "brown, black, olive, navy" },
+  { id: "stone", name: "Stone", hex: "#A39E96", ground: "#3A3838", on: "charcoal and black, tone on tone" },
+  { id: "charcoal", name: "Charcoal", hex: "#3F3B3A", ground: "#C9C7C3", on: "heather grey, sand, natural" },
+  { id: "navy", name: "Navy", hex: "#1E2B4A", ground: "#EFE9DC", on: "natural, light blue, white" },
+  { id: "cobalt", name: "Cobalt", hex: "#2E56C8", ground: "#F4F4F2", on: "white, natural, light grey" },
+  { id: "sky", name: "Sky", hex: "#9CC3EA", ground: "#1E2B4A", on: "navy, black, charcoal" },
+  { id: "forest", name: "Forest", hex: "#234232", ground: "#E9E1CF", on: "natural, sage, sand" },
+  { id: "sage", name: "Sage", hex: "#A7BBA0", ground: "#234232", on: "forest, black, olive" },
+  { id: "maroon", name: "Maroon", hex: "#6A2030", ground: "#F3D9DC", on: "natural, pink, light grey" },
+  { id: "brick", name: "Brick", hex: "#B4442E", ground: "#EFE9DC", on: "natural, sand, white" },
+  { id: "blush", name: "Blush", hex: "#F3BFC8", ground: "#6A2030", on: "maroon, black, navy" },
+  { id: "butter", name: "Butter", hex: "#F4D97A", ground: "#1E2B4A", on: "navy, black, forest" },
+  { id: "mustard", name: "Mustard", hex: "#D4A12A", ground: "#234232", on: "forest, navy, black" },
+  { id: "teal", name: "Teal", hex: "#2A7C7A", ground: "#EFE9DC", on: "natural, white, sand" },
+];
+
 /* Mark: an equilateral triangle on a 1000-unit side, centred on its incentre. */
 
 /** Triangle side, in units. */
