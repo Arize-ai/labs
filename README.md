@@ -1,6 +1,6 @@
 # Arize Labs
 
-This repository contains the [Arize Labs website](https://arize-ai.github.io/labs/)
+This repository contains the [Arize Labs website](https://labs.arize.com/)
 and the code for Labs experiments and benchmarks.
 
 - [Run or deploy the website](apps/website/README.md)
