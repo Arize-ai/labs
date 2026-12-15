@@ -32,13 +32,35 @@ export const rasters: Raster[] = names.flatMap((name) =>
 );
 
 export async function renderRaster({ file, name, tone }: Raster): Promise<Buffer> {
+  try {
+    return await renderArtwork(name, colors[tone], LONG_EDGE);
+  } catch (error) {
+    throw new Error(`${file}: ${(error as Error).message}`);
+  }
+}
+
+/** The artwork as a standalone SVG, filled with `hex`. */
+export function artworkSvg(name: ArtworkName, hex: string, size?: { width: number; height: number }): string {
   const { viewBox: vb, body } = art[name];
-  if (!body.includes(ART_FILL)) throw new Error(`${file}: expected the artwork to be filled with ${ART_FILL}`);
+  if (!body.includes(ART_FILL)) throw new Error(`expected the ${name} artwork to be filled with ${ART_FILL}`);
+  const dims = size ? ` width="${size.width}" height="${size.height}"` : "";
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg"${dims} viewBox="${vb.x} ${vb.y} ${vb.w} ${vb.h}">` +
+    `<title>Arize Labs ${name}</title>${body.replaceAll(ART_FILL, hex)}</svg>`
+  );
+}
 
-  const scale = LONG_EDGE / Math.max(vb.w, vb.h);
-  const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(vb.w * scale)}" height="${Math.round(vb.h * scale)}" viewBox="${vb.x} ${vb.y} ${vb.w} ${vb.h}">` +
-    `${body.replaceAll(ART_FILL, colors[tone])}</svg>`;
-
-  return sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toBuffer();
+/**
+ * The artwork as a transparent PNG, `longEdge` pixels along its longer side.
+ * With `dpi`, the file records that density, so print tools read its size
+ * in inches.
+ */
+export async function renderArtwork(name: ArtworkName, hex: string, longEdge: number, dpi?: number): Promise<Buffer> {
+  const vb = art[name].viewBox;
+  const scale = longEdge / Math.max(vb.w, vb.h);
+  const svg = artworkSvg(name, hex, { width: Math.round(vb.w * scale), height: Math.round(vb.h * scale) });
+  // Rasterise at the SVG's own pixel size: density stays at librsvg's 72 so the
+  // width and height above are the output size; withDensity only sets metadata.
+  const image = sharp(Buffer.from(svg));
+  return (dpi ? image.withDensity(dpi) : image).png({ compressionLevel: 9 }).toBuffer();
 }
