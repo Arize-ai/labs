@@ -5,7 +5,7 @@ abstract: "Research, findings and code from Arize Labs."
 authors:
   - name: "Arize AI, Inc."
 repository-code: "https://github.com/Arize-ai/labs"
-url: "https://arize-ai.github.io/labs/"
+url: "https://labs.arize.com/"
 license:
   - MIT
   - CC-BY-4.0

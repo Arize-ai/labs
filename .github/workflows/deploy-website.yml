@@ -26,9 +26,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # The Pages site's URL: arize-ai.github.io/labs, or the custom domain
-      # once one is set. apps/website/astro.config.mjs reads it for `site`
-      # and `base`.
+      # The Pages site's URL: the custom domain labs.arize.com, or
+      # arize-ai.github.io/labs if the custom domain is removed.
+      # apps/website/astro.config.mjs reads it for `site` and `base`.
       - id: pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       # pnpm version comes from packageManager in the root package.json.

@@ -40,7 +40,7 @@ To reuse content, give that citation, link to the license, and say if you
 changed anything. For example:
 
 > King, Mikyo. (Nov 2026). An open frontier. Arize Labs.
-> https://arize-ai.github.io/labs/blog/welcome-to-arize-labs. Licensed under
+> https://labs.arize.com/blog/welcome-to-arize-labs. Licensed under
 > [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Excerpted.
 
 To cite the project as a whole, use [`CITATION.cff`](../../CITATION.cff).
