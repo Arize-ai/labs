@@ -16,16 +16,21 @@ const configurations = [
 ] as const;
 
 const count = (value: number) => value.toLocaleString("en-US");
+// Tile color: accuracy from FLOOR (no tint) to 100% (full tint), the same scale as the accuracy figure.
+const FLOOR = 0.6;
+const tint = (accuracy: number) => Math.round((Math.max(accuracy - FLOOR, 0) / (1 - FLOOR)) * 60);
 
 const sections = [
   {
     title: "Accuracy",
+    heat: true,
     rows: configurations.map(({ id, label }) => ({
       label,
       cells: benchmarks.map((benchmark) => {
         const { accuracy, n } = reliability.samples[benchmark.id].models[id];
         return {
           value: 100 * accuracy,
+          tint: tint(accuracy),
           display: `${(100 * accuracy).toFixed(0)}%`,
           tip: `${label}, ${benchmark.label}\n${count(Math.round(accuracy * n))} of ${count(n)} right`,
         };
@@ -55,16 +60,16 @@ const sections = [
 <Figure title="Luna through the Decisions API and as an LLM">
   <BarTable columns={benchmarks.map(({ label }) => label)} sections={sections} />
   <p class="luna-key">
-    <span><i class="luna-key-bar" aria-hidden="true"></i>Share of answers</span>
+    <span>Less accurate<i class="luna-key-heat" aria-hidden="true"></i>More accurate</span>
+    <span><i class="luna-key-bar" aria-hidden="true"></i>Confident answers</span>
     <span><i class="luna-key-wrong" aria-hidden="true"></i>Confident and wrong</span>
   </p>
   <Fragment slot="caption">
-    With reasoning off, the Luna LLM was about as accurate as the Decisions API. High reasoning raised its
-    accuracy on every benchmark, to 98% on ProofWriter. In either setting, the LLM put 95% or more on 84% to
-    100% of its answers, so a 95% cutoff sends little to review. The orange end of each lower bar is the part of
-    those confident answers that was wrong. The LLM reports its own confidence, and the Decisions API returns a
-    label probability. All three configurations answered the same items, including all 2,580 on HaluBench. Hover
-    over or focus a bar for its counts.
+    The top rows are the accuracy of each Luna configuration on each benchmark, and the deeper the orange, the
+    more accurate. Each bar below is the share of answers given at 95% confidence or higher, and the orange
+    portion of the bar is the part of those that were wrong. The Decisions API returns a label probability, and
+    the LLM reports its own confidence. HaluBench counts all 2,580 items. Hover over or focus a cell for its
+    counts.
   </Fragment>
 </Figure>
 
@@ -74,4 +79,5 @@ const sections = [
   .luna-key i { display: inline-block; width: 18px; height: 10px; border-radius: 0 2px 2px 0; }
   .luna-key-bar { background: radial-gradient(circle, var(--fig-texture) 0.9px, transparent 1.2px) 0 0 / 3px 3px; box-shadow: inset 0 0 0 1px var(--fig-line-strong); }
   .luna-key-wrong { background: var(--accent); }
+  .luna-key i.luna-key-heat { width: 72px; border-radius: 0; background: linear-gradient(to right, var(--fig-zone-solid), color-mix(in srgb, var(--accent) 60%, var(--fig-zone-solid))); }
 </style>
