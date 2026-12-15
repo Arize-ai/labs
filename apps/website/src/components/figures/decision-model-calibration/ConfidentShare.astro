@@ -35,10 +35,8 @@ const panels = benchmarks.map(({ id, label, note }) => {
         share: (100 * confident.n) / result.n,
         wrong: (100 * confident.num_wrong) / result.n,
         shareText: percent(confident.n / result.n, 0),
-        shareCount: `${count(confident.n)} of ${count(result.n)}`,
         wrongText: confident.num_wrong === 0 ? "0%" : percent(confident.error_rate, 1),
-        wrongCount: `${count(confident.num_wrong)} of ${count(confident.n)}`,
-        tip: `${model.label}, ${label}\nWrong share, 95% confidence interval: ${percent(lo, 1)} to ${percent(hi, 1)}`,
+        tip: `${model.label}, ${label}\nConfident on ${count(confident.n)} of ${count(result.n)} answers, wrong on ${count(confident.num_wrong)} of those\nWrong share, 95% confidence interval: ${percent(lo, 1)} to ${percent(hi, 1)}`,
       };
     }),
   };
@@ -66,8 +64,8 @@ const panels = benchmarks.map(({ id, label, note }) => {
                 <span class="cs-bar" style={`width: ${row.share}%`}></span>
                 {row.wrong > 0 && <span class="cs-wrong" style={`left: ${row.share - row.wrong}%; width: ${row.wrong}%`}></span>}
               </span>
-              <span class="cs-num"><span class="ch-num">{row.shareText}</span><small class="ch-num">{row.shareCount}</small></span>
-              <span class="cs-num cs-err"><span class="ch-num">{row.wrongText}</span><small class="ch-num">{row.wrongCount}</small></span>
+              <span class="cs-num ch-num">{row.shareText}</span>
+              <span class="cs-num cs-err ch-num">{row.wrongText}</span>
             </div>
           ))}
         </div>
@@ -84,30 +82,32 @@ const panels = benchmarks.map(({ id, label, note }) => {
   </div>
   <Fragment slot="caption">
     Each bar is the share of a model's answers that it gave at 95% confidence or higher, and the orange portion
-    of the bar is the part of those that were wrong. The numbers beside each bar show the percentages and
-    counts. Confidence here is the probability the model put on its answer, not the separate confidence
+    of the bar is the part of those that were wrong. The numbers beside each bar show the percentages.
+    Confidence here is the probability the model put on its answer, not the separate confidence
     field that some of the APIs also return. HaluBench results are reported with the 202 disputed items removed.
-    Hover over or focus a row for the 95% confidence interval.
+    Hover over or focus a row for the counts and the 95% confidence interval.
   </Fragment>
 </Figure>
 
 <style>
-  /* The three panels share one scale, so the tick labels are printed once, under the last panel. */
-  .cs { --label-w: 4.25rem; --pct-w: 2.75rem; --share-w: 9.25rem; --err-w: 8.25rem; display: grid; gap: var(--space-3); font-size: 13.5px; }
+  /* The bars are what the figure is for, so they get the width. The two number columns are only as wide
+     as their titles, and each title and its numbers start at the same left edge. */
+  .cs { --label-w: 4.25rem; --share-w: 4.25rem; --err-w: 5.75rem; --col-gap: var(--space-4); display: grid; gap: var(--space-3); font-size: 13.5px; }
   .cs p { margin: 0; }
   .cs .eyebrow { margin-bottom: var(--space-1); }
   .cs .eyebrow b { color: var(--fg); font-weight: 600; }
   .cs-head, .cs-row, .cs-axis {
     display: grid;
     grid-template-columns: var(--label-w) minmax(0, 1fr) var(--share-w) var(--err-w);
-    column-gap: var(--space-3);
+    column-gap: var(--col-gap);
     align-items: center;
   }
   .cs-head { align-items: end; font-size: 12px; line-height: 1.3; color: var(--dim); }
+  .cs-what { grid-column: span 2; }
   .cs-rows { position: relative; }
   .cs-grid {
     position: absolute;
-    inset: 0 calc(var(--share-w) + var(--err-w) + 2 * var(--space-3)) 0 calc(var(--label-w) + var(--space-3));
+    inset: 0 calc(var(--share-w) + var(--err-w) + 2 * var(--col-gap)) 0 calc(var(--label-w) + var(--col-gap));
     pointer-events: none;
   }
   .cs-grid span { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--fig-line); }
@@ -115,7 +115,7 @@ const panels = benchmarks.map(({ id, label, note }) => {
   .cs-row { position: relative; min-height: 28px; outline-offset: -2px; }
   .cs-row:hover, .cs-row:focus-visible { background: var(--fig-zone); }
   .cs-label { color: var(--fg); }
-  .cs-track { position: relative; height: 14px; }
+  .cs-track { position: relative; height: 16px; }
   .cs-bar, .cs-wrong { position: absolute; top: 0; bottom: 0; }
   .cs-bar {
     left: 0;
@@ -124,15 +124,10 @@ const panels = benchmarks.map(({ id, label, note }) => {
     box-shadow: inset 0 0 0 1px var(--fig-line-strong);
   }
   .cs-wrong { min-width: 2px; border-radius: 0 2px 2px 0; background: var(--accent); }
-  /* A percentage and its count on one line: the percentages line up down the column, and so do the counts. */
-  .cs-num { display: grid; grid-template-columns: var(--pct-w) minmax(0, 1fr); column-gap: var(--space-2); align-items: baseline; color: var(--soft); }
-  .cs-what { grid-column: span 2; }
-  .cs-right { padding-left: var(--space-3); white-space: nowrap; }
-  .cs-num > span { font-size: 13px; text-align: right; }
-  .cs-num small { font-size: 11px; color: var(--dim); white-space: nowrap; }
-  .cs-err > span { font-weight: 700; color: var(--fg); }
+  .cs-num { font-size: 13px; color: var(--soft); }
+  .cs-err { font-weight: 700; color: var(--fg); }
   .cs-ticks { position: relative; height: 1.25rem; }
-  .cs-ticks span { position: absolute; top: 0; transform: translateX(-50%); color: var(--dim); }
+  .cs-ticks span { position: absolute; top: 0; transform: translateX(-50%); font-size: 11px; color: var(--dim); }
   .cs-axis { margin-top: calc(-1 * var(--space-2)); }
   .cs-key { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); font-size: 13px; color: var(--soft); }
   .cs-key span { display: inline-flex; align-items: center; gap: var(--space-2); }
@@ -140,12 +135,8 @@ const panels = benchmarks.map(({ id, label, note }) => {
   .cs-key-bar { background: radial-gradient(circle, var(--fig-texture) 0.9px, transparent 1.2px) 0 0 / 3px 3px; box-shadow: inset 0 0 0 1px var(--fig-line-strong); }
   .cs-key-wrong { background: var(--accent); }
   @media (max-width: 560px) {
-    .cs { --label-w: 3.25rem; --share-w: 3.6rem; --err-w: 3.6rem; }
-    .cs-head, .cs-row, .cs-axis { column-gap: var(--space-2); }
-    .cs-grid { inset: 0 calc(var(--share-w) + var(--err-w) + 2 * var(--space-2)) 0 calc(var(--label-w) + var(--space-2)); }
-    .cs-num { display: block; text-align: right; }
-    .cs-right { padding-left: 0; text-align: right; white-space: normal; }
-    .cs-num small { display: none; }
+    .cs { --label-w: 3.25rem; --share-w: 3.75rem; --err-w: 3.5rem; --col-gap: var(--space-2); }
+    .cs-track { height: 14px; }
     .cs-ticks span:nth-child(even) { display: none; }
   }
 </style>
