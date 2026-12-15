@@ -2,9 +2,8 @@
 /**
  * A table whose cells are small bars: one row per model or configuration, one column per benchmark.
  * Every bar runs from 0 to 100% along a faint track, so each cell reads as its own small axis, and its
- * number sits against the end of that track. A section of bars ends with a row that labels the two ends
- * of every track. A cell can mark the last `part` of its bar in the accent color, and a row can end with
- * a plain text column such as a price. A section marked `heat` shows each cell as a number on a tinted
+ * number sits against the end of that track. A cell can mark the last `part` of its bar in the accent
+ * color, and a row can end with a plain text column such as a price. A section marked `heat` shows each cell as a number on a tinted
  * tile instead of a bar.
  */
 export interface Cell {
@@ -67,12 +66,6 @@ const breakable = (name: string) => name.replace(/([a-z])([A-Z])/g, "$1<wbr>$2")
           {endLabel && <span class="bt-end ch-num">{row.end}</span>}
         </div>
       ))}
-      {!heat && (
-        <div class="bt-row bt-axis" aria-hidden="true">
-          <span></span>
-          {columns.map(() => <span class="bt-cell"><span class="bt-ends ch-num"><span>0%</span><span>100%</span></span></span>)}
-        </div>
-      )}
     </section>
   ))}
 </div>
@@ -105,10 +98,6 @@ const breakable = (name: string) => name.replace(/([a-z])([A-Z])/g, "$1<wbr>$2")
   }
   .bt-part { min-width: 2px; background: var(--accent); }
   .bt-num { color: var(--fg); }
-  .bt-axis { min-height: 0; align-items: start; margin-top: calc(-1 * var(--space-1)); }
-  .bt-ends { display: flex; justify-content: space-between; font-size: 11px; color: var(--dim); }
-  .bt-ends span:first-child { translate: -50% 0; }
-  .bt-ends span:last-child { translate: 50% 0; }
   .bt-num[data-strong] { font-weight: 700; color: var(--fg); }
   .bt-end { text-align: right; color: var(--soft); }
   .bt-row-heat { min-height: 38px; align-items: stretch; margin-bottom: var(--space-1); }
@@ -132,7 +121,7 @@ const breakable = (name: string) => name.replace(/([a-z])([A-Z])/g, "$1<wbr>$2")
     .bt[data-end] { --end-w: 3.4rem; }
     .bt-row { column-gap: var(--space-2); }
     .bt-cell { grid-template-columns: var(--num-w); justify-content: center; }
-    .bt-track, .bt-axis { display: none; }
+    .bt-track { display: none; }
     .bt-num { text-align: right; }
     .bt-row-heat { min-height: 34px; }
     .bt-cell.bt-heat { grid-template-columns: none; justify-content: stretch; font-size: 12.5px; }

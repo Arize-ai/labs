@@ -176,14 +176,12 @@ figure the same parts, top to bottom:
 `width="wide"`: they leave the reading column for the content column, 1084px,
 which is drawn 1032 units across so one diagram unit is one pixel. Under
 820px a diagram stops shrinking and scrolls sideways inside its frame, like a
-table, rather than shrinking its text below about 10px. A chart made of
-several panels can be `wide` too, when that puts the panels in one row; it
-reflows to fewer columns as the window narrows (a container query).
+table, rather than shrinking its text below about 10px.
 
 **Height.** A figure fits on a laptop screen without scrolling: header, frame
 and caption together stay under about 700px at 1440px wide. A chart that
 runs taller gets tighter rows, one shared axis rather than one per panel, or
-the wide width with its panels side by side.
+plots that are wider than they are tall.
 
 **Encoding.** The same meaning gets the same mark in every figure:
 
