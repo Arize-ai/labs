@@ -335,6 +335,17 @@
   outline-offset: -2px;
 }
 .ch-row:hover, .ch-row:focus-visible { background: linear-gradient(to right, transparent, var(--fig-zone) 20%, var(--fig-zone) 80%, transparent); }
+/*
+ * A hover and focus highlight that reaches --hover-bleed past the element's
+ * sides, so content flush with its edges isn't flush with the highlight. It is
+ * drawn on a pseudo-element, so the layout doesn't change. Keep the bleed at
+ * or under half the gap to the nearest neighbor that also highlights.
+ */
+.fig-hover { --hover-bleed: var(--space-2); position: relative; isolation: isolate; }
+.fig-hover::before { content: ""; position: absolute; inset: 0 calc(-1 * var(--hover-bleed)); z-index: -1; pointer-events: none; }
+.fig-hover:hover::before, .fig-hover:focus-visible::before { background: var(--fig-zone); }
+.fig-hover:focus-visible { outline: none; }
+.fig-hover:focus-visible::before { outline: 2px solid var(--accent); outline-offset: -2px; }
 .ch-label { padding-right: var(--space-3); font-size: 13.5px; color: var(--soft); overflow-wrap: anywhere; }
 .ch-row[data-tone="accent"] .ch-label { font-weight: 600; color: var(--fg); }
 .ch-track { position: relative; height: 34px; margin-right: var(--pad-r); }

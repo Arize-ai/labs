@@ -52,7 +52,7 @@ const groups = [
             {ticks.map((t) => <span style={`left: ${t}%`} data-zero={t === 0 ? "" : undefined} data-even={t === EVEN ? "" : undefined}></span>)}
           </div>
           {rows.map((row) => (
-            <div class="ao-row" tabindex="0" data-tip={row.tip} aria-label={row.tip.replaceAll("\n", ", ")}>
+            <div class="ao-row fig-hover" tabindex="0" data-tip={row.tip} aria-label={row.tip.replaceAll("\n", ", ")}>
               <span class="ao-label">{row.label}</span>
               <span class="ao-track">
                 <span class="ao-bar" style={`width: ${row.value}%`}></span>
@@ -90,8 +90,7 @@ const groups = [
   .ao-grid span { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--fig-line); }
   .ao-grid span[data-zero] { background: var(--fig-line-strong); }
   .ao-grid span[data-even] { width: 0; background: none; border-left: 1px dashed var(--fg); z-index: 1; }
-  .ao-row { position: relative; min-height: 30px; outline-offset: -2px; }
-  .ao-row:hover, .ao-row:focus-visible { background: var(--fig-zone); }
+  .ao-row { min-height: 30px; }
   .ao-label { color: var(--fg); }
   .ao-track { position: relative; height: 14px; }
   .ao-bar, .ao-excess { position: absolute; top: 0; bottom: 0; border-radius: 0 2px 2px 0; }

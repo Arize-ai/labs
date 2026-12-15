@@ -55,7 +55,7 @@ const breakable = (name: string) => name.replace(/([a-z])([A-Z])/g, "$1<wbr>$2")
               {cell.display}
             </span>
           ) : (
-            <span class="bt-cell" tabindex={cell.tip ? 0 : undefined} data-tip={cell.tip} aria-label={(cell.tip ?? `${row.label}, ${columns[index]}: ${cell.display}`).replaceAll("\n", ", ")}>
+            <span class:list={["bt-cell", { "fig-hover": cell.tip }]} tabindex={cell.tip ? 0 : undefined} data-tip={cell.tip} aria-label={(cell.tip ?? `${row.label}, ${columns[index]}: ${cell.display}`).replaceAll("\n", ", ")}>
               <span class="bt-track" aria-hidden="true">
                 <span class="bt-bar" style={`width: ${cell.value}%`}></span>
                 {cell.part ? <span class="bt-part" style={`left: ${cell.value - cell.part}%; width: ${cell.part}%`}></span> : null}
@@ -86,8 +86,7 @@ const breakable = (name: string) => name.replace(/([a-z])([A-Z])/g, "$1<wbr>$2")
   .bt-head .bt-end { color: var(--dim); font: inherit; }
   .bt-col { text-align: center; }
   .bt-label { color: var(--fg); }
-  .bt-cell { display: grid; grid-template-columns: minmax(0, 1fr) var(--num-w); column-gap: var(--space-2); align-items: center; height: 100%; outline-offset: -1px; }
-  .bt-cell[data-tip]:hover, .bt-cell[data-tip]:focus-visible { background: var(--fig-zone); }
+  .bt-cell { display: grid; grid-template-columns: minmax(0, 1fr) var(--num-w); column-gap: var(--space-2); align-items: center; height: 100%; }
   /* The track is the bar's whole scale, 0 to 100%, with a tick at each end. */
   .bt-track { position: relative; height: 12px; background: var(--fig-zone-solid); box-shadow: -1px 0 0 var(--fig-line-strong), 1px 0 0 var(--fig-line-strong); }
   .bt-bar, .bt-part { position: absolute; top: 0; bottom: 0; border-radius: 0 2px 2px 0; }
@@ -120,6 +119,7 @@ const breakable = (name: string) => name.replace(/([a-z])([A-Z])/g, "$1<wbr>$2")
     .bt { --label-w: 5.5rem; --num-w: 2.4rem; font-size: 12.5px; }
     .bt[data-end] { --end-w: 3.4rem; }
     .bt-row { column-gap: var(--space-2); }
+    .bt-cell.fig-hover { --hover-bleed: var(--space-1); }
     .bt-cell { grid-template-columns: var(--num-w); justify-content: center; }
     .bt-track { display: none; }
     .bt-num { text-align: right; }
