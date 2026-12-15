@@ -15,7 +15,7 @@ import {
   triangle,
 } from "../lib/brand";
 import { rasters } from "../lib/brand-raster";
-import { PRINT_DPI, PRINT_LONG_EDGE, packs, packUrl } from "../lib/brand-pack";
+import { PRINT_DPI, PRINT_LONG_EDGE, bundles, coreTones, merchTones, packUrl, tonePacks } from "../lib/brand-pack";
 import { withBase } from "../lib/url";
 
 const fmt = (n: number, digits = 1) => String(Number(n.toFixed(digits)));
@@ -46,6 +46,12 @@ const variants = (["ink", "paper"] as const).flatMap((tone) =>
     };
   }),
 );
+
+/* Asset packs: each colour previewed on a ground it prints well on. */
+const packGroups = [
+  { id: "core", label: "Core colours", tones: coreTones },
+  { id: "merch", label: "Merch colours", tones: merchTones },
+].map((group) => ({ ...group, tones: group.tones.map((tone) => ({ ...tone, pack: tonePacks.get(tone.id)! })) }));
 
 /* Mark construction. */
 const tipCutPoint = (() => {
@@ -123,7 +129,7 @@ const weights = [
 const misuse = [
   { class: "stretch", caption: "Don’t stretch or squash the lockup" },
   { class: "rotate", caption: "Don’t rotate it" },
-  { class: "recolour", caption: "Don’t recolour it" },
+  { class: "recolour", caption: "Don’t use colours outside the palette" },
   { class: "outline", caption: "Don’t outline the mark", art: "mark" as const },
   { class: "shadow", caption: "Don’t add shadows or effects" },
   { class: "low-contrast", caption: "Don’t place it on low-contrast grounds" },
@@ -156,15 +162,36 @@ const misuse = [
     ))}
   </ul>
   <p class="note">Every file has a transparent ground; the panels only show the ground each variant is for. The SVG is single-colour outlines, so it needs no font and can be set in ink or paper. Where an SVG won’t do, use the PNG: ink for light grounds, paper for dark ones.</p>
-  <div class="packs" id="packs">
-    <p class="eyebrow">Asset packs for print</p>
-    <ul class="files" aria-label="Download asset packs">
-      {packs.map((pack) => (
-        <li><a class="button" href={packUrl(pack)} download={pack.file} aria-label={`Download the ${pack.label.toLowerCase()} asset pack, ZIP`}>{pack.label}</a></li>
+  <section class="packs" id="packs" aria-labelledby="packs-title">
+    <h2 class="eyebrow" id="packs-title">Asset packs for print</h2>
+    <p class="note">Each pack has the lockup, mark and wordmark as SVG and as a transparent {PRINT_DPI} dpi PNG, {PRINT_LONG_EDGE} px on the long edge: enough to fill a 12 × 16 in full-front print, so merch editors such as Fourthwall take it at any placement. Each tile shows its colour on a garment it prints well on.</p>
+    {packGroups.map((group) => (
+      <>
+        <h3 class="pack-group">{group.label}</h3>
+        <ul class="grid four pack-tiles" aria-label={group.label}>
+          {group.tones.map((tone) => (
+            <li>
+              <figure class="pack-tile">
+                <div class="swatch-stage" style={`background:${tone.ground};color:${tone.hex}`}>
+                  <BrandArt name="mark" label={`Arize Labs mark in ${tone.label.toLowerCase()}`} />
+                </div>
+                <figcaption>
+                  <span class="tone-name"><b>{tone.label}</b> {tone.hex}</span>
+                  <a class="button" href={packUrl(tone.pack)} download={tone.pack.file} aria-label={`Download the ${tone.label.toLowerCase()} asset pack, ZIP`}>ZIP</a>
+                  <span class="tone-use">For {tone.use}</span>
+                </figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      </>
+    ))}
+    <ul class="files bundles" aria-label="Download bundles">
+      {bundles.map((pack) => (
+        <li><a class="button" href={packUrl(pack)} download={pack.file} aria-label={`Download the ${pack.label.toLowerCase()} bundle, ZIP`}>{pack.label}</a></li>
       ))}
     </ul>
-    <p class="note">Each pack has the lockup, mark and wordmark as SVG and as a transparent {PRINT_DPI} dpi PNG, {PRINT_LONG_EDGE} px on the long edge: enough to fill a 12 × 16 in full-front print, so merch editors such as Fourthwall take it at any placement.</p>
-  </div>
+  </section>
 
   <Section
     id="logo"
@@ -294,7 +321,7 @@ const misuse = [
   <Section
     id="color"
     heading="Colour"
-    intro="The mark is always one flat colour: ink on light grounds, paper on dark ones, or pure black or white where a medium needs it. Accent colours and gradients aren’t part of the mark."
+    intro="The mark is always one flat colour: ink on light grounds, paper on dark ones, or pure black or white where a medium needs it. On merch it can also be printed in one of the merch colours in the asset packs. Gradients and other colours aren’t part of the mark."
   >
     <ul class="grid four swatches">
       {swatches.map((s) => <li class:list={["swatch", s.class]}><b>{s.name}</b><span>{s.hex}</span></li>)}
@@ -353,7 +380,15 @@ const misuse = [
   .variants .ink .button:is(:hover, :focus-visible) { background: var(--color-paper); color: var(--color-ink); }
   .note { margin-top: var(--space-3); color: var(--dim); font-size: var(--text-small); }
   .packs { margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px solid var(--rule); }
-  .packs .files { flex-wrap: wrap; margin-top: var(--space-3); padding: 0; list-style: none; }
+  .pack-group { margin-top: var(--space-6); font: 600 var(--text-h4) / 1.2 var(--font-sans); }
+  .pack-tiles { margin-top: var(--space-3); }
+  .pack-tile { display: flex; flex-direction: column; height: 100%; margin: 0; border: 1px solid var(--rule); }
+  .swatch-stage { display: grid; place-items: center; aspect-ratio: 3 / 2; padding: var(--space-5); }
+  .swatch-stage :global(svg) { width: 34%; }
+  .pack-tile figcaption { display: grid; grid-template-columns: 1fr auto; align-content: start; align-items: center; gap: var(--space-1) var(--space-3); flex: 1; padding: var(--space-2) var(--space-2) var(--space-3) 14px; }
+  .tone-name b { margin-right: var(--space-2); color: var(--fg); font-weight: 600; }
+  .tone-use { grid-column: 1 / -1; color: var(--soft); font: 400 var(--text-small) / 1.4 var(--font-sans); letter-spacing: 0; text-transform: none; }
+  .bundles { flex-wrap: wrap; margin-top: var(--space-5); padding: 0; list-style: none; }
 
   .grid { display: grid; gap: var(--space-4); padding: 0; list-style: none; }
   .two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
