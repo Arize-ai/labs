@@ -62,6 +62,16 @@ In order, top to bottom:
 Spacing is fixed by the component: `--space-9` above the title and
 `--space-7` below the block (`--space-7` and `--space-6` under 720px).
 
+**Outline.** A long post can open with an outline,
+[`PostOutline`](./src/components/PostOutline.astro): set `outline: true` in
+its frontmatter. Under the title block, between two rules, "In this post"
+and the post's `##` headings as numbered links, without an Appendix or
+References section. A post with generated cover art shows it beside the
+list, from the reading column's right to the content column's edge, fading
+in with no frame, so the art isn't repeated as an image in the body. A post
+with a `cover` image or a video, and any post under 900px, gets the list
+alone, in two columns (one under 560px).
+
 ## Long-form content (`.prose`)
 
 Post bodies, the mission page and bios use `.prose`, styled in

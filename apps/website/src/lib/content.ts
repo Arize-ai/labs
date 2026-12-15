@@ -49,6 +49,10 @@ export const readingMinutes = (post: Post) => {
   return Math.max(1, Math.floor(prose.split(/\s+/).filter(Boolean).length / 230));
 };
 
+/** The sections a post's outline lists: its `##` headings, without an appendix or reference list. */
+export const outlineOf = <H extends { depth: number; text: string }>(headings: H[]) =>
+  headings.filter((h) => h.depth === 2 && !/^(?:Appendix|References)\b/.test(h.text));
+
 export const postUrl = (post: Post) => withBase(`/blog/${post.id}`);
 export const memberUrl = (member: Member | { id: string }) => withBase(`/team/${member.id}`);
 export const tagUrl = (tag: string) => withBase(`/blog/tags/${tagSlug(tag)}`);
