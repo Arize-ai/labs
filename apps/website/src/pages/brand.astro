@@ -15,6 +15,7 @@ import {
   triangle,
 } from "../lib/brand";
 import { rasters } from "../lib/brand-raster";
+import { PRINT_DPI, PRINT_LONG_EDGE, packs, packUrl } from "../lib/brand-pack";
 import { withBase } from "../lib/url";
 
 const fmt = (n: number, digits = 1) => String(Number(n.toFixed(digits)));
@@ -155,6 +156,15 @@ const misuse = [
     ))}
   </ul>
   <p class="note">Every file has a transparent ground; the panels only show the ground each variant is for. The SVG is single-colour outlines, so it needs no font and can be set in ink or paper. Where an SVG won’t do, use the PNG: ink for light grounds, paper for dark ones.</p>
+  <div class="packs" id="packs">
+    <p class="eyebrow">Asset packs for print</p>
+    <ul class="files" aria-label="Download asset packs">
+      {packs.map((pack) => (
+        <li><a class="button" href={packUrl(pack)} download={pack.file} aria-label={`Download the ${pack.label.toLowerCase()} asset pack, ZIP`}>{pack.label}</a></li>
+      ))}
+    </ul>
+    <p class="note">Each pack has the lockup, mark and wordmark as SVG and as a transparent {PRINT_DPI} dpi PNG, {PRINT_LONG_EDGE} px on the long edge: enough to fill a 12 × 16 in full-front print, so merch editors such as Fourthwall take it at any placement.</p>
+  </div>
 
   <Section
     id="logo"
@@ -342,6 +352,8 @@ const misuse = [
   .variants .paper .button:is(:hover, :focus-visible) { background: var(--color-ink); color: #fff; }
   .variants .ink .button:is(:hover, :focus-visible) { background: var(--color-paper); color: var(--color-ink); }
   .note { margin-top: var(--space-3); color: var(--dim); font-size: var(--text-small); }
+  .packs { margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px solid var(--rule); }
+  .packs .files { flex-wrap: wrap; margin-top: var(--space-3); padding: 0; list-style: none; }
 
   .grid { display: grid; gap: var(--space-4); padding: 0; list-style: none; }
   .two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
