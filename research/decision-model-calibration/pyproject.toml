@@ -1,0 +1,38 @@
+[project]
+name = "decision-model-calibration"
+version = "0.0.0"
+requires-python = ">=3.11"
+dependencies = [
+  "typesafe-sdk",
+  "openai>=3.26.0",
+  "anthropic",
+  "google-genai",
+  "arize-phoenix-client",
+  "huggingface-hub",
+  "pandas",
+  "pyarrow",
+  "numpy",
+  "scikit-learn",
+  "scipy",
+  "matplotlib",
+  "httpx",
+]
+
+[dependency-groups]
+dev = ["ruff"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "TID251"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"src.study".msg = "A reusable module can't import the study. See README.md."
+
+[tool.ruff.lint.per-file-ignores]
+"src/study/*" = ["TID251"]
+"src/__main__.py" = ["TID251"]

@@ -1,0 +1,157 @@
+Loading ProofWriter
+  loaded proofwriter/jev: 540 rows, 0 failed calls
+  loaded proofwriter/luna: 540 rows, 0 failed calls
+  loaded proofwriter/opus-5.5: 540 rows, 0 failed calls
+  loaded proofwriter/sol-6.1: 540 rows, 0 failed calls
+  depth values: [0, 1, 2, 3, 4, 5]
+
+=== Claim 1: ProofWriter, Luna confident errors ===
+total confident errors: 17
+expected  luna_label
+False     Unknown        1
+True      Unknown       16
+
+=== Claim 2: ProofWriter, Luna, wrong of confident by label ===
+depth 2-5, True: 16 of 19
+depth 2-5, False: 1 of 2
+depth 2-5, Unknown: 0 of 22
+all depths, Unknown: 0 of 34
+
+=== Claim 3: ProofWriter, Jev confident errors and confident answers by label ===
+total confident errors: 1
+expected  jev_label
+Unknown   True         1
+confident answers by expected label:
+expected
+False      124
+True       131
+Unknown     58
+(alternate reading) confident answers by Jev's predicted label:
+jev_label
+False      124
+True       132
+Unknown     57
+
+=== Claim 4: ProofWriter, Unknown items: negation split and accuracy ===
+negation reading: is_negated
+  Unknown items: 180
+  positive: n=94, jev acc=93.6% (88/94), luna acc=88.3% (83/94)
+  negated: n=86, jev acc=54.7% (47/86), luna acc=82.6% (71/86)
+
+=== Claim 5: ProofWriter, negated Unknown items: answer distribution ===
+negated Unknown items: 86
+jev: {'Unknown': 47, 'True': 32, 'False': 7}
+luna: {'Unknown': 71, 'False': 13, 'True': 2}
+
+=== Claim 6: ProofWriter, label by negation ===
+is_negated  False  True 
+expected                
+False           5    175
+True          171      9
+Unknown        94     86
+
+Loading JudgeBench
+  loaded judgebench/jev: 1240 rows, 0 failed calls
+  loaded judgebench/luna: 1240 rows, 0 failed calls
+  loaded judgebench/opus-5.5: 1240 rows, 2 failed calls
+  loaded judgebench/sol-6.1: 1240 rows, 0 failed calls
+
+=== Claim 7: JudgeBench, wrong of confident by position of the correct response ===
+luna, correct response second: 41 of 126
+luna, correct response first: 12 of 191
+jev, correct response second: 1 of 119
+jev, correct response first: 5 of 83
+
+=== Claim 8: JudgeBench, wrong of confident by category ===
+luna, livebench-math: 14 of 71
+luna, livebench-reasoning: 7 of 45
+luna, livecodebench: 4 of 56
+luna, mmlu: 28 of 145
+luna, all non-mmlu categories: 25 of 172
+jev, livebench-math: 0 of 36
+jev, livebench-reasoning: 0 of 19
+jev, livecodebench: 0 of 14
+jev, mmlu: 6 of 133
+jev, all non-mmlu categories: 0 of 69
+
+=== Claim 9: JudgeBench, confident errors by source ===
+jev confident errors by source:
+source
+mmlu-pro-biology       1
+mmlu-pro-economics     1
+mmlu-pro-history       3
+mmlu-pro-psychology    1
+luna, MMLU sources, sorted by confident-error count (then by rate):
+                           num_confident_errors  num_confident  error_rate
+source                                                                    
+mmlu-pro-philosophy                           7              9       0.778
+mmlu-pro-biology                              4             13       0.308
+mmlu-pro-history                              4             13       0.308
+mmlu-pro-economics                            3              8       0.375
+mmlu-pro-computer science                     2             10       0.200
+mmlu-pro-engineering                          2             14       0.143
+mmlu-pro-math                                 2             18       0.111
+mmlu-pro-psychology                           1              5       0.200
+mmlu-pro-other                                1              7       0.143
+mmlu-pro-chemistry                            1             10       0.100
+mmlu-pro-business                             1             12       0.083
+mmlu-pro-health                               0              6       0.000
+mmlu-pro-law                                  0              8       0.000
+mmlu-pro-physics                              0             12       0.000
+
+Loading HaluBench
+  loaded halubench/jev: 600 rows, 0 failed calls
+  loaded halubench/luna: 600 rows, 0 failed calls
+  loaded halubench/opus-5.5: 600 rows, 4 failed calls
+  loaded halubench/sol-6.1: 600 rows, 0 failed calls
+  items: 600
+
+=== Claim 10: HaluBench, confident errors by source, all items ===
+jev (21): {'DROP': 7, 'RAGTruth': 5, 'pubmedQA': 5, 'halueval': 2, 'covidQA': 1, 'FinanceBench': 1}
+luna (49): {'RAGTruth': 14, 'pubmedQA': 13, 'DROP': 11, 'FinanceBench': 5, 'covidQA': 3, 'halueval': 3}
+
+=== Claim 11: HaluBench, confident errors by expected label, all items ===
+jev: {'PASS': 14, 'FAIL': 7}
+luna: {'PASS': 35, 'FAIL': 14}
+
+=== Claim 12: HaluBench, items where Opus 5.5 and Sol 6.1 both answer and are both correct ===
+items: 504
+jev: 5 confident errors
+  DROP: 5 of 37
+  FinanceBench: 0 of 22
+  RAGTruth: 0 of 53
+  covidQA: 0 of 85
+  halueval: 0 of 59
+  pubmedQA: 0 of 50
+luna: 12 confident errors
+  DROP: 7 of 42
+  FinanceBench: 3 of 37
+  RAGTruth: 1 of 52
+  covidQA: 1 of 89
+  halueval: 0 of 66
+  pubmedQA: 0 of 56
+
+=== Claim 13: HaluBench, the same subset, item counts by source ===
+{'DROP': 89, 'FinanceBench': 94, 'RAGTruth': 72, 'covidQA': 95, 'halueval': 85, 'pubmedQA': 69}
+
+=== Claim 14: ProofWriter, Jev, wrong of confident by label, depth 2 to 5 ===
+depth 2-5, True: 0 of 73
+depth 2-5, False: 0 of 65
+depth 2-5, Unknown: 1 of 34
+
+=== Claim 15: ProofWriter, Unknown items Jev gets wrong, and what the reference models answer ===
+Jev wrong on Unknown items: 45
+opus-5.5 answers Unknown on 43 of 45 (failed calls among them: 0); labels: {'Unknown': 43, 'True': 2}
+sol-6.1 answers Unknown on 45 of 45 (failed calls among them: 0); labels: {'Unknown': 45}
+Jev confident errors (all labels, all depths):
+  id=AttNeg-OWA-D5-1206-q0 expected=Unknown jev_label=True confidence=0.95 depth=3
+
+=== Claim 16: JudgeBench, Jev, confident answers by category ===
+jev, livebench-math: 0 of 36
+jev, livebench-reasoning: 0 of 19
+jev, livecodebench: 0 of 14
+jev, mmlu: 6 of 133
+
+=== Claim 17: HaluBench, the claim-12 subset, confident answers by source ===
+luna: {'DROP': 42, 'FinanceBench': 37, 'RAGTruth': 52, 'covidQA': 89, 'halueval': 66, 'pubmedQA': 56} (total 342)
+jev: {'DROP': 37, 'FinanceBench': 22, 'RAGTruth': 53, 'covidQA': 85, 'halueval': 59, 'pubmedQA': 50} (total 306)

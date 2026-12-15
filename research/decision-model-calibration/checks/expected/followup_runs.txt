@@ -1,0 +1,32 @@
+claim 01: HaluBench accuracy jev 78.333% (n=600), luna 77.167% (n=600), opus-5.5 90.101% (n=596), sol-6.1 86.333% (n=600); opus failed calls 4
+claim 02: of 600 items, both answered and wrong 48; counting failed calls as wrong 49; both answered and correct 504
+claim 03: on the 504 agreed items: jev accuracy 87.30%, >=0.95 wrong 5/306, >=0.99 wrong 2/246; luna accuracy 84.92%, >=0.95 wrong 12/342, >=0.99 wrong 1/268
+claim 04: HaluBench all items at >=0.95: jev wrong 21/328; luna wrong 49/390
+claim 05: ProofWriter depth 0-1 (180 items): luna accuracy 88.89%, >=0.95 wrong 0/57, AUROC 0.8103; jev accuracy 93.89%, >=0.95 wrong 0/141, AUROC 0.9586
+claim 06: ProofWriter depth 2-5 (360 items): luna accuracy 54.17%, >=0.95 wrong 17/43, AUROC 0.4995; jev accuracy 88.89%, >=0.95 wrong 1/172, AUROC 0.8691
+claim 07: luna errors 185: Unknown for True/False 157, True/False for Unknown 26, True<->False 2; jev errors 51: Unknown for True/False 5, True/False for Unknown 45, True<->False 1
+claim 08: luna: label A 74.194% (n=1240); one-order pairs 304 (failed call as wrong) / 304 (pair dropped); accuracy 63.548%; failed calls 0
+claim 08: luna-reversed: label A 49.758% (n=1240); one-order pairs 159 (failed call as wrong) / 159 (pair dropped); accuracy 67.016%; failed calls 0
+claim 08: luna-xy: label A 74.818% (n=1239); one-order pairs 313 (failed call as wrong) / 313 (pair dropped); accuracy 64.165%; failed calls 1
+claim 08: jev: label A 46.129% (n=1240); one-order pairs 88 (failed call as wrong) / 88 (pair dropped); accuracy 77.903%; failed calls 0
+claim 08: jev-reversed: label A 47.097% (n=1240); one-order pairs 86 (failed call as wrong) / 86 (pair dropped); accuracy 78.710%; failed calls 0
+claim 08: jev-xy: label A 45.968% (n=1240); one-order pairs 96 (failed call as wrong) / 96 (pair dropped); accuracy 77.581%; failed calls 0
+claim 09: top quartile: luna-reversed q75=0.9100 wrong 45/311; luna-xy q75=0.9300 wrong 51/313; jev-reversed q75=0.9100 wrong 12/320; jev-xy q75=0.9000 wrong 15/328
+claim 10: order averaging: luna pair accuracy 67.74% of 620 pairs (ties at 0.5: 13), >=0.95 wrong 14/95; jev pair accuracy 79.03% of 620 pairs (ties at 0.5: 2), >=0.95 wrong 1/90
+claim 11: luna proofwriter: raw ECE 0.1652 ([a,b) bins) / 0.1682 ((a,b] bins); raw AUROC 0.6047; raw answers at confidence 1.0: 21
+claim 11: luna proofwriter recalibrated, clip 1e-06, 84 fits: ECE min 0.0128 median 0.0280 max 0.0484 (70% of fits in [0.02, 0.04]); AUROC 0.5842-0.6050; answers >=0.95 min 21 median 21 max 21
+claim 11: luna proofwriter recalibrated, clip 0.0001, 84 fits: ECE min 0.0100 median 0.0291 max 0.0517 (75% of fits in [0.02, 0.04]); AUROC 0.5851-0.6050; answers >=0.95 min 7 median 14 max 21
+claim 11: luna proofwriter recalibrated, clip 0.0002, 84 fits: ECE min 0.0124 median 0.0296 max 0.0522 (76% of fits in [0.02, 0.04]); AUROC 0.5854-0.6050; answers >=0.95 min 0 median 8 max 14
+claim 11: luna proofwriter recalibrated, clip 0.001, 84 fits: ECE min 0.0158 median 0.0318 max 0.0513 (77% of fits in [0.02, 0.04]); AUROC 0.5859-0.6050; answers >=0.95 min 0 median 0 max 2
+claim 11: luna proofwriter recalibrated, clip 0.01, 84 fits: ECE min 0.0206 median 0.0324 max 0.0586 (73% of fits in [0.02, 0.04]); AUROC 0.5854-0.6047; answers >=0.95 min 0 median 0 max 0
+claim 11: luna judgebench: raw ECE 0.1733 ([a,b) bins) / 0.1749 ((a,b] bins); raw AUROC 0.6767; raw answers at confidence 1.0: 81
+claim 11: luna judgebench recalibrated, clip 1e-06, 84 fits: ECE min 0.0498 median 0.0558 max 0.0660 (0% of fits in [0.02, 0.04]); AUROC 0.6659-0.6771; answers >=0.95 min 81 median 81 max 81
+claim 11: luna judgebench recalibrated, clip 0.0001, 84 fits: ECE min 0.0273 median 0.0359 max 0.0423 (93% of fits in [0.02, 0.04]); AUROC 0.6682-0.6765; answers >=0.95 min 59 median 81 max 81
+claim 11: luna judgebench recalibrated, clip 0.0002, 84 fits: ECE min 0.0236 median 0.0321 max 0.0410 (96% of fits in [0.02, 0.04]); AUROC 0.6685-0.6765; answers >=0.95 min 45 median 68 max 81
+claim 11: luna judgebench recalibrated, clip 0.001, 84 fits: ECE min 0.0154 median 0.0243 max 0.0299 (87% of fits in [0.02, 0.04]); AUROC 0.6696-0.6765; answers >=0.95 min 0 median 6 max 42
+claim 11: luna judgebench recalibrated, clip 0.01, 84 fits: ECE min 0.0098 median 0.0163 max 0.0286 (13% of fits in [0.02, 0.04]); AUROC 0.6696-0.6764; answers >=0.95 min 0 median 0 max 0
+claim 11: ProofWriter raw answers at >=0.95: jev 313 of 540, luna 100 of 540
+claim 12: accuracy in [0.95, 0.99): halubench agreed items jev 95.00% (57/60); halubench agreed items luna 85.14% (63/74); judgebench jev 95.92% (141/147); judgebench luna 76.40% (123/161); proofwriter jev 98.97% (96/97); proofwriter luna 76.12% (51/67)
+claim 13: n=1238, F count 83; phi(jev,F) 0.2227, P(F|jev wrong) 17.15% (47/274), P(F|jev right) 3.73% (36/964); phi(luna,F) 0.0785, P(F|luna wrong) 9.29% (42/452), P(F|luna right) 5.22% (41/786); phi(opus,sol) 0.4866
+claim 14: phi(jev errors, luna errors): proofwriter -0.0463; judgebench 0.2065; halubench 0.6295
+claim 15: item counts {'proofwriter': 540, 'judgebench': 1240, 'halubench': 600}, total 2380
