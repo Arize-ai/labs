@@ -1,4 +1,4 @@
-.PHONY: datasets run analyze figures check lint
+.PHONY: datasets run analyze figures check verify lint
 
 STUDY = uv run --frozen python -m src
 
@@ -14,7 +14,11 @@ analyze:
 figures:
 	$(STUDY) figures
 
+# What CI runs: keyless, needs no data.
 check: lint
+
+# Rebuild analysis/ from the saved answers and byte-compare. Needs a local data/.
+verify: lint
 	$(STUDY) check
 
 lint:

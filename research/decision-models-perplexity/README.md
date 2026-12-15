@@ -12,25 +12,33 @@ and the metric definitions.
 
 ## Verify the results
 
-Install [uv](https://docs.astral.sh/uv/) and run the following from this directory:
+Install [uv](https://docs.astral.sh/uv/) and run the following from this directory.
+You don't need API keys or any data.
 
 ```sh
 make check
 ```
 
-The check lints the code, rebuilds `analysis/` from the saved model answers, and
-confirms it matches the committed JSON byte for byte.
+This lints and format-checks the code. It is what CI runs.
 
-> **Status.** The saved answers live in a local `data/` directory (git-ignored), so
-> `make check` needs that directory present. The raw answer CSVs are not redistributed
-> with this package: either generate them with `make run` (which needs API keys, see
-> below) or drop the saved CSVs into `data/`. The committed `analysis/` JSON is the
-> source of truth for every number in the article regardless. JevBench is not included
-> yet: the Jev run was cut off when the TypeSafe credits ran out.
+To also rebuild `analysis/` from the saved model answers and confirm it matches the
+committed JSON byte for byte, put the answer CSVs in a local `data/` directory
+(git-ignored) and run:
+
+```sh
+make verify
+```
+
+> **Status.** The raw answer CSVs are not committed (`data/` is git-ignored) or
+> redistributed with this package, so `make verify` needs them present: generate them
+> with `make run` (which needs API keys, see below) or drop the saved CSVs into
+> `data/`. The committed `analysis/` JSON is the source of truth for every number in
+> the article, so CI does not need the data. JevBench is not included yet: the Jev run
+> was cut off when the TypeSafe credits ran out.
 
 ## Run the models on the benchmark samples
 
-Fresh API calls can return different answers, so use `make check` to reproduce the
+Fresh API calls can return different answers, so use `make verify` to reproduce the
 committed analysis. To run the models yourself:
 
 1. Set the API key for each model you want to run.
