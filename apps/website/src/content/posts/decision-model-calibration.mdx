@@ -86,7 +86,7 @@ On ProofWriter and JudgeBench, Jev and Gemini stay close to the diagonal the who
 
 We can measure overall calibration error by averaging the gap between confidence and accuracy across the 10 equal-width bins, weighted by the number of answers in each bin. Note that the bins are wider than the ones plotted in Figure 2, which further splits the range above 90% into three (90%, 95%, and 99%).
 
-Even a perfectly calibrated model won't score zero error, simply due to the effect of random chance. So I compared each model against a perfectly calibrated baseline, a simulated twin that reports the same confidences as each model and is right exactly that often. The twin's score, listed under each panel of Figure 2, is how much calibration error chance alone contributes.
+Even a perfectly calibrated model won't score zero error, simply due to the effect of random chance. So I compared each model against a perfectly calibrated baseline, a simulated twin that reports the same confidences as each model and is right exactly that often. The twin's score, listed as the baseline in each panel of Figure 2, is how much calibration error chance alone contributes.
 
 On ProofWriter and JudgeBench, Jev and Gemini scored 1.9 to 3.4 points, and the baseline scored 1.9 to 3.5. At this sample size, that means I can't tell either model apart from a perfectly calibrated one.
 
@@ -114,7 +114,7 @@ Calibration only matters if the answers are good, so here is how each decision m
 
 No one decision model was the most accurate across all three datasets. Jev was the most accurate on JudgeBench, and far ahead on ProofWriter, at 91% versus 70% for Gemini and 66% for Luna. Gemini was the most accurate on HaluBench, at 84%. Luna was the least accurate on all three.
 
-Opus and Sol beat every decision model on every benchmark. That's a different result than my initial experiments comparing Jev to LLMs, where Jev tied frontier LLMs on our internal evaluation tasks. Those tasks are slightly easier than the ones in these benchmarks, so it's not entirely unexpected. ProofWriter and JudgeBench tasks often require several steps of reasoning, which is exactly where the steep price of a frontier LLM may be justified. Opus and Sol cost 35 to 200 times as much as any of the decision models, so the price for better accuracy is steep.
+Opus and Sol beat every decision model on every benchmark. That's a different result than my initial experiments comparing Jev to LLMs, where Jev tied frontier LLMs on our internal evaluation tasks. Those tasks are slightly easier than the ones in these benchmarks, so it's not entirely unexpected. ProofWriter and JudgeBench tasks often require several steps of reasoning, which is exactly where the steep price of a frontier LLM may be justified. Opus and Sol cost about 30 to 180 times as much as any of the decision models, so the price for better accuracy is steep.
 
 ## What do Luna's confident errors have in common?
 
@@ -188,7 +188,7 @@ Jev's and Luna's APIs return a separate `confidence` field next to the probabili
 
 ### Cost of each run
 
-Estimates at study-time list prices, from the tokens each run used. The benchmark columns give the cost per 1,000 answers, and the last column is what all three runs cost together.
+Estimates from the tokens each run used, at each provider's list prices in November 2026. The benchmark columns give the cost per 1,000 answers, and the last column is what all three runs cost together.
 
 | Configuration | ProofWriter | JudgeBench | HaluBench | All three runs |
 | --- | ---: | ---: | ---: | ---: |
