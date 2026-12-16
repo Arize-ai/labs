@@ -7,5 +7,3 @@ links:
   github: https://github.com/axiomofjoy
   linkedin: https://www.linkedin.com/in/xandersong/
 ---
-
-TODO: bio for Xander.

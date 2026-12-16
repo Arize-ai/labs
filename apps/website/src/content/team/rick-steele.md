@@ -6,5 +6,3 @@ order: 8
 links:
   github: https://github.com/rickarize
 ---
-
-TODO: bio for Rick.
