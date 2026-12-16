@@ -7,3 +7,6 @@ links:
   github: https://github.com/axiomofjoy
   linkedin: https://www.linkedin.com/in/xandersong/
 ---
+
+Xander is part of the technical staff at Arize Labs, where the team shares
+open-source tools, evaluations, and research on AI agents.
