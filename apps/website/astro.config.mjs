@@ -3,7 +3,7 @@ import { defineConfig } from "astro/config";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import { satteri } from "@astrojs/markdown-satteri";
-import { defineMdastPlugin } from "satteri";
+import { defineHastPlugin, defineMdastPlugin } from "satteri";
 import pierreLight from "@pierre/theme/pierre-light";
 import pierreDark from "@pierre/theme/pierre-dark";
 
@@ -45,6 +45,21 @@ const baseLinks = defineMdastPlugin({
 });
 
 /**
+ * Each Markdown table sits in a scroll box (`.table-scroll`, see global.css),
+ * so the table itself can keep the column's width and a wide one scrolls
+ * rather than pushing the page sideways.
+ */
+const tableScroll = defineHastPlugin({
+  name: "table-scroll",
+  element: {
+    filter: ["table"],
+    visit(node, ctx) {
+      ctx.wrapNode(node, { type: "element", tagName: "div", properties: { className: ["table-scroll"] }, children: [] });
+    },
+  },
+});
+
+/**
  * Pages that exist only under `astro dev`, such as the post header review at
  * /dev/post-headers. They are never built or deployed.
  * @type {import("astro").AstroIntegration}
@@ -74,7 +89,7 @@ export default defineConfig({
   // the light colors inline and the dark ones as --shiki-dark variables;
   // global.css switches to them with the site's theme.
   markdown: {
-    processor: satteri({ mdastPlugins: [baseLinks] }),
+    processor: satteri({ mdastPlugins: [baseLinks], hastPlugins: [tableScroll] }),
     shikiConfig: { themes: { light: shikiTheme(pierreLight), dark: shikiTheme(pierreDark) } },
   },
   redirects: {},

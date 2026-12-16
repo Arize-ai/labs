@@ -151,15 +151,16 @@ a { color: inherit; }
 }
 .prose hr { border: 0; border-top: 1px solid var(--rule); }
 /* Tables: ruled rows, mono caps headers, figures aligned for comparison.
-   They span the column. On narrow screens they turn into scroll boxes so a
-   wide one scrolls rather than pushing the page sideways (as a block, a table
-   shrinks to its content, so that's kept to small screens). */
+   They span the column, inside a scroll box (added by the table-scroll
+   plugin in astro.config.mjs) so a wide one scrolls rather than pushing the
+   page sideways. */
+.prose .table-scroll { overflow-x: auto; }
 .prose table { width: 100%; border-collapse: collapse; font-size: var(--text-small); line-height: 1.45; font-variant-numeric: tabular-nums; }
 .prose th, .prose td { padding: 10px var(--space-4) 10px 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
 .prose th { font: 500 var(--text-micro) / 1.4 var(--font-mono); letter-spacing: var(--tracking-micro); text-transform: uppercase; color: var(--dim); border-bottom-color: var(--fg); }
 .prose th[align="right"], .prose td[align="right"] { text-align: right; }
+.prose th:last-child, .prose td:last-child { padding-right: 0; }
 
 @media (max-width: 720px) {
   .prose { font-size: var(--text-body); }
-  .prose table { display: block; overflow-x: auto; }
 }
