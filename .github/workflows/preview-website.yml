@@ -1,0 +1,95 @@
+name: Preview website
+
+# Builds the website for each pull request and serves it from GitHub Pages at
+# /pr-preview/pr-NUMBER/, next to the production site. Once Pages serves the
+# preview, a comment on the pull request links to it; each push updates that
+# comment. Closing the pull request removes the preview.
+#
+# Previews live in the pr-preview/ folder of the gh-pages branch, which the
+# production deploy (deploy-website.yml) leaves alone.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+    paths:
+      - "apps/website/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/preview-website.yml"
+
+permissions:
+  contents: write # push the preview to the gh-pages branch
+  pages: read # read the Pages URL and wait for its deployment
+  pull-requests: write # comment the preview URL
+
+# A new push to the pull request replaces a preview still being built.
+concurrency:
+  group: preview-website-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    # A pull request from a fork gets a read-only token, so it cannot push.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Keep the write token out of .git/config, where the pull request's
+          # install and build scripts could read it. The preview action takes
+          # the token itself.
+          persist-credentials: false
+      # The Pages site's origin and base path, as in deploy-website.yml.
+      - id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - id: preview
+        name: Work out the preview's path
+        env:
+          ORIGIN: ${{ steps.pages.outputs.origin }}
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          echo "base_path=$BASE_PATH/pr-preview/pr-$PR/" >> "$GITHUB_OUTPUT"
+          echo "pages_base_url=${ORIGIN#*://}$BASE_PATH" >> "$GITHUB_OUTPUT"
+
+      # pnpm version comes from packageManager in the root package.json.
+      - if: github.event.action != 'closed'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - if: github.event.action != 'closed'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - if: github.event.action != 'closed'
+        run: pnpm install --frozen-lockfile
+      # Type-checks (astro check), then builds to apps/website/dist under the
+      # preview's base path. Every page is marked noindex, so search engines
+      # don't list previews.
+      - if: github.event.action != 'closed'
+        run: pnpm --filter website build
+        env:
+          SITE_ORIGIN: ${{ steps.pages.outputs.origin }}
+          SITE_BASE_PATH: ${{ steps.preview.outputs.base_path }}
+          SITE_NOINDEX: "true"
+
+      # Deploys on opened, reopened and synchronize; removes on closed. It
+      # waits until Pages serves the change, then posts or updates one sticky
+      # comment on the pull request with the preview URL.
+      - id: deploy
+        uses: rossjrw/pr-preview-action@873417d2df72380da1f3978378fb58560bcde976 # v1.8.2
+        with:
+          source-dir: apps/website/dist
+          preview-branch: gh-pages
+          umbrella-dir: pr-preview
+          pages-base-url: ${{ steps.preview.outputs.pages_base_url }}
+          wait-for-pages-deployment: true
+          comment: true
+          # The default sends the preview URL to a third-party QR code service.
+          qr-code: "false"
+
+      - if: steps.deploy.outputs.deployment-action == 'deploy'
+        name: Link the preview in the run summary
+        env:
+          URL: ${{ steps.deploy.outputs.preview-url }}
+        run: echo "**Website preview:** $URL" >> "$GITHUB_STEP_SUMMARY"
