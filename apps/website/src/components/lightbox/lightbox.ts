@@ -1,3 +1,4 @@
+import { figureCopy, figurePreview } from "../figure/preview";
 import { icon } from "./icons";
 
 /**
@@ -66,12 +67,15 @@ interface Slide {
   ph?: HTMLElement;
   /** Live items: the width it has on the page. */
   natural?: number;
+  /** The stage can notify us again after the synchronous initial fit. */
+  fitted?: { w: number; h: number };
 }
 
 const DEFAULT_GROUP = "page";
 const EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
-const OPEN_MS = 380;
-const STEP_MS = 280;
+const OPEN_MS = 300;
+const CLOSE_MS = 220;
+const STEP_MS = 240;
 const SWIPE_PX = 64;
 const SWIPE_VELOCITY = 0.35;
 
@@ -110,7 +114,7 @@ function captionOf(el: HTMLElement, own?: HTMLElement | null): () => Node[] {
 
 function figNumber(fig: HTMLElement) {
   const scope = fig.closest(".prose") ?? document;
-  return Array.from(scope.querySelectorAll(".fig, .lb-placeholder[data-fig]")).indexOf(fig) + 1;
+  return Array.from(scope.querySelectorAll(".fig")).indexOf(fig) + 1;
 }
 
 function itemFor(el: HTMLElement): Item {
@@ -306,6 +310,19 @@ class Viewer {
       if (t === d || t.matches(".lb-veil, .lb-stage, .lb-slide, .lb-top, .lb-cap, .lb-thumbs")) void this.close();
     });
     this.wireSwipe();
+    // Variant controls update their panels before the event bubbles here.
+    const refreshPreview = (e: Event) => {
+      if (!this.current?.item.figNum || !(e.target as Element).closest("[data-variant-control]")) return;
+      const preview = this.thumbs.querySelector(".lb-thumb[aria-current] > .fig-body");
+      if (!preview) return;
+      preview.replaceWith(figurePreview(this.current.content));
+      this.fitPreviews();
+    };
+    this.stage.addEventListener("change", refreshPreview);
+    this.stage.addEventListener("click", (e) => {
+      if ((e.target as Element).closest("button[data-v]")) refreshPreview(e);
+    });
+    new ResizeObserver(() => this.fitPreviews()).observe(this.thumbs);
     new ResizeObserver(() => {
       cancelAnimationFrame(this.fitFrame);
       this.fitFrame = requestAnimationFrame(() => this.current && this.fit(this.current));
@@ -325,21 +342,17 @@ class Viewer {
     this.isOpen = true;
 
     const item = items[index];
-    const from = item.source?.getBoundingClientRect();
     document.documentElement.dataset.lbOpen = "";
     this.dialog.showModal();
     this.dialog.toggleAttribute("data-single", items.length < 2);
     this.renderThumbs();
+    // The caption and thumbnails determine the height left for the slide.
+    this.sync(true);
     const slide = this.mount(item);
     this.current = slide;
-    this.sync(true);
     this.dialog.focus({ preventScroll: true });
 
-    const anims = [
-      this.veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: OPEN_MS * 0.8, easing: "ease-out" }),
-      ...this.chrome.map((el) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: OPEN_MS * 0.7, delay: OPEN_MS * 0.35, easing: "ease-out", fill: "backwards" })),
-      this.flip(slide.content, from, "in"),
-    ];
+    const anims = this.transition(slide, "in");
     this.opening = anims;
     Promise.all(anims.map((a) => a.finished.catch(() => {}))).then(() => {
       if (this.opening === anims) this.opening = null;
@@ -355,28 +368,35 @@ class Viewer {
   async close() {
     if (!this.isOpen || this.busy) return;
     this.busy = true;
-    this.finishOpening();
-    this.settle();
     const slide = this.current!;
+    this.current = null;
     const item = slide.item;
 
-    // Land the page on the item being viewed, so the reader is where they browsed to.
+    // Restore the live figure first, so the page underneath the fading
+    // viewer is already in its final layout, including any variant change.
+    if (item.figNum) {
+      const copy = figureCopy(slide.content);
+      slide.el.append(copy);
+      slide.restore!();
+      slide.restore = undefined;
+      slide.ph = undefined;
+      slide.content = copy;
+    }
     const target = slide.ph ?? item.source;
     if (target) {
       const r = target.getBoundingClientRect();
       if (r.bottom < 0 || r.top > innerHeight) target.scrollIntoView({ block: "center", behavior: "instant" });
     }
-    const to = target?.getBoundingClientRect();
-    const anims = [
-      this.veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: OPEN_MS * 0.8, easing: "ease-in", fill: "forwards" }),
-      ...this.chrome.map((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: OPEN_MS * 0.4, easing: "ease-in", fill: "forwards" })),
-      this.flip(slide.content, to, "out"),
-    ];
+
+    // Esc during entry should retrace just the distance already travelled.
+    const anims = this.opening ?? this.transition(slide, "out");
+    if (this.opening) anims.forEach((a) => a.reverse());
     await Promise.all(anims.map((a) => a.finished.catch(() => {})));
 
+    this.settle();
     this.unmount(slide);
-    this.current = null;
     this.dialog.close();
+    this.thumbs.replaceChildren();
     anims.forEach((a) => a.cancel());
     delete document.documentElement.dataset.lbOpen;
     this.isOpen = false;
@@ -384,19 +404,46 @@ class Viewer {
     (item.button ?? item.source)?.focus({ preventScroll: true });
   }
 
-  /** Animate el between its place on the page (rect) and its place in the viewer. */
-  private flip(el: HTMLElement, rect: DOMRect | undefined, dir: "in" | "out") {
-    const here = el.getBoundingClientRect();
-    let frames: Keyframe[];
-    if (rect && rect.width > 0 && here.width > 0 && !reduced()) {
-      const s = rect.width / here.width;
-      const away = { transformOrigin: "0 0", transform: `translate(${rect.left - here.left}px, ${rect.top - here.top}px) scale(${s})` };
-      const home = { transformOrigin: "0 0", transform: "none" };
-      frames = dir === "in" ? [away, home] : [home, away];
-    } else {
-      frames = dir === "in" ? [{ opacity: 0, transform: "scale(0.98)" }, { opacity: 1, transform: "none" }] : [{ opacity: 1 }, { opacity: 0 }];
+  /** Animate the unzoomed stage in viewport pixels. Matching the frames
+   * excludes the changing header, controls and caption from the zoom. */
+  private transition(slide: Slide, dir: "in" | "out") {
+    const opening = dir === "in";
+    const fadeOnly = reduced();
+    const duration = fadeOnly ? 140 : opening ? OPEN_MS : CLOSE_MS;
+    const options: KeyframeAnimationOptions = {
+      duration,
+      direction: opening ? "normal" : "reverse",
+      fill: opening ? "backwards" : "forwards",
+      easing: opening ? EASE : "ease-in-out",
+    };
+    const page = slide.ph ?? slide.item.source;
+    const frame = (el: HTMLElement) => (el.querySelector(":scope > .fig-frame") ?? el).getBoundingClientRect();
+    const rect = page && frame(page);
+    const here = frame(slide.content);
+    const away: Keyframe = { opacity: 0 };
+    const home: Keyframe = { opacity: 1 };
+    if (!fadeOnly && rect?.width && here.width && !this.leaving) {
+      const scale = rect.width / here.width;
+      // Reflowed charts and phone overviews have different proportions.
+      // Crossfade those layouts instead of stretching one into the other.
+      if (here.height <= this.stage.clientHeight && Math.abs(here.height * scale - rect.height) < rect.height * 0.05) {
+        const stage = this.stage.getBoundingClientRect();
+        const dx = rect.left - here.left;
+        const dy = rect.top - here.top;
+        away.transformOrigin = home.transformOrigin = `${here.left - stage.left}px ${here.top - stage.top}px`;
+        away.transform = `translate(${dx}px, ${dy}px) scale(${scale})`;
+        home.transform = "none";
+        away.opacity = 1;
+      } else {
+        away.transform = "scale(0.975)";
+        home.transform = "none";
+      }
     }
-    return el.animate(frames, { duration: reduced() ? 160 : OPEN_MS, easing: EASE, fill: dir === "out" ? "forwards" : "none" });
+    return [
+      this.veil.animate([{ opacity: 0 }, { opacity: 1 }], options),
+      ...this.chrome.map((el) => el.animate([{ opacity: 0, offset: 0 }, {}], options)),
+      this.stage.animate([away, home], options),
+    ];
   }
 
   /* -- Slides -- */
@@ -447,15 +494,19 @@ class Viewer {
     // Live: move the element in, leaving a placeholder that keeps its size, place and figure number.
     const src = item.source!;
     const r = src.getBoundingClientRect();
-    const cs = getComputedStyle(src);
-    const ph = document.createElement("div");
-    ph.className = "lb-placeholder";
-    ph.setAttribute("aria-hidden", "true");
-    if (item.figNum) ph.dataset.fig = "";
-    ph.style.cssText = `width:${r.width}px;height:${r.height}px;margin:${cs.marginTop} ${cs.marginRight} ${cs.marginBottom} ${cs.marginLeft}`;
+    // Keep the inline figure visible while the veil fades in, including
+    // the caption and the portion scrolled into view on a narrow screen.
+    const ph = item.figNum ? figureCopy(src) : document.createElement("div");
+    const body = item.figNum ? src.querySelector(".fig-body") : null;
+    const scrollLeft = body?.scrollLeft ?? 0;
+    if (!item.figNum) {
+      const cs = getComputedStyle(src);
+      ph.style.cssText = `width:${r.width}px;height:${r.height}px;margin:${cs.marginTop} ${cs.marginRight} ${cs.marginBottom} ${cs.marginLeft}`;
+    }
     const style = src.getAttribute("style");
     src.before(ph);
     move(src, el);
+    if (scrollLeft) ph.querySelector(".fig-body")!.scrollLeft = scrollLeft;
     if (item.figNum) src.style.counterReset = `fig ${item.figNum - 1}`;
     src.classList.add("lb-live");
 
@@ -466,11 +517,14 @@ class Viewer {
       ph,
       natural: r.width,
       restore: () => {
+        src.classList.add("lb-fitting");
         src.classList.remove("lb-live");
         if (style === null) src.removeAttribute("style");
         else src.setAttribute("style", style);
         move(src, ph.parentNode!, ph);
         ph.remove();
+        if (body) body.scrollLeft = scrollLeft;
+        src.classList.remove("lb-fitting");
       },
     };
     this.fit(slide);
@@ -490,6 +544,10 @@ class Viewer {
     const w = slide.el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     const h = slide.el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     if (w <= 0 || h <= 0) return;
+    if (slide.item.kind === "live") {
+      if (slide.fitted?.w === w && slide.fitted.h === h) return;
+      slide.fitted = { w, h };
+    }
 
     if (slide.item.kind === "image") {
       const media = slide.content;
@@ -557,12 +615,14 @@ class Viewer {
     this.settle();
     const dir = i > this.index ? 1 : -1;
     const out = this.current!;
-    const inn = this.mount(this.items[i]);
-    this.current = inn;
+    // Hold the outgoing slide still if the next caption changes height.
+    out.el.style.height = `${out.el.offsetHeight}px`;
     this.index = i;
     this.sync();
+    const inn = this.mount(this.items[i]);
+    this.current = inn;
 
-    const shift = reduced() ? 0 : Math.min(this.stage.clientWidth * 0.3, 200);
+    const shift = reduced() ? 0 : Math.min(this.stage.clientWidth * 0.12, 96);
     const opts: KeyframeAnimationOptions = { duration: reduced() ? 140 : STEP_MS, easing: EASE, fill: "forwards" };
     const anims = [
       out.el.animate([{ transform: `translateX(${fromX}px)`, opacity: 1 }, { transform: `translateX(${fromX - dir * shift}px)`, opacity: 0 }], opts),
@@ -617,6 +677,17 @@ class Viewer {
     this.thumbs.replaceChildren(
       ...(this.items.length < 2 ? [] : this.items.map((item, i) => this.thumb(item, i))),
     );
+    this.fitPreviews();
+  }
+
+  /** Lay out charts at reading width, then scale the whole chart to fit. */
+  private fitPreviews() {
+    const charts = this.thumbs.querySelectorAll<HTMLElement>(".lb-thumb > .fig-body");
+    const sizes = Array.from(charts, (chart) => {
+      const box = chart.parentElement!;
+      return Math.min(box.clientWidth / chart.offsetWidth, box.clientHeight / chart.offsetHeight);
+    });
+    charts.forEach((chart, i) => (chart.style.transform = `scale(${sizes[i]})`));
   }
 
   private thumb(item: Item, i: number) {
@@ -642,20 +713,8 @@ class Viewer {
       b.append(img);
       return b;
     }
-    b.dataset.kind = "live";
-    // Diagrams get a miniature: a static copy of the SVG, without ids or
-    // keys so nothing on the page addresses it, and in its finished state.
-    const svg = item.source?.querySelector("svg.d-svg");
-    if (svg) {
-      const copy = svg.cloneNode(true) as SVGSVGElement;
-      copy.querySelectorAll("[data-tokens]").forEach((g) => g.replaceChildren());
-      [copy, ...copy.querySelectorAll("*")].forEach((e) => {
-        ["id", "data-key", "data-off", "data-state", "role", "aria-label"].forEach((a) => e.removeAttribute(a));
-      });
-      copy.setAttribute("aria-hidden", "true");
-      b.append(copy);
-    }
     if (item.figNum) {
+      b.append(figurePreview(item.source!));
       const tag = document.createElement("span");
       tag.className = "lb-thumb-num";
       tag.textContent = pad2(item.figNum);
@@ -764,6 +823,7 @@ class Viewer {
   private snapBack(x: number) {
     if (!this.current) return;
     this.current.el.style.transform = "";
+    if (reduced()) return;
     this.current.el.animate([{ transform: `translateX(${x}px)` }, { transform: "none" }], { duration: 260, easing: EASE });
   }
 }
