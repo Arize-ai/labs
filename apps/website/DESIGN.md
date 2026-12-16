@@ -91,8 +91,9 @@ To compare the three on any post, run `astro dev` and open
 its frontmatter. Under the title block, between two rules, "In this post"
 and the post's `##` headings as numbered links, without an Appendix or
 References section. With `header: below`, the art sits beside the list
-rather than above it, from the reading column's right to the content
-column's edge, fading in with no frame. With any other header, and under
+rather than above it, fading in with no frame; the list is as wide as its
+longest line (up to a cap), and list and art are centred together in the
+content column. With any other header, and under
 900px, the post gets the list alone, in two columns (one under 560px).
 
 ## Long-form content (`.prose`)

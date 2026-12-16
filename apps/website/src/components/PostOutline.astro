@@ -67,19 +67,19 @@ const VIEW: ViewBox = [66, -9, 268, 268];
   a:hover .text { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   .art { display: none; }
 
-  /* With art: one column of links from the reading column's left edge, and
-     the art from there to the content column's right edge, fading in. */
+  /* With art: one column of links, as wide as its longest line up to a cap,
+     and the art beside it, fading in; the pair is centred in the content
+     column. */
   @media (min-width: 900px) {
     .with-art {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
-      max-width: none;
-      margin-left: max(0px, calc((100% - var(--prose-max)) / 2));
-      width: auto;
+      grid-template-columns: minmax(0, max-content) 420px;
+      width: fit-content;
+      max-width: 100%;
       min-height: 280px;
     }
     .with-art .list { padding-right: var(--space-6); }
-    .with-art ol { columns: auto; }
+    .with-art ol { columns: auto; max-width: 34em; }
     /* The art takes the list's height rather than setting the panel's. */
     .with-art .art {
       display: block;
