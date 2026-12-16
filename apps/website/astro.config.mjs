@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig } from "astro/config";
+import { defineConfig, envField } from "astro/config";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import { satteri } from "@astrojs/markdown-satteri";
@@ -93,4 +93,12 @@ export default defineConfig({
     shikiConfig: { themes: { light: shikiTheme(pierreLight), dark: shikiTheme(pierreDark) } },
   },
   redirects: {},
+  // SITE_NOINDEX=true marks every page noindex. Pull request previews set it
+  // (see .github/workflows/preview-website.yml), since they are served
+  // publicly next to the production site.
+  env: {
+    schema: {
+      SITE_NOINDEX: envField.boolean({ context: "server", access: "public", default: false }),
+    },
+  },
 });
