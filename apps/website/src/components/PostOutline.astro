@@ -51,7 +51,7 @@ const VIEW: ViewBox = [66, -9, 268, 268];
     border-block: 1px solid var(--rule);
   }
   .list { padding: var(--space-5) 0 var(--space-6); }
-  ol { margin: var(--space-3) 0 0; padding: 0; list-style: none; columns: 2; column-gap: var(--space-7); }
+  ol { margin: var(--space-3) 0 0; padding: 0; list-style: none; column-gap: var(--space-7); }
   li { break-inside: avoid; }
   a {
     display: grid;
@@ -67,14 +67,17 @@ const VIEW: ViewBox = [66, -9, 268, 268];
   a:hover .text { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   .art { display: none; }
 
-  /* With art: one column of links, as wide as its longest line up to a cap,
-     and the art beside it, fading in; the pair is centred in the content
-     column. */
+  /* Without art the links run in two columns. With art, one column of links,
+     as wide as its longest line up to a cap, and the art beside it, fading
+     in; the pair is centred in the content column and never narrower than
+     the reading column. */
   @media (min-width: 900px) {
+    ol { columns: 2; }
     .with-art {
       display: grid;
-      grid-template-columns: minmax(0, max-content) 420px;
+      grid-template-columns: minmax(0, 1fr) 420px;
       width: fit-content;
+      min-width: min(var(--prose-max), 100%);
       max-width: 100%;
       min-height: 280px;
     }
@@ -88,8 +91,5 @@ const VIEW: ViewBox = [66, -9, 268, 268];
       mask-image: linear-gradient(to right, transparent, #000 22%);
     }
     .art :global(svg) { position: absolute; inset: 0; width: 100%; height: 100%; }
-  }
-  @media (max-width: 560px) {
-    ol { columns: auto; }
   }
 </style>

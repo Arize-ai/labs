@@ -93,8 +93,9 @@ and the post's `##` headings as numbered links, without an Appendix or
 References section. With `header: below`, the art sits beside the list
 rather than above it, fading in with no frame; the list is as wide as its
 longest line (up to a cap), and list and art are centred together in the
-content column. With any other header, and under
-900px, the post gets the list alone, in two columns (one under 560px).
+content column, never narrower than the reading column. With any other
+header the post gets the list alone, in two columns; under 900px every post
+gets the list alone, in one column.
 
 ## Long-form content (`.prose`)
 
