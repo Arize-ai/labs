@@ -7,7 +7,8 @@
  *
  * Breakpoints (CSS can't read custom properties in media queries, so these
  * are documented here and used as literals):
- *   1100px  wide → medium: gutters shrink, 4-up grids become 3-up
+ *   1100px  wide → medium: gutters shrink, 4-up grids become 3-up,
+ *           page markings drop out
  *    840px  medium → narrow: side-by-side rows stack
  *    720px  narrow → phone: grids collapse to 1–2 columns, nav collapses
  */
@@ -87,10 +88,13 @@
 
   /* Layout */
   --content-max: 1084px;
-  /* The outer frame: the gutter rulers' lines. 1400px apart, centred, holding --frame-edge from a narrower window. */
+  --content-edge: max(var(--gutter), (100% - var(--content-max)) / 2);
+  /* The outer frame: the gutter rulers' lines. 1400px apart, centred, holding --frame-edge from a narrower window,
+     and never closer to the content column than --frame-gap (the pillar cards' gap). */
   --frame-max: 1400px;
   --frame-edge: 40px;
-  --frame-inset: max(var(--frame-edge), (100% - var(--frame-max)) / 2);
+  --frame-gap: var(--space-4);
+  --frame-inset: min(max(var(--frame-edge), (100% - var(--frame-max)) / 2), var(--content-edge) - var(--frame-gap));
   --prose-max: 720px;
   --gutter: 48px;
   --header-height: 64px;
