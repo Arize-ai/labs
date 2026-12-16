@@ -20,11 +20,6 @@ export const careers = {
       pitch:
         "Build and lead Arize Labs: set the research agenda across evals, harness engineering and continual learning, and turn what production agents get wrong into answers the whole field can use.",
     },
-    {
-      id: 5778086004, // Senior Open Source Design Engineer
-      pitch:
-        "Design and build Arize Phoenix in the open: interfaces for traces, evals and agent workflows that work as well for the agents using them as for the people.",
-    },
   ],
 } as const satisfies {
   board: string;
