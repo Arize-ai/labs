@@ -6,5 +6,3 @@ order: 4
 links:
   github: https://github.com/anticorrelator
 ---
-
-TODO: bio for Dustin.

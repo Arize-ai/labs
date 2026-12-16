@@ -6,5 +6,3 @@ order: 9
 links:
   github: https://github.com/blindmansion
 ---
-
-TODO: bio for Nick.
