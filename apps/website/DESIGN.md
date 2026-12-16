@@ -270,7 +270,13 @@ Arrow keys, Page Up and Down, Home and End move through it, as do sideways
 swipes on touch screens and trackpads. Esc, the close button or a click on
 the ground closes it, and the page lands on the item last viewed. Focus
 stays in the viewer while it's open and goes back to the item's button.
-With reduced motion, items fade rather than fly and slide.
+Opening and closing follow the figure frame when the layouts match. When
+a chart reflows or a phone shows an overview of a wide diagram, the two
+layouts crossfade. With reduced motion, all transitions use opacity alone.
+
+**Previews.** The thumbnail strip shows diagrams in their finished state
+and charts with the selected variant, scaled down from reading width.
+Previews are inert so only the live figure responds to input.
 
 **Primitives.** For anything the viewer doesn't pick up on its own:
 

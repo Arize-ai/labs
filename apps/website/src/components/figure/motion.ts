@@ -22,6 +22,8 @@
  * the play button offers a replay.
  */
 
+import { captureDiagram } from "./preview";
+
 type El = SVGElement | HTMLElement;
 type Keys = string | string[];
 
@@ -460,7 +462,7 @@ function watch(frame: Element, scene: Scene, stop: () => void) {
 export function defineScene(name: string, def: SceneDef) {
   const roots = document.querySelectorAll<HTMLElement>(`[data-scene="${name}"]`);
   roots.forEach((root) => {
-    if (root.dataset.sceneReady) return;
+    if (root.dataset.sceneReady !== undefined) return;
     root.dataset.sceneReady = "";
     const scene = new Scene(root, def);
     const controls = root.querySelectorAll<HTMLButtonElement>("[data-fig-action]");
@@ -470,6 +472,7 @@ export function defineScene(name: string, def: SceneDef) {
       root.dataset.motion = "static";
       return;
     }
+    captureDiagram(root);
     enable(true);
     scene.syncControls();
     scene.arm();
