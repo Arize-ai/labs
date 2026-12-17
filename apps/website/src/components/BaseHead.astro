@@ -146,3 +146,10 @@ const jsonLd =
         : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   })();
 </script>
+
+<!-- Reo.dev visitor tracking. Production builds only, so local dev stays out of the data. -->
+{import.meta.env.PROD && (
+  <script is:inline type="text/javascript">
+    !function(){var e,t,n;e="e465671c1b14374",t=function(){Reo.init({clientID:"e465671c1b14374"})},(n=document.createElement("script")).src="https://static.reo.dev/"+e+"/reo.js",n.defer=!0,n.onload=t,document.head.appendChild(n)}();
+  </script>
+)}
