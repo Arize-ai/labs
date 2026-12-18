@@ -7,4 +7,5 @@ links:
   github: https://github.com/anticorrelator
 ---
 
-TODO: bio for Dustin.
+Dustin is a member of the technical staff at Arize Labs, where the team builds
+open-source tools for tracing and evaluating AI agents.

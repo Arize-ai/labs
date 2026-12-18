@@ -7,6 +7,7 @@
  * from src/lib/og/cards.ts by path, falling back to the site card. Posts
  * pass `article` and, for video posts, `video`.
  */
+import { SITE_NOINDEX } from "astro:env/server";
 import { site } from "../site.config";
 import { defaultSocialImage, type SocialImage } from "../lib/og/cards";
 import { stripBase, withBase } from "../lib/url";
@@ -89,7 +90,7 @@ const jsonLd =
 <title>{fullTitle}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
-{noindex && <meta name="robots" content="noindex, follow" />}
+{(noindex || SITE_NOINDEX) && <meta name="robots" content="noindex, follow" />}
 {article && <meta name="author" content={article.authors.map((a) => a.name).join(", ")} />}
 
 <!-- Open Graph: Facebook, LinkedIn, Slack, Discord, iMessage, WhatsApp and most others. -->
@@ -145,3 +146,10 @@ const jsonLd =
         : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   })();
 </script>
+
+<!-- Reo.dev visitor tracking. Production builds only, so local dev stays out of the data. -->
+{import.meta.env.PROD && (
+  <script is:inline type="text/javascript">
+    !function(){var e,t,n;e="e465671c1b14374",t=function(){Reo.init({clientID:"e465671c1b14374"})},(n=document.createElement("script")).src="https://static.reo.dev/"+e+"/reo.js",n.defer=!0,n.onload=t,document.head.appendChild(n)}();
+  </script>
+)}

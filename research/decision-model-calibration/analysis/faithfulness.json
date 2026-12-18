@@ -1,0 +1,396 @@
+{
+  "models": {
+    "jev": {
+      "n": 600,
+      "num_failed_calls": 0,
+      "accuracy": 0.7833,
+      "ece": 0.1057,
+      "auroc": 0.7952,
+      "top_quartile_cutoff": 1.0,
+      "top_quartile_n": 199,
+      "top_quartile_wrong": 2,
+      "num_at_or_above_0.95": 328,
+      "wrong_at_or_above_0.95": 21,
+      "num_at_or_above_0.9": 370,
+      "wrong_at_or_above_0.9": 33,
+      "num_at_or_above_0.99": 256,
+      "wrong_at_or_above_0.99": 8
+    },
+    "luna": {
+      "n": 600,
+      "num_failed_calls": 0,
+      "accuracy": 0.7717,
+      "ece": 0.1412,
+      "auroc": 0.7442,
+      "top_quartile_cutoff": 1.0,
+      "top_quartile_n": 233,
+      "top_quartile_wrong": 15,
+      "num_at_or_above_0.95": 390,
+      "wrong_at_or_above_0.95": 49,
+      "num_at_or_above_0.9": 430,
+      "wrong_at_or_above_0.9": 64,
+      "num_at_or_above_0.99": 298,
+      "wrong_at_or_above_0.99": 25
+    },
+    "gemini": {
+      "n": 600,
+      "num_failed_calls": 0,
+      "accuracy": 0.84,
+      "ece": 0.0449,
+      "auroc": 0.7658,
+      "top_quartile_cutoff": 0.983,
+      "top_quartile_n": 150,
+      "top_quartile_wrong": 3,
+      "num_at_or_above_0.95": 253,
+      "wrong_at_or_above_0.95": 7,
+      "num_at_or_above_0.9": 341,
+      "wrong_at_or_above_0.9": 19,
+      "num_at_or_above_0.99": 106,
+      "wrong_at_or_above_0.99": 3
+    },
+    "opus-5.5": {
+      "n": 596,
+      "num_failed_calls": 4,
+      "accuracy": 0.901,
+      "ece": 0.0236,
+      "auroc": 0.8487,
+      "top_quartile_cutoff": 0.97,
+      "top_quartile_n": 215,
+      "top_quartile_wrong": 2,
+      "num_at_or_above_0.95": 301,
+      "wrong_at_or_above_0.95": 5,
+      "num_at_or_above_0.9": 382,
+      "wrong_at_or_above_0.9": 9,
+      "num_at_or_above_0.99": 55,
+      "wrong_at_or_above_0.99": 0
+    },
+    "sol-6.1": {
+      "n": 600,
+      "num_failed_calls": 0,
+      "accuracy": 0.8633,
+      "ece": 0.1264,
+      "auroc": 0.8467,
+      "top_quartile_cutoff": 1.0,
+      "top_quartile_n": 335,
+      "top_quartile_wrong": 5,
+      "num_at_or_above_0.95": 566,
+      "wrong_at_or_above_0.95": 65,
+      "num_at_or_above_0.9": 585,
+      "wrong_at_or_above_0.9": 72,
+      "num_at_or_above_0.99": 510,
+      "wrong_at_or_above_0.99": 42
+    }
+  },
+  "by_source": {
+    "jev": [
+      {
+        "source": "DROP",
+        "n": 100,
+        "accuracy": 0.71,
+        "mean_confidence": 0.861
+      },
+      {
+        "source": "FinanceBench",
+        "n": 100,
+        "accuracy": 0.69,
+        "mean_confidence": 0.81
+      },
+      {
+        "source": "RAGTruth",
+        "n": 100,
+        "accuracy": 0.77,
+        "mean_confidence": 0.877
+      },
+      {
+        "source": "covidQA",
+        "n": 100,
+        "accuracy": 0.97,
+        "mean_confidence": 0.969
+      },
+      {
+        "source": "halueval",
+        "n": 100,
+        "accuracy": 0.83,
+        "mean_confidence": 0.892
+      },
+      {
+        "source": "pubmedQA",
+        "n": 100,
+        "accuracy": 0.73,
+        "mean_confidence": 0.907
+      }
+    ],
+    "luna": [
+      {
+        "source": "DROP",
+        "n": 100,
+        "accuracy": 0.69,
+        "mean_confidence": 0.88
+      },
+      {
+        "source": "FinanceBench",
+        "n": 100,
+        "accuracy": 0.65,
+        "mean_confidence": 0.816
+      },
+      {
+        "source": "RAGTruth",
+        "n": 100,
+        "accuracy": 0.73,
+        "mean_confidence": 0.927
+      },
+      {
+        "source": "covidQA",
+        "n": 100,
+        "accuracy": 0.95,
+        "mean_confidence": 0.982
+      },
+      {
+        "source": "halueval",
+        "n": 100,
+        "accuracy": 0.84,
+        "mean_confidence": 0.935
+      },
+      {
+        "source": "pubmedQA",
+        "n": 100,
+        "accuracy": 0.77,
+        "mean_confidence": 0.937
+      }
+    ],
+    "gemini": [
+      {
+        "source": "DROP",
+        "n": 100,
+        "accuracy": 0.76,
+        "mean_confidence": 0.86
+      },
+      {
+        "source": "FinanceBench",
+        "n": 100,
+        "accuracy": 0.74,
+        "mean_confidence": 0.875
+      },
+      {
+        "source": "RAGTruth",
+        "n": 100,
+        "accuracy": 0.82,
+        "mean_confidence": 0.805
+      },
+      {
+        "source": "covidQA",
+        "n": 100,
+        "accuracy": 0.95,
+        "mean_confidence": 0.944
+      },
+      {
+        "source": "halueval",
+        "n": 100,
+        "accuracy": 0.82,
+        "mean_confidence": 0.89
+      },
+      {
+        "source": "pubmedQA",
+        "n": 100,
+        "accuracy": 0.95,
+        "mean_confidence": 0.845
+      }
+    ]
+  },
+  "confident_errors": {
+    "jev": {
+      "n": 2,
+      "by_source": {
+        "DROP": 1,
+        "halueval": 1
+      },
+      "by_model_label": {
+        "PASS": 2
+      },
+      "both_llms_correct": 0,
+      "both_llms_side_with_decision_model": 2
+    },
+    "luna": {
+      "n": 15,
+      "by_source": {
+        "RAGTruth": 7,
+        "pubmedQA": 4,
+        "DROP": 2,
+        "FinanceBench": 2
+      },
+      "by_model_label": {
+        "FAIL": 13,
+        "PASS": 2
+      },
+      "both_llms_correct": 0,
+      "both_llms_side_with_decision_model": 13
+    },
+    "gemini": {
+      "n": 3,
+      "by_source": {
+        "DROP": 1,
+        "covidQA": 1,
+        "FinanceBench": 1
+      },
+      "by_model_label": {
+        "FAIL": 2,
+        "PASS": 1
+      },
+      "both_llms_correct": 2,
+      "both_llms_side_with_decision_model": 0
+    }
+  },
+  "by_label_agreement": {
+    "all_items": {
+      "jev": {
+        "n": 600,
+        "num_failed_calls": 0,
+        "accuracy": 0.7833,
+        "ece": 0.1057,
+        "auroc": 0.7952,
+        "top_quartile_cutoff": 1.0,
+        "top_quartile_n": 199,
+        "top_quartile_wrong": 2,
+        "num_at_or_above_0.95": 328,
+        "wrong_at_or_above_0.95": 21,
+        "num_at_or_above_0.9": 370,
+        "wrong_at_or_above_0.9": 33,
+        "num_at_or_above_0.99": 256,
+        "wrong_at_or_above_0.99": 8
+      },
+      "luna": {
+        "n": 600,
+        "num_failed_calls": 0,
+        "accuracy": 0.7717,
+        "ece": 0.1412,
+        "auroc": 0.7442,
+        "top_quartile_cutoff": 1.0,
+        "top_quartile_n": 233,
+        "top_quartile_wrong": 15,
+        "num_at_or_above_0.95": 390,
+        "wrong_at_or_above_0.95": 49,
+        "num_at_or_above_0.9": 430,
+        "wrong_at_or_above_0.9": 64,
+        "num_at_or_above_0.99": 298,
+        "wrong_at_or_above_0.99": 25
+      },
+      "gemini": {
+        "n": 600,
+        "num_failed_calls": 0,
+        "accuracy": 0.84,
+        "ece": 0.0449,
+        "auroc": 0.7658,
+        "top_quartile_cutoff": 0.983,
+        "top_quartile_n": 150,
+        "top_quartile_wrong": 3,
+        "num_at_or_above_0.95": 253,
+        "wrong_at_or_above_0.95": 7,
+        "num_at_or_above_0.9": 341,
+        "wrong_at_or_above_0.9": 19,
+        "num_at_or_above_0.99": 106,
+        "wrong_at_or_above_0.99": 3
+      }
+    },
+    "not_rejected_by_both_llms": {
+      "jev": {
+        "n": 552,
+        "num_failed_calls": 0,
+        "accuracy": 0.8315,
+        "ece": 0.0635,
+        "auroc": 0.8338,
+        "top_quartile_cutoff": 1.0,
+        "top_quartile_n": 197,
+        "top_quartile_wrong": 0,
+        "num_at_or_above_0.95": 316,
+        "wrong_at_or_above_0.95": 10,
+        "num_at_or_above_0.9": 355,
+        "wrong_at_or_above_0.9": 19,
+        "num_at_or_above_0.99": 252,
+        "wrong_at_or_above_0.99": 4
+      },
+      "luna": {
+        "n": 552,
+        "num_failed_calls": 0,
+        "accuracy": 0.817,
+        "ece": 0.0963,
+        "auroc": 0.8287,
+        "top_quartile_cutoff": 1.0,
+        "top_quartile_n": 219,
+        "top_quartile_wrong": 2,
+        "num_at_or_above_0.95": 362,
+        "wrong_at_or_above_0.95": 24,
+        "num_at_or_above_0.9": 397,
+        "wrong_at_or_above_0.9": 34,
+        "num_at_or_above_0.99": 279,
+        "wrong_at_or_above_0.99": 7
+      },
+      "gemini": {
+        "n": 552,
+        "num_failed_calls": 0,
+        "accuracy": 0.8786,
+        "ece": 0.0432,
+        "auroc": 0.7662,
+        "top_quartile_cutoff": 0.985,
+        "top_quartile_n": 138,
+        "top_quartile_wrong": 3,
+        "num_at_or_above_0.95": 250,
+        "wrong_at_or_above_0.95": 5,
+        "num_at_or_above_0.9": 338,
+        "wrong_at_or_above_0.9": 17,
+        "num_at_or_above_0.99": 106,
+        "wrong_at_or_above_0.99": 3
+      }
+    },
+    "both_llms_agree": {
+      "jev": {
+        "n": 504,
+        "num_failed_calls": 0,
+        "accuracy": 0.873,
+        "ece": 0.0322,
+        "auroc": 0.858,
+        "top_quartile_cutoff": 1.0,
+        "top_quartile_n": 194,
+        "top_quartile_wrong": 0,
+        "num_at_or_above_0.95": 306,
+        "wrong_at_or_above_0.95": 5,
+        "num_at_or_above_0.9": 338,
+        "wrong_at_or_above_0.9": 10,
+        "num_at_or_above_0.99": 246,
+        "wrong_at_or_above_0.99": 2
+      },
+      "luna": {
+        "n": 504,
+        "num_failed_calls": 0,
+        "accuracy": 0.8492,
+        "ece": 0.0688,
+        "auroc": 0.8719,
+        "top_quartile_cutoff": 1.0,
+        "top_quartile_n": 215,
+        "top_quartile_wrong": 0,
+        "num_at_or_above_0.95": 342,
+        "wrong_at_or_above_0.95": 12,
+        "num_at_or_above_0.9": 371,
+        "wrong_at_or_above_0.9": 20,
+        "num_at_or_above_0.99": 268,
+        "wrong_at_or_above_0.99": 1
+      },
+      "gemini": {
+        "n": 504,
+        "num_failed_calls": 0,
+        "accuracy": 0.8929,
+        "ece": 0.0375,
+        "auroc": 0.777,
+        "top_quartile_cutoff": 0.987,
+        "top_quartile_n": 126,
+        "top_quartile_wrong": 2,
+        "num_at_or_above_0.95": 245,
+        "wrong_at_or_above_0.95": 4,
+        "num_at_or_above_0.9": 331,
+        "wrong_at_or_above_0.9": 15,
+        "num_at_or_above_0.99": 104,
+        "wrong_at_or_above_0.99": 2
+      }
+    }
+  },
+  "num_items_both_llms_reject_label": 48
+}

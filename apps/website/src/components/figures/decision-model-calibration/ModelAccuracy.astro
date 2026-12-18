@@ -1,0 +1,155 @@
+---
+import reliability from "../../../../../../research/decision-model-calibration/analysis/reliability.json";
+import Figure from "../../figure/Figure.astro";
+
+const benchmarks = [
+  { id: "proofwriter", label: "ProofWriter" },
+  { id: "judgebench", label: "JudgeBench" },
+  { id: "halubench", label: "HaluBench" },
+] as const;
+
+const groups = [
+  {
+    title: "Decision models",
+    models: [
+      { id: "jev", label: "Jev" },
+      { id: "gemini", label: "Gemini" },
+      { id: "luna", label: "Luna" },
+    ],
+  },
+  {
+    title: "LLMs, high reasoning",
+    models: [
+      { id: "opus-5.5", label: "Opus 5.5" },
+      { id: "sol-6.1", label: "Sol 6.1" },
+    ],
+  },
+] as const;
+
+// Dollars per 1,000 answers on ProofWriter, JudgeBench, and HaluBench, from the tokens each run used and the price
+// table in research/decision-model-calibration/src/study/repeats.py. The post's appendix lists the same numbers.
+const costs: Record<string, number[]> = {
+  jev: [0.0235, 0.0682, 0.0615],
+  gemini: [0.0333, 0.1412, 0.1211],
+  luna: [0.0355, 0.1339, 0.114],
+  "opus-5.5": [4.3072, 13.8705, 9.7632],
+  "sol-6.1": [1.2616, 4.9365, 3.0046],
+};
+// Like the accuracy average, the cost weighs the three benchmarks equally.
+const cost = (model: string) => (costs[model] ?? []).reduce((sum, value) => sum + value, 0) / benchmarks.length;
+
+type ModelId = (typeof groups)[number]["models"][number]["id"];
+const run = (benchmark: (typeof benchmarks)[number]["id"], model: ModelId) => reliability.samples[benchmark].models[model];
+// The average weighs the three benchmarks equally, whatever their size.
+const average = (model: ModelId) => benchmarks.reduce((sum, { id }) => sum + run(id, model).accuracy, 0) / benchmarks.length;
+
+// Cell color: accuracy, from FLOOR (no tint) to 100% (full tint). Every score in the table is above FLOOR.
+const FLOOR = 0.6;
+const tint = (accuracy: number) => Math.round((Math.max(accuracy - FLOOR, 0) / (1 - FLOOR)) * 60);
+const percent = (value: number) => `${(100 * value).toFixed(0)}%`;
+
+// The same scores with the 202 disputed HaluBench items left out, for the hover text and the caption.
+const undisputed = reliability.samples.halubench_excluding_disputed_labels.models;
+const withoutDisputedTip: Record<string, { accuracy: number } | undefined> = undisputed;
+
+// Bold marks the most accurate decision model in each column.
+const decision = groups[0].models.map(({ id }) => id);
+const best = [...benchmarks.map(({ id }) => Math.max(...decision.map((model) => run(id, model).accuracy))), Math.max(...decision.map(average))];
+
+const sections = groups.map(({ title, models }, group) => ({
+  title,
+  rows: models.map(({ id, label }) => {
+    const mean = average(id);
+    return {
+      label,
+      cost: `$${cost(id).toFixed(2)}`,
+      cells: [
+        ...benchmarks.map((benchmark) => {
+          const { accuracy, n } = run(benchmark.id, id);
+          const other = group === 0 && benchmark.id === "halubench" ? withoutDisputedTip[id] : undefined;
+          const disputedNote = other ? `\n${percent(other.accuracy)} without disputed items` : "";
+          return { accuracy, tip: `${label}, ${benchmark.label}\n${n.toLocaleString("en-US")} answers${disputedNote}` };
+        }),
+        { accuracy: mean, tip: `${label}\nAverage of the three benchmarks` },
+      ].map((cell, index) => ({ ...cell, display: percent(cell.accuracy), tint: tint(cell.accuracy), strong: group === 0 && cell.accuracy === best[index] })),
+    };
+  }),
+}));
+const breakable = (name: string) => name.replace(/([a-z])([A-Z])/g, "$1<wbr>$2");
+---
+
+<Figure title="Accuracy on every benchmark and model cost">
+  <div class="ma">
+    <div class="ma-row ma-head" aria-hidden="true">
+      <span></span>
+      {benchmarks.map(({ label }) => <span set:html={breakable(label)} />)}
+      <span class="ma-mean">Average</span>
+      <span class="ma-cost">Cost per 1,000 answers</span>
+    </div>
+    {sections.map(({ title, rows }) => (
+      <section aria-label={title}>
+        <p class="eyebrow">{title}</p>
+        {rows.map((row) => (
+          <div class="ma-row">
+            <span class="ma-label">{row.label}</span>
+            {row.cells.map((cell, index) => (
+              <span class:list={["ma-cell", { "ma-mean": index === benchmarks.length }]} data-strong={cell.strong ? "" : undefined} style={`--tint: ${cell.tint}%`} tabindex="0" data-tip={cell.tip} aria-label={cell.tip.replaceAll("\n", ", ")}>
+                {cell.display}
+              </span>
+            ))}
+            <span class="ma-cost ch-num">{row.cost}</span>
+          </div>
+        ))}
+      </section>
+    ))}
+    <p class="ma-key" aria-hidden="true">
+      <span>Less accurate</span>
+      <i></i>
+      <span>More accurate</span>
+    </p>
+  </div>
+  <Fragment slot="caption">
+    Each cell is a model's accuracy on one benchmark, and the deeper the orange, the more accurate the model. Bold
+    marks the most accurate decision model in each column. The average weighs the three benchmarks equally, and
+    so does the cost, which is the average price of 1,000 answers. HaluBench counts all 2,580 items, including the
+    202 disputed ones.
+  </Fragment>
+</Figure>
+
+<style>
+  .ma { --label-w: 5.5rem; --cost-w: 9rem; display: grid; gap: var(--space-3); font-size: 13.5px; }
+  .ma p { margin: var(--space-2) 0 var(--space-2); }
+  .ma-row {
+    display: grid;
+    grid-template-columns: var(--label-w) repeat(3, minmax(0, 1fr)) minmax(0, 1fr) var(--cost-w);
+    column-gap: var(--space-1);
+    align-items: stretch;
+    margin-bottom: var(--space-1);
+  }
+  .ma-head { align-items: end; margin-bottom: 0; font-size: 12px; line-height: 1.3; color: var(--dim); text-align: center; }
+  .ma-label { align-self: center; color: var(--fg); }
+  .ma-cell {
+    display: grid;
+    place-items: center;
+    min-height: 40px;
+    font: 500 15px / 1 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--fg);
+    background: color-mix(in srgb, var(--accent) var(--tint), var(--fig-zone-solid));
+    outline-offset: -2px;
+    cursor: default;
+  }
+  .ma-cell[data-strong] { font-weight: 800; box-shadow: inset 0 0 0 1.5px var(--fg); }
+  .ma-mean { margin-left: var(--space-3); }
+  .ma-cost { align-self: center; text-align: right; color: var(--soft); }
+  .ma-head .ma-cost { align-self: end; color: var(--dim); white-space: nowrap; }
+  .ma-key { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-3) 0 0; font-size: 12px; color: var(--dim); }
+  .ma-key i { display: inline-block; width: 96px; height: 10px; background: linear-gradient(to right, var(--fig-zone-solid), color-mix(in srgb, var(--accent) 60%, var(--fig-zone-solid))); }
+  @media (max-width: 560px) {
+    .ma { --label-w: 4.25rem; --cost-w: 3.4rem; font-size: 12.5px; }
+    .ma-head { font-size: 10.5px; }
+    .ma-head .ma-cost { white-space: normal; }
+    .ma-cell { min-height: 34px; font-size: 12.5px; }
+    .ma-mean { margin-left: var(--space-1); }
+  }
+</style>

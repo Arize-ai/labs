@@ -7,4 +7,5 @@ links:
   github: https://github.com/blindmansion
 ---
 
-TODO: bio for Nick.
+Nick is a member of the technical staff at Arize Labs. The team builds
+open-source tools that help developers debug and improve AI agents.

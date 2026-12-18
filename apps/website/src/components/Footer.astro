@@ -14,6 +14,8 @@ const legal = [
   { label: "Code of conduct", file: "CODE_OF_CONDUCT.md" },
   { label: "Security", file: "SECURITY.md" },
 ].map(({ label, file }) => ({ label, href: `${site.repo}/blob/HEAD/${file}` }));
+/** Arize's policy covers this site, including the Reo tracking in BaseHead. */
+legal.push({ label: "Privacy", href: "https://arize.com/privacy-policy/" });
 ---
 
 <footer class="site-footer page-grid">

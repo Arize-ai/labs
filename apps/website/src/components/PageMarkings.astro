@@ -5,11 +5,15 @@
  * content/rulers.js).
  *
  * The rulers stand on the outer frame (--frame-max apart, centred, holding
- * --frame-edge from a narrower window's edge; see tokens.css), which the
- * header also aligns to; the dot ground stops at the same lines. Each run is measured from its own start, fades in and out, and marks
- * the starts of `marks` elements that fall inside it with a registration
- * cross. Ruler numbers sit outside the line while there is room and flip
- * inside when there is not. Everything drops out at the phone breakpoint.
+ * --frame-edge from a narrower window's edge and --frame-gap from the content
+ * column; see tokens.css), which the header also aligns to; the dot ground
+ * stops at the same lines. Each run is measured from its own start, fades in
+ * and out, and marks the starts of `marks` elements that fall inside it with
+ * a registration cross. Ruler numbers sit outside the line while there is room, flip inside
+ * when the gap to the content column has room instead, and are left out when
+ * neither does. Everything drops out at the medium breakpoint (1100px), where
+ * the gutter shrinks inside --frame-edge and the frame would cut through the
+ * content column.
  *
  * A run edge is [selector, "top" | "middle" | "bottom"] of the first match.
  * fadeOut below 1 is a fraction of the run's height; otherwise it is pixels.
@@ -35,7 +39,7 @@ const { runs, marks = "main > section" } = Astro.props;
   :global(body:has([data-page-markings])) { position: relative; }
 
   .page-markings {
-    --rule-x: min(var(--frame-max) / 2, 50% - var(--frame-edge));
+    --rule-x: calc(50% - var(--frame-inset));
     position: absolute;
     inset: 0;
     z-index: -1;
@@ -64,7 +68,7 @@ const { runs, marks = "main > section" } = Astro.props;
     opacity: var(--marking-opacity);
   }
 
-  @media (max-width: 720px) {
+  @media (max-width: 1100px) {
     .page-markings { display: none; }
   }
 </style>
@@ -74,7 +78,7 @@ const { runs, marks = "main > section" } = Astro.props;
   type Run = { from: Edge; to: Edge; fadeIn?: number; fadeOut?: number };
 
   const MINOR = 16, MID = 80, MAJOR = 320, LABEL_ROOM = 48;
-  const phone = matchMedia("(max-width: 720px)");
+  const narrow = matchMedia("(max-width: 1100px)");
 
   const edgeY = ([selector, side]: Edge) => {
     const el = document.querySelector(selector);
@@ -93,16 +97,20 @@ const { runs, marks = "main > section" } = Astro.props;
   function draw(host: HTMLElement, run: Run, el: HTMLCanvasElement) {
     const y0 = edgeY(run.from), y1 = edgeY(run.to);
     const h = y0 == null || y1 == null ? 0 : Math.round(y1 - y0);
-    el.hidden = h < 40 || phone.matches;
+    el.hidden = h < 40 || narrow.matches;
     if (el.hidden) return;
 
     const styles = getComputedStyle(document.documentElement);
     const span = parseFloat(styles.getPropertyValue("--frame-max")) || 1400;
     const edge = parseFloat(styles.getPropertyValue("--frame-edge")) || 40;
+    const gutter = parseFloat(styles.getPropertyValue("--gutter")) || 48;
+    const contentMax = parseFloat(styles.getPropertyValue("--content-max")) || 1084;
+    const gap = parseFloat(styles.getPropertyValue("--frame-gap")) || 16;
     const w = document.body.clientWidth;
-    const half = Math.min(span / 2, w / 2 - edge);
-    const l = Math.round(w / 2 - half), r = Math.round(w / 2 + half);
-    const out = l >= LABEL_ROOM ? 1 : -1;
+    const contentEdge = Math.max(gutter, (w - contentMax) / 2);
+    const inset = Math.min(Math.max(edge, (w - span) / 2), contentEdge - gap);
+    const l = Math.round(inset), r = Math.round(w - inset);
+    const out = l >= LABEL_ROOM ? 1 : contentEdge - l >= LABEL_ROOM ? -1 : 0;
     const fadeIn = run.fadeIn ?? 96;
     const fo = run.fadeOut ?? 160;
     const fadeOut = fo < 1 ? fo * h : fo;
@@ -132,7 +140,7 @@ const { runs, marks = "main > section" } = Astro.props;
       for (let y = 0; y <= h; y += MINOR) {
         const len = y % MAJOR === 0 ? 12 : y % MID === 0 ? 7 : 3;
         ctx.fillRect(dir < 0 ? x - len : x + 1, y, len, 1);
-        if (y % MAJOR === 0) ctx.fillText(String(y).padStart(4, "0"), x + side * 18, y + 3);
+        if (out && y % MAJOR === 0) ctx.fillText(String(y).padStart(4, "0"), x + side * 18, y + 3);
       }
     }
     for (const s of document.querySelectorAll(host.dataset.marks!)) {
@@ -159,7 +167,7 @@ const { runs, marks = "main > section" } = Astro.props;
     };
     new ResizeObserver(redraw).observe(document.querySelector("main")!);
     addEventListener("resize", redraw);
-    phone.addEventListener("change", redraw);
+    narrow.addEventListener("change", redraw);
     new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     document.fonts.ready.then(redraw);
     redraw();

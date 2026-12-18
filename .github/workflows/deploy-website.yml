@@ -1,5 +1,9 @@
 name: Deploy website to GitHub Pages
 
+# Builds the website and pushes it to the root of the gh-pages branch, which
+# GitHub Pages serves. The pr-preview/ folder on that branch holds pull
+# request previews (see preview-website.yml), so this deploy leaves it alone.
+
 on:
   push:
     branches: [main]
@@ -12,9 +16,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write # push the build to the gh-pages branch
+  pages: read # read the Pages URL
 
 # One deploy at a time; let an in-progress deploy finish.
 concurrency:
@@ -22,13 +25,19 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  deploy:
+    # Only main deploys production, also when run by hand from another branch.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # The Pages site's URL: arize-ai.github.io/labs, or the custom domain
-      # once one is set. apps/website/astro.config.mjs reads it for `site`
-      # and `base`.
+        with:
+          # Keep the write token out of .git/config, where install and build
+          # scripts could read it. The deploy action takes the token itself.
+          persist-credentials: false
+      # The Pages site's URL: the custom domain labs.arize.com, or
+      # arize-ai.github.io/labs if the custom domain is removed.
+      # apps/website/astro.config.mjs reads it for `site` and `base`.
       - id: pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       # pnpm version comes from packageManager in the root package.json.
@@ -43,16 +52,23 @@ jobs:
         env:
           SITE_ORIGIN: ${{ steps.pages.outputs.origin }}
           SITE_BASE_PATH: ${{ steps.pages.outputs.base_path }}
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      # A Pages site served from a branch keeps its custom domain in a CNAME
+      # file at the branch root. Write it from the Pages settings, so a deploy
+      # never drops the domain.
+      - name: Keep the custom domain
+        env:
+          ORIGIN: ${{ steps.pages.outputs.origin }}
+        run: |
+          host="${ORIGIN#*://}"
+          case "$host" in
+            *.github.io) ;;
+            *) echo "$host" > apps/website/dist/CNAME ;;
+          esac
+      # public/.nojekyll is in the build, so Pages serves _astro/ as is.
+      - uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
         with:
-          path: apps/website/dist
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+          folder: apps/website/dist
+          branch: gh-pages
+          clean-exclude: pr-preview/
+          # Rebase onto preview commits pushed meanwhile rather than overwrite them.
+          force: false

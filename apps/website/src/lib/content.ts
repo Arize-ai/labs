@@ -1,12 +1,17 @@
 import { getCollection, type CollectionEntry } from "astro:content";
+import { SITE_DRAFTS } from "astro:env/server";
 import { withBase } from "./url";
 
 export type Post = CollectionEntry<"posts">;
 export type Member = CollectionEntry<"team">;
+export type Job = CollectionEntry<"jobs">;
 
-/** Published posts, newest first. Drafts show in `astro dev` only. */
+/** Whether draft posts are built: in `astro dev`, and where SITE_DRAFTS is set (pull request previews). */
+const showDrafts = import.meta.env.DEV || SITE_DRAFTS;
+
+/** Published posts, newest first. Drafts are left out of the production site. */
 export async function getPosts(filter: (post: Post) => boolean = () => true): Promise<Post[]> {
-  const posts = await getCollection("posts", (post) => (import.meta.env.PROD ? !post.data.draft : true) && filter(post));
+  const posts = await getCollection("posts", (post) => (showDrafts || !post.data.draft) && filter(post));
   return posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 }
 
@@ -17,6 +22,12 @@ export function getPostsByAuthor(memberId: string): Promise<Post[]> {
 export async function getTeam(): Promise<Member[]> {
   const team = await getCollection("team");
   return team.sort((a, b) => a.data.order - b.data.order || a.data.name.localeCompare(b.data.name));
+}
+
+/** The curated Labs roles that are open, in the order src/careers.config.ts gives. */
+export async function getJobs(): Promise<Job[]> {
+  const jobs = await getCollection("jobs");
+  return jobs.sort((a, b) => a.data.order - b.data.order);
 }
 
 export const tagSlug = (tag: string) =>
@@ -35,9 +46,23 @@ export async function getTags(): Promise<{ name: string; slug: string; count: nu
   return [...counts.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }
 
-/** Reading time at about 230 words a minute, from the raw Markdown body. */
-export const readingMinutes = (post: Post) =>
-  Math.max(1, Math.round((post.body ?? "").split(/\s+/).filter(Boolean).length / 230));
+/**
+ * Reading time at about 230 words a minute, rounded down. Counts only the
+ * prose a reader sees: an appendix or reference list at the end of a post,
+ * MDX imports, component tags and link URLs are left out.
+ */
+export const readingMinutes = (post: Post) => {
+  const prose = (post.body ?? "")
+    .split(/^##\s+(?:Appendix|References)\b/m)[0]
+    .replace(/^(?:import|export)\s.*$/gm, "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\]\([^)]*\)/g, "]");
+  return Math.max(1, Math.floor(prose.split(/\s+/).filter(Boolean).length / 230));
+};
+
+/** The sections a post's outline lists: its `##` headings, without an appendix or reference list. */
+export const outlineOf = <H extends { depth: number; text: string }>(headings: H[]) =>
+  headings.filter((h) => h.depth === 2 && !/^(?:Appendix|References)\b/.test(h.text));
 
 /** The seed a post's generated art is drawn with. */
 export const postArtSeed = (post: Post) => post.data.artSeed ?? post.id;

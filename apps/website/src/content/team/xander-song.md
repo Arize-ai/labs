@@ -8,4 +8,5 @@ links:
   linkedin: https://www.linkedin.com/in/xandersong/
 ---
 
-TODO: bio for Xander.
+Xander is part of the technical staff at Arize Labs, where the team shares
+open-source tools, evaluations, and research on AI agents.

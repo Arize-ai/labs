@@ -1,9 +1,9 @@
 // @ts-check
-import { defineConfig } from "astro/config";
+import { defineConfig, envField } from "astro/config";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import { satteri } from "@astrojs/markdown-satteri";
-import { defineMdastPlugin } from "satteri";
+import { defineHastPlugin, defineMdastPlugin } from "satteri";
 import pierreLight from "@pierre/theme/pierre-light";
 import pierreDark from "@pierre/theme/pierre-dark";
 
@@ -17,13 +17,13 @@ import llmsTxt from "./src/integrations/llms-txt.mjs";
 const shikiTheme = (theme) => /** @type {NonNullable<import("astro").ShikiConfig["theme"]>} */ (theme);
 
 /**
- * Where the site is served. On GitHub Pages the deploy workflow passes the
- * Pages site's origin and base path (from actions/configure-pages), so adding
- * a custom domain later needs no change here. Local builds default to the
- * project site, https://arize-ai.github.io/labs.
+ * Where the site is served. The deploy workflow passes the GitHub Pages
+ * site's origin and base path (from actions/configure-pages), so a change of
+ * the Pages custom domain needs no change here. Local builds default to the
+ * production site, https://labs.arize.com.
  */
-const SITE = process.env.SITE_ORIGIN || "https://arize-ai.github.io";
-const BASE = (process.env.SITE_BASE_PATH ?? "/labs") || "/";
+const SITE = process.env.SITE_ORIGIN || "https://labs.arize.com";
+const BASE = process.env.SITE_BASE_PATH || "/";
 
 /**
  * Markdown and MDX links are written root-relative (`/blog/a-post`); prefix
@@ -41,6 +41,21 @@ const baseLinks = defineMdastPlugin({
   },
   image(node, ctx) {
     if (isRootRelative(node.url)) ctx.setField(node, "url", BASE_PREFIX + node.url);
+  },
+});
+
+/**
+ * Each Markdown table sits in a scroll box (`.table-scroll`, see global.css),
+ * so the table itself can keep the column's width and a wide one scrolls
+ * rather than pushing the page sideways.
+ */
+const tableScroll = defineHastPlugin({
+  name: "table-scroll",
+  element: {
+    filter: ["table"],
+    visit(node, ctx) {
+      ctx.wrapNode(node, { type: "element", tagName: "div", properties: { className: ["table-scroll"] }, children: [] });
+    },
   },
 });
 
@@ -74,8 +89,19 @@ export default defineConfig({
   // the light colors inline and the dark ones as --shiki-dark variables;
   // global.css switches to them with the site's theme.
   markdown: {
-    processor: satteri({ mdastPlugins: [baseLinks] }),
+    processor: satteri({ mdastPlugins: [baseLinks], hastPlugins: [tableScroll] }),
     shikiConfig: { themes: { light: shikiTheme(pierreLight), dark: shikiTheme(pierreDark) } },
   },
   redirects: {},
+  // SITE_NOINDEX=true marks every page noindex. Pull request previews set it
+  // (see .github/workflows/preview-website.yml), since they are served
+  // publicly next to the production site.
+  env: {
+    schema: {
+      SITE_NOINDEX: envField.boolean({ context: "server", access: "public", default: false }),
+      // SITE_DRAFTS=true builds draft posts too. Pull request previews set it,
+      // so a draft can be reviewed before it is published.
+      SITE_DRAFTS: envField.boolean({ context: "server", access: "public", default: false }),
+    },
+  },
 });

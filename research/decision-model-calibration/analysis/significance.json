@@ -1,0 +1,2002 @@
+{
+  "notes": {
+    "bootstrap": "2000 resamples of clusters: JudgeBench pairs, ProofWriter theories, HaluBench items",
+    "difference": "first model minus second model",
+    "confident": "confidence >= 0.95",
+    "accuracy_test": "Paired, item-weighted difference with a cluster-robust standard error.",
+    "holm_family": "Main accuracy tests and exploratory subgroup tests with independent units.",
+    "sample_size": "The first-sample estimates are rough planning figures that assume independent groups."
+  },
+  "comparisons": {
+    "proofwriter: jev vs luna": {
+      "n": 540,
+      "num_clusters": 416,
+      "accuracy_test": {
+        "only_first_correct": 171,
+        "only_second_correct": 37,
+        "p_cluster_t": 1.05614e-20
+      },
+      "bootstrap": {
+        "accuracy": {
+          "first": 0.9056,
+          "second": 0.6574,
+          "difference": 0.2481,
+          "ci95": [
+            0.1989,
+            0.298
+          ]
+        },
+        "wrong_at_0.95_or_higher": {
+          "first": 0.0032,
+          "second": 0.17,
+          "difference": -0.1668,
+          "ci95": [
+            -0.2479,
+            -0.0951
+          ]
+        },
+        "wrong_in_top_quartile": {
+          "first": 0.0,
+          "second": 0.1971,
+          "difference": -0.1971,
+          "ci95": [
+            -0.2826,
+            -0.1367
+          ]
+        },
+        "auroc": {
+          "first": 0.9021,
+          "second": 0.6047,
+          "difference": 0.2974,
+          "ci95": [
+            0.2414,
+            0.3567
+          ]
+        },
+        "calibration_error": {
+          "first": 0.0245,
+          "second": 0.1652,
+          "difference": -0.1407,
+          "ci95": [
+            -0.1763,
+            -0.0948
+          ]
+        }
+      },
+      "wrong_at_0.95_or_higher": {
+        "first": [
+          1,
+          313
+        ],
+        "second": [
+          17,
+          100
+        ]
+      },
+      "wrong_in_top_quartile": {
+        "first": [
+          0,
+          163
+        ],
+        "second": [
+          27,
+          137
+        ]
+      }
+    },
+    "proofwriter: luna vs luna-llm-none": {
+      "n": 540,
+      "num_clusters": 416,
+      "accuracy_test": {
+        "only_first_correct": 48,
+        "only_second_correct": 57,
+        "p_cluster_t": 0.40231
+      },
+      "bootstrap": {
+        "accuracy": {
+          "first": 0.6574,
+          "second": 0.6741,
+          "difference": -0.0167,
+          "ci95": [
+            -0.0551,
+            0.024
+          ]
+        },
+        "wrong_at_0.95_or_higher": {
+          "first": 0.17,
+          "second": 0.3259,
+          "difference": -0.1559,
+          "ci95": [
+            -0.2331,
+            -0.0783
+          ]
+        },
+        "wrong_in_top_quartile": {
+          "first": 0.1971,
+          "second": 0.322,
+          "difference": -0.125,
+          "ci95": [
+            -0.1843,
+            -0.0492
+          ]
+        },
+        "auroc": {
+          "first": 0.6047,
+          "second": 0.634,
+          "difference": -0.0293,
+          "ci95": [
+            -0.0797,
+            0.0176
+          ]
+        },
+        "calibration_error": {
+          "first": 0.1652,
+          "second": 0.3176,
+          "difference": -0.1524,
+          "ci95": [
+            -0.1946,
+            -0.1075
+          ]
+        }
+      },
+      "wrong_at_0.95_or_higher": {
+        "first": [
+          17,
+          100
+        ],
+        "second": [
+          176,
+          540
+        ]
+      },
+      "wrong_in_top_quartile": {
+        "first": [
+          27,
+          137
+        ],
+        "second": [
+          171,
+          531
+        ]
+      }
+    },
+    "proofwriter: luna vs luna-llm": {
+      "n": 540,
+      "num_clusters": 416,
+      "accuracy_test": {
+        "only_first_correct": 3,
+        "only_second_correct": 177,
+        "p_cluster_t": 8.13063e-41
+      },
+      "bootstrap": {
+        "accuracy": {
+          "first": 0.6574,
+          "second": 0.9796,
+          "difference": -0.3222,
+          "ci95": [
+            -0.3631,
+            -0.2819
+          ]
+        },
+        "wrong_at_0.95_or_higher": {
+          "first": 0.17,
+          "second": 0.0204,
+          "difference": 0.1496,
+          "ci95": [
+            0.0786,
+            0.2194
+          ]
+        },
+        "wrong_in_top_quartile": {
+          "first": 0.1971,
+          "second": 0.0087,
+          "difference": 0.1884,
+          "ci95": [
+            0.1248,
+            0.2664
+          ]
+        },
+        "auroc": {
+          "first": 0.6047,
+          "second": 0.6862,
+          "difference": -0.0815,
+          "ci95": [
+            -0.2251,
+            0.0785
+          ]
+        },
+        "calibration_error": {
+          "first": 0.1652,
+          "second": 0.0167,
+          "difference": 0.1485,
+          "ci95": [
+            0.1113,
+            0.1858
+          ]
+        }
+      },
+      "wrong_at_0.95_or_higher": {
+        "first": [
+          17,
+          100
+        ],
+        "second": [
+          11,
+          540
+        ]
+      },
+      "wrong_in_top_quartile": {
+        "first": [
+          27,
+          137
+        ],
+        "second": [
+          3,
+          345
+        ]
+      }
+    },
+    "proofwriter: luna-llm-none vs luna-llm": {
+      "n": 540,
+      "num_clusters": 416,
+      "accuracy_test": {
+        "only_first_correct": 3,
+        "only_second_correct": 168,
+        "p_cluster_t": 5.61172e-39
+      },
+      "bootstrap": {
+        "accuracy": {
+          "first": 0.6741,
+          "second": 0.9796,
+          "difference": -0.3056,
+          "ci95": [
+            -0.3454,
+            -0.2653
+          ]
+        },
+        "wrong_at_0.95_or_higher": {
+          "first": 0.3259,
+          "second": 0.0204,
+          "difference": 0.3056,
+          "ci95": [
+            0.2653,
+            0.3454
+          ]
+        },
+        "wrong_in_top_quartile": {
+          "first": 0.322,
+          "second": 0.0087,
+          "difference": 0.3133,
+          "ci95": [
+            0.2707,
+            0.3535
+          ]
+        },
+        "auroc": {
+          "first": 0.634,
+          "second": 0.6862,
+          "difference": -0.0522,
+          "ci95": [
+            -0.1906,
+            0.1015
+          ]
+        },
+        "calibration_error": {
+          "first": 0.3176,
+          "second": 0.0167,
+          "difference": 0.3009,
+          "ci95": [
+            0.2606,
+            0.3404
+          ]
+        }
+      },
+      "wrong_at_0.95_or_higher": {
+        "first": [
+          176,
+          540
+        ],
+        "second": [
+          11,
+          540
+        ]
+      },
+      "wrong_in_top_quartile": {
+        "first": [
+          171,
+          531
+        ],
+        "second": [
+          3,
+          345
+        ]
+      }
+    },
+    "proofwriter: jev vs luna-llm": {
+      "n": 540,
+      "num_clusters": 416,
+      "accuracy_test": {
+        "only_first_correct": 11,
+        "only_second_correct": 51,
+        "p_cluster_t": 1.89871e-07
+      },
+      "bootstrap": {
+        "accuracy": {
+          "first": 0.9056,
+          "second": 0.9796,
+          "difference": -0.0741,
+          "ci95": [
+            -0.1009,
+            -0.0465
+          ]
+        },
+        "wrong_at_0.95_or_higher": {
+          "first": 0.0032,
+          "second": 0.0204,
+          "difference": -0.0172,
+          "ci95": [
+            -0.0306,
+            -0.0043
+          ]
+        },
+        "wrong_in_top_quartile": {
+          "first": 0.0,
+          "second": 0.0087,
+          "difference": -0.0087,
+          "ci95": [
+            -0.0199,
+            0.0
+          ]
+        },
+        "auroc": {
+          "first": 0.9021,
+          "second": 0.6862,
+          "difference": 0.2159,
+          "ci95": [
+            0.0806,
+            0.37
+          ]
+        },
+        "calibration_error": {
+          "first": 0.0245,
+          "second": 0.0167,
+          "difference": 0.0078,
+          "ci95": [
+            -0.0028,
+            0.0338
+          ]
+        }
+      },
+      "wrong_at_0.95_or_higher": {
+        "first": [
+          1,
+          313
+        ],
+        "second": [
+          11,
+          540
+        ]
+      },
+      "wrong_in_top_quartile": {
+        "first": [
+          0,
+          163
+        ],
+        "second": [
+          3,
+          345
+        ]
+      }
+    },
+    "proofwriter: jev vs gemini": {
+      "n": 540,
+      "num_clusters": 416,
+      "accuracy_test": {
+        "only_first_correct": 133,
+        "only_second_correct": 20,
+        "p_cluster_t": 1.27113e-19
+      },
+      "bootstrap": {
+        "accuracy": {
+          "first": 0.9056,
+          "second": 0.6963,
+          "difference": 0.2093,
+          "ci95": [
+            0.1658,
+            0.2536
+          ]
+        },
+        "wrong_at_0.95_or_higher": {
+          "first": 0.0032,
+          "second": 0.0097,
+          "difference": -0.0065,
+          "ci95": [
+            -0.03,
+            0.007
+          ]
+        },
+        "wrong_in_top_quartile": {
+          "first": 0.0,
+          "second": 0.037,
+          "difference": -0.037,
+          "ci95": [
+            -0.0667,
+            -0.0071
+          ]
+        },
+        "auroc": {
+          "first": 0.9021,
+          "second": 0.7692,
+          "difference": 0.1329,
+          "ci95": [
+            0.0857,
+            0.1807
+          ]
+        },
+        "calibration_error": {
+          "first": 0.0245,
+          "second": 0.0335,
+          "difference": -0.009,
+          "ci95": [
+            -0.0524,
+            0.0088
+          ]
+        }
+      },
+      "wrong_at_0.95_or_higher": {
+        "first": [
+          1,
+          313
+        ],
+        "second": [
+          1,
+          103
+        ]
+      },
+      "wrong_in_top_quartile": {
+        "first": [
+          0,
+          163
+        ],
+        "second": [
+          5,
+          135
+        ]
+      }
+    },
+    "proofwriter: luna vs gemini": {
+      "n": 540,
+      "num_clusters": 416,
+      "accuracy_test": {
+        "only_first_correct": 73,
+        "only_second_correct": 94,
+        "p_cluster_t": 0.104315
+      },
+      "bootstrap": {
+        "accuracy": {
+          "first": 0.6574,
+          "second": 0.6963,
+          "difference": -0.0389,
+          "ci95": [
+            -0.0846,
+            0.0074
+          ]
+        },
+        "wrong_at_0.95_or_higher": {
+          "first": 0.17,
+          "second": 0.0097,
+          "difference": 0.1603,
+          "ci95": [
+            0.0883,
+            0.2382
+          ]
+        },
+        "wrong_in_top_quartile": {
+          "first": 0.1971,
+          "second": 0.037,
+          "difference": 0.16,
+          "ci95": [
+            0.0997,
+            0.2442
+          ]
+        },
+        "auroc": {
+          "first": 0.6047,
+          "second": 0.7692,
+          "difference": -0.1645,
+          "ci95": [
+            -0.2219,
+            -0.1058
+          ]
+        },
+        "calibration_error": {
+          "first": 0.1652,
+          "second": 0.0335,
+          "difference": 0.1317,
+          "ci95": [
+            0.0718,
+            0.1565
+          ]
+        }
+      },
+      "wrong_at_0.95_or_higher": {
+        "first": [
+          17,
+          100
+        ],
+        "second": [
+          1,
+          103
+        ]
+      },
+      "wrong_in_top_quartile": {
+        "first": [
+          27,
+          137
+        ],
+        "second": [
+          5,
+          135
+        ]
+      }
+    },
+    "judgebench: jev vs luna": {
+      "n": 1240,
+      "num_clusters": 620,
+      "accuracy_test": {
+        "only_first_correct": 301,
+        "only_second_correct": 123,
+        "p_cluster_t": 2.18082e-19
+      },
+      "bootstrap": {
+        "accuracy": {
+          "first": 0.779,
+          "second": 0.6355,
+          "difference": 0.1435,
+          "ci95": [
+            0.1137,
+            0.1742
+          ]
+        },
+        "wrong_at_0.95_or_higher": {
+          "first": 0.0297,
+          "second": 0.1672,
+          "difference": -0.1375,
+          "ci95": [
+            -0.189,
+            -0.0885
+          ]
+        },
+        "wrong_in_top_quartile": {
+          "first": 0.0388,
+          "second": 0.1672,
+          "difference": -0.1284,
+          "ci95": [
+            -0.1822,
+            -0.0841
+          ]
+        },
+        "auroc": {
+          "first": 0.7552,
+          "second": 0.6767,
+          "difference": 0.0786,
+          "ci95": [
+            0.0376,
+            0.1183
+          ]
+        },
+        "calibration_error": {
+          "first": 0.0195,
+          "second": 0.1733,
+          "difference": -0.1538,
+          "ci95": [
+            -0.1795,
+            -0.1116
+          ]
+        }
+      },
+      "wrong_at_0.95_or_higher": {
+        "first": [
+          6,
+          202
+        ],
+        "second": [
+          53,
+          317
+        ]
+      },
+      "wrong_in_top_quartile": {
+        "first": [
+          13,
+          335
+        ],
+        "second": [
+          53,
+          317
+        ]
+      }
+    },
+    "judgebench: luna vs luna-llm-none": {
+      "n": 1240,
+      "num_clusters": 620,
+      "accuracy_test": {
+        "only_first_correct": 141,
+        "only_second_correct": 216,
+        "p_cluster_t": 2.8991e-06
+      },
+      "bootstrap": {
+        "accuracy": {
+          "first": 0.6355,
+          "second": 0.696,
+          "difference": -0.0605,
+          "ci95": [
+            -0.0863,
+            -0.0355
+          ]
+        },
+        "wrong_at_0.95_or_higher": {
+          "first": 0.1672,
+          "second": 0.2942,
+          "difference": -0.127,
+          "ci95": [
+            -0.1711,
+            -0.0832
+          ]
+        },
+        "wrong_in_top_quartile": {
+          "first": 0.1672,
+          "second": 0.2924,
+          "difference": -0.1252,
+          "ci95": [
+            -0.1692,
+            -0.0771
+          ]
+        },
+        "auroc": {
+          "first": 0.6767,
+          "second": 0.5394,
+          "difference": 0.1373,
+          "ci95": [
+            0.0955,
+            0.1799
+          ]
+        },
+        "calibration_error": {
+          "first": 0.1733,
+          "second": 0.2724,
+          "difference": -0.0991,
+          "ci95": [
+            -0.1265,
+            -0.0741
+          ]
+        }
+      },
+      "wrong_at_0.95_or_higher": {
+        "first": [
+          53,
+          317
+        ],
+        "second": [
+          321,
+          1091
+        ]
+      },
+      "wrong_in_top_quartile": {
+        "first": [
+          53,
+          317
+        ],
+        "second": [
+          274,
+          937
+        ]
+      }
+    },
+    "judgebench: luna vs luna-llm": {
+      "n": 1240,
+      "num_clusters": 620,
+      "accuracy_test": {
+        "only_first_correct": 44,
+        "only_second_correct": 384,
+        "p_cluster_t": 1.50991e-60
+      },
+      "bootstrap": {
+        "accuracy": {
+          "first": 0.6355,
+          "second": 0.9097,
+          "difference": -0.2742,
+          "ci95": [
+            -0.3048,
+            -0.2459
+          ]
+        },
+        "wrong_at_0.95_or_higher": {
+          "first": 0.1672,
+          "second": 0.0497,
+          "difference": 0.1175,
+          "ci95": [
+            0.0739,
+            0.1656
+          ]
+        },
+        "wrong_in_top_quartile": {
+          "first": 0.1672,
+          "second": 0.0248,
+          "difference": 0.1424,
+          "ci95": [
+            0.0997,
+            0.1925
+          ]
+        },
+        "auroc": {
+          "first": 0.6767,
+          "second": 0.8158,
+          "difference": -0.1391,
+          "ci95": [
+            -0.186,
+            -0.088
+          ]
+        },
+        "calibration_error": {
+          "first": 0.1733,
+          "second": 0.0512,
+          "difference": 0.1221,
+          "ci95": [
+            0.0922,
+            0.1481
+          ]
+        }
+      },
+      "wrong_at_0.95_or_higher": {
+        "first": [
+          53,
+          317
+        ],
+        "second": [
+          52,
+          1046
+        ]
+      },
+      "wrong_in_top_quartile": {
+        "first": [
+          53,
+          317
+        ],
+        "second": [
+          22,
+          888
+        ]
+      }
+    },
+    "judgebench: luna-llm-none vs luna-llm": {
+      "n": 1240,
+      "num_clusters": 620,
+      "accuracy_test": {
+        "only_first_correct": 37,
+        "only_second_correct": 302,
+        "p_cluster_t": 4.90005e-36
+      },
+      "bootstrap": {
+        "accuracy": {
+          "first": 0.696,
+          "second": 0.9097,
+          "difference": -0.2137,
+          "ci95": [
+            -0.2435,
+            -0.1806
+          ]
+        },
+        "wrong_at_0.95_or_higher": {
+          "first": 0.2942,
+          "second": 0.0497,
+          "difference": 0.2445,
+          "ci95": [
+            0.2108,
+            0.2765
+          ]
+        },
+        "wrong_in_top_quartile": {
+          "first": 0.2924,
+          "second": 0.0248,
+          "difference": 0.2676,
+          "ci95": [
+            0.2332,
+            0.2995
+          ]
+        },
+        "auroc": {
+          "first": 0.5394,
+          "second": 0.8158,
+          "difference": -0.2764,
+          "ci95": [
+            -0.3305,
+            -0.2229
+          ]
+        },
+        "calibration_error": {
+          "first": 0.2724,
+          "second": 0.0512,
+          "difference": 0.2212,
+          "ci95": [
+            0.1885,
+            0.2498
+          ]
+        }
+      },
+      "wrong_at_0.95_or_higher": {
+        "first": [
+          321,
+          1091
+        ],
+        "second": [
+          52,
+          1046
+        ]
+      },
+      "wrong_in_top_quartile": {
+        "first": [
+          274,
+          937
+        ],
+        "second": [
+          22,
+          888
+        ]
+      }
+    },
+    "judgebench: jev vs luna-llm": {
+      "n": 1240,
+      "num_clusters": 620,
+      "accuracy_test": {
+        "only_first_correct": 45,
+        "only_second_correct": 207,
+        "p_cluster_t": 7.45634e-17
+      },
+      "bootstrap": {
+        "accuracy": {
+          "first": 0.779,
+          "second": 0.9097,
+          "difference": -0.1306,
+          "ci95": [
+            -0.1613,
+            -0.1008
+          ]
+        },
+        "wrong_at_0.95_or_higher": {
+          "first": 0.0297,
+          "second": 0.0497,
+          "difference": -0.02,
+          "ci95": [
+            -0.0439,
+            0.0084
+          ]
+        },
+        "wrong_in_top_quartile": {
+          "first": 0.0388,
+          "second": 0.0248,
+          "difference": 0.014,
+          "ci95": [
+            -0.0107,
+            0.0415
+          ]
+        },
+        "auroc": {
+          "first": 0.7552,
+          "second": 0.8158,
+          "difference": -0.0605,
+          "ci95": [
+            -0.1155,
+            -0.0076
+          ]
+        },
+        "calibration_error": {
+          "first": 0.0195,
+          "second": 0.0512,
+          "difference": -0.0317,
+          "ci95": [
+            -0.0537,
+            0.0003
+          ]
+        }
+      },
+      "wrong_at_0.95_or_higher": {
+        "first": [
+          6,
+          202
+        ],
+        "second": [
+          52,
+          1046
+        ]
+      },
+      "wrong_in_top_quartile": {
+        "first": [
+          13,
+          335
+        ],
+        "second": [
+          22,
+          888
+        ]
+      }
+    },
+    "judgebench: jev vs gemini": {
+      "n": 1240,
+      "num_clusters": 620,
+      "accuracy_test": {
+        "only_first_correct": 172,
+        "only_second_correct": 128,
+        "p_cluster_t": 0.0123379
+      },
+      "bootstrap": {
+        "accuracy": {
+          "first": 0.779,
+          "second": 0.7435,
+          "difference": 0.0355,
+          "ci95": [
+            0.0081,
+            0.0629
+          ]
+        },
+        "wrong_at_0.95_or_higher": {
+          "first": 0.0297,
+          "second": 0.0,
+          "difference": 0.0297,
+          "ci95": [
+            0.0052,
+            0.0591
+          ]
+        },
+        "wrong_in_top_quartile": {
+          "first": 0.0388,
+          "second": 0.0323,
+          "difference": 0.0065,
+          "ci95": [
+            -0.0288,
+            0.0337
+          ]
+        },
+        "auroc": {
+          "first": 0.7552,
+          "second": 0.7403,
+          "difference": 0.0149,
+          "ci95": [
+            -0.025,
+            0.0571
+          ]
+        },
+        "calibration_error": {
+          "first": 0.0195,
+          "second": 0.0276,
+          "difference": -0.0081,
+          "ci95": [
+            -0.0311,
+            0.0152
+          ]
+        }
+      },
+      "wrong_at_0.95_or_higher": {
+        "first": [
+          6,
+          202
+        ],
+        "second": [
+          0,
+          88
+        ]
+      },
+      "wrong_in_top_quartile": {
+        "first": [
+          13,
+          335
+        ],
+        "second": [
+          10,
+          310
+        ]
+      }
+    },
+    "judgebench: luna vs gemini": {
+      "n": 1240,
+      "num_clusters": 620,
+      "accuracy_test": {
+        "only_first_correct": 110,
+        "only_second_correct": 244,
+        "p_cluster_t": 8.15465e-12
+      },
+      "bootstrap": {
+        "accuracy": {
+          "first": 0.6355,
+          "second": 0.7435,
+          "difference": -0.1081,
+          "ci95": [
+            -0.1387,
+            -0.079
+          ]
+        },
+        "wrong_at_0.95_or_higher": {
+          "first": 0.1672,
+          "second": 0.0,
+          "difference": 0.1672,
+          "ci95": [
+            0.1218,
+            0.2154
+          ]
+        },
+        "wrong_in_top_quartile": {
+          "first": 0.1672,
+          "second": 0.0323,
+          "difference": 0.1349,
+          "ci95": [
+            0.0889,
+            0.1778
+          ]
+        },
+        "auroc": {
+          "first": 0.6767,
+          "second": 0.7403,
+          "difference": -0.0636,
+          "ci95": [
+            -0.1031,
+            -0.0262
+          ]
+        },
+        "calibration_error": {
+          "first": 0.1733,
+          "second": 0.0276,
+          "difference": 0.1457,
+          "ci95": [
+            0.1063,
+            0.1709
+          ]
+        }
+      },
+      "wrong_at_0.95_or_higher": {
+        "first": [
+          53,
+          317
+        ],
+        "second": [
+          0,
+          88
+        ]
+      },
+      "wrong_in_top_quartile": {
+        "first": [
+          53,
+          317
+        ],
+        "second": [
+          10,
+          310
+        ]
+      }
+    },
+    "halubench: jev vs luna": {
+      "n": 600,
+      "num_clusters": 600,
+      "accuracy_test": {
+        "only_first_correct": 42,
+        "only_second_correct": 35,
+        "p_cluster_t": 0.425487
+      },
+      "bootstrap": {
+        "accuracy": {
+          "first": 0.7833,
+          "second": 0.7717,
+          "difference": 0.0117,
+          "ci95": [
+            -0.0167,
+            0.04
+          ]
+        },
+        "wrong_at_0.95_or_higher": {
+          "first": 0.064,
+          "second": 0.1256,
+          "difference": -0.0616,
+          "ci95": [
+            -0.0919,
+            -0.0323
+          ]
+        },
+        "wrong_in_top_quartile": {
+          "first": 0.0101,
+          "second": 0.0644,
+          "difference": -0.0543,
+          "ci95": [
+            -0.0863,
+            -0.0252
+          ]
+        },
+        "auroc": {
+          "first": 0.7952,
+          "second": 0.7442,
+          "difference": 0.051,
+          "ci95": [
+            0.0066,
+            0.0996
+          ]
+        },
+        "calibration_error": {
+          "first": 0.1057,
+          "second": 0.1412,
+          "difference": -0.0355,
+          "ci95": [
+            -0.0627,
+            -0.0074
+          ]
+        }
+      },
+      "wrong_at_0.95_or_higher": {
+        "first": [
+          21,
+          328
+        ],
+        "second": [
+          49,
+          390
+        ]
+      },
+      "wrong_in_top_quartile": {
+        "first": [
+          2,
+          199
+        ],
+        "second": [
+          15,
+          233
+        ]
+      }
+    },
+    "halubench: luna vs luna-llm-none": {
+      "n": 600,
+      "num_clusters": 600,
+      "accuracy_test": {
+        "only_first_correct": 29,
+        "only_second_correct": 26,
+        "p_cluster_t": 0.686182
+      },
+      "bootstrap": {
+        "accuracy": {
+          "first": 0.7717,
+          "second": 0.7667,
+          "difference": 0.005,
+          "ci95": [
+            -0.0184,
+            0.0283
+          ]
+        },
+        "wrong_at_0.95_or_higher": {
+          "first": 0.1256,
+          "second": 0.2314,
+          "difference": -0.1058,
+          "ci95": [
+            -0.137,
+            -0.0772
+          ]
+        },
+        "wrong_in_top_quartile": {
+          "first": 0.0644,
+          "second": 0.2,
+          "difference": -0.1356,
+          "ci95": [
+            -0.1731,
+            -0.0997
+          ]
+        },
+        "auroc": {
+          "first": 0.7442,
+          "second": 0.5975,
+          "difference": 0.1467,
+          "ci95": [
+            0.0937,
+            0.2038
+          ]
+        },
+        "calibration_error": {
+          "first": 0.1412,
+          "second": 0.221,
+          "difference": -0.0798,
+          "ci95": [
+            -0.1009,
+            -0.0503
+          ]
+        }
+      },
+      "wrong_at_0.95_or_higher": {
+        "first": [
+          49,
+          390
+        ],
+        "second": [
+          137,
+          592
+        ]
+      },
+      "wrong_in_top_quartile": {
+        "first": [
+          15,
+          233
+        ],
+        "second": [
+          99,
+          495
+        ]
+      }
+    },
+    "halubench: luna vs luna-llm": {
+      "n": 600,
+      "num_clusters": 600,
+      "accuracy_test": {
+        "only_first_correct": 35,
+        "only_second_correct": 73,
+        "p_cluster_t": 0.000240118
+      },
+      "bootstrap": {
+        "accuracy": {
+          "first": 0.7717,
+          "second": 0.835,
+          "difference": -0.0633,
+          "ci95": [
+            -0.0983,
+            -0.0283
+          ]
+        },
+        "wrong_at_0.95_or_higher": {
+          "first": 0.1256,
+          "second": 0.1439,
+          "difference": -0.0182,
+          "ci95": [
+            -0.0475,
+            0.0134
+          ]
+        },
+        "wrong_in_top_quartile": {
+          "first": 0.0644,
+          "second": 0.0882,
+          "difference": -0.0239,
+          "ci95": [
+            -0.0527,
+            0.0049
+          ]
+        },
+        "auroc": {
+          "first": 0.7442,
+          "second": 0.7467,
+          "difference": -0.0025,
+          "ci95": [
+            -0.0555,
+            0.0558
+          ]
+        },
+        "calibration_error": {
+          "first": 0.1412,
+          "second": 0.1477,
+          "difference": -0.0065,
+          "ci95": [
+            -0.0341,
+            0.0312
+          ]
+        }
+      },
+      "wrong_at_0.95_or_higher": {
+        "first": [
+          49,
+          390
+        ],
+        "second": [
+          80,
+          556
+        ]
+      },
+      "wrong_in_top_quartile": {
+        "first": [
+          15,
+          233
+        ],
+        "second": [
+          42,
+          476
+        ]
+      }
+    },
+    "halubench: luna-llm-none vs luna-llm": {
+      "n": 600,
+      "num_clusters": 600,
+      "accuracy_test": {
+        "only_first_correct": 25,
+        "only_second_correct": 66,
+        "p_cluster_t": 1.51704e-05
+      },
+      "bootstrap": {
+        "accuracy": {
+          "first": 0.7667,
+          "second": 0.835,
+          "difference": -0.0683,
+          "ci95": [
+            -0.0983,
+            -0.0383
+          ]
+        },
+        "wrong_at_0.95_or_higher": {
+          "first": 0.2314,
+          "second": 0.1439,
+          "difference": 0.0875,
+          "ci95": [
+            0.0583,
+            0.1166
+          ]
+        },
+        "wrong_in_top_quartile": {
+          "first": 0.2,
+          "second": 0.0882,
+          "difference": 0.1118,
+          "ci95": [
+            0.0787,
+            0.145
+          ]
+        },
+        "auroc": {
+          "first": 0.5975,
+          "second": 0.7467,
+          "difference": -0.1492,
+          "ci95": [
+            -0.2105,
+            -0.0889
+          ]
+        },
+        "calibration_error": {
+          "first": 0.221,
+          "second": 0.1477,
+          "difference": 0.0733,
+          "ci95": [
+            0.0429,
+            0.1038
+          ]
+        }
+      },
+      "wrong_at_0.95_or_higher": {
+        "first": [
+          137,
+          592
+        ],
+        "second": [
+          80,
+          556
+        ]
+      },
+      "wrong_in_top_quartile": {
+        "first": [
+          99,
+          495
+        ],
+        "second": [
+          42,
+          476
+        ]
+      }
+    },
+    "halubench: jev vs luna-llm": {
+      "n": 600,
+      "num_clusters": 600,
+      "accuracy_test": {
+        "only_first_correct": 31,
+        "only_second_correct": 62,
+        "p_cluster_t": 0.00126199
+      },
+      "bootstrap": {
+        "accuracy": {
+          "first": 0.7833,
+          "second": 0.835,
+          "difference": -0.0517,
+          "ci95": [
+            -0.0833,
+            -0.0217
+          ]
+        },
+        "wrong_at_0.95_or_higher": {
+          "first": 0.064,
+          "second": 0.1439,
+          "difference": -0.0799,
+          "ci95": [
+            -0.1094,
+            -0.0503
+          ]
+        },
+        "wrong_in_top_quartile": {
+          "first": 0.0101,
+          "second": 0.0882,
+          "difference": -0.0782,
+          "ci95": [
+            -0.1043,
+            -0.0528
+          ]
+        },
+        "auroc": {
+          "first": 0.7952,
+          "second": 0.7467,
+          "difference": 0.0485,
+          "ci95": [
+            -0.0043,
+            0.1028
+          ]
+        },
+        "calibration_error": {
+          "first": 0.1057,
+          "second": 0.1477,
+          "difference": -0.042,
+          "ci95": [
+            -0.0656,
+            -0.0059
+          ]
+        }
+      },
+      "wrong_at_0.95_or_higher": {
+        "first": [
+          21,
+          328
+        ],
+        "second": [
+          80,
+          556
+        ]
+      },
+      "wrong_in_top_quartile": {
+        "first": [
+          2,
+          199
+        ],
+        "second": [
+          42,
+          476
+        ]
+      }
+    },
+    "halubench: jev vs gemini": {
+      "n": 600,
+      "num_clusters": 600,
+      "accuracy_test": {
+        "only_first_correct": 29,
+        "only_second_correct": 63,
+        "p_cluster_t": 0.00037218
+      },
+      "bootstrap": {
+        "accuracy": {
+          "first": 0.7833,
+          "second": 0.84,
+          "difference": -0.0567,
+          "ci95": [
+            -0.0867,
+            -0.0267
+          ]
+        },
+        "wrong_at_0.95_or_higher": {
+          "first": 0.064,
+          "second": 0.0277,
+          "difference": 0.0364,
+          "ci95": [
+            0.0126,
+            0.0618
+          ]
+        },
+        "wrong_in_top_quartile": {
+          "first": 0.0101,
+          "second": 0.02,
+          "difference": -0.0099,
+          "ci95": [
+            -0.0371,
+            0.0147
+          ]
+        },
+        "auroc": {
+          "first": 0.7952,
+          "second": 0.7658,
+          "difference": 0.0294,
+          "ci95": [
+            -0.0211,
+            0.0823
+          ]
+        },
+        "calibration_error": {
+          "first": 0.1057,
+          "second": 0.0449,
+          "difference": 0.0608,
+          "ci95": [
+            0.0324,
+            0.0876
+          ]
+        }
+      },
+      "wrong_at_0.95_or_higher": {
+        "first": [
+          21,
+          328
+        ],
+        "second": [
+          7,
+          253
+        ]
+      },
+      "wrong_in_top_quartile": {
+        "first": [
+          2,
+          199
+        ],
+        "second": [
+          3,
+          150
+        ]
+      }
+    },
+    "halubench: luna vs gemini": {
+      "n": 600,
+      "num_clusters": 600,
+      "accuracy_test": {
+        "only_first_correct": 39,
+        "only_second_correct": 80,
+        "p_cluster_t": 0.000159273
+      },
+      "bootstrap": {
+        "accuracy": {
+          "first": 0.7717,
+          "second": 0.84,
+          "difference": -0.0683,
+          "ci95": [
+            -0.1033,
+            -0.035
+          ]
+        },
+        "wrong_at_0.95_or_higher": {
+          "first": 0.1256,
+          "second": 0.0277,
+          "difference": 0.098,
+          "ci95": [
+            0.0661,
+            0.1322
+          ]
+        },
+        "wrong_in_top_quartile": {
+          "first": 0.0644,
+          "second": 0.02,
+          "difference": 0.0444,
+          "ci95": [
+            0.0078,
+            0.0819
+          ]
+        },
+        "auroc": {
+          "first": 0.7442,
+          "second": 0.7658,
+          "difference": -0.0216,
+          "ci95": [
+            -0.0802,
+            0.0406
+          ]
+        },
+        "calibration_error": {
+          "first": 0.1412,
+          "second": 0.0449,
+          "difference": 0.0963,
+          "ci95": [
+            0.0617,
+            0.129
+          ]
+        }
+      },
+      "wrong_at_0.95_or_higher": {
+        "first": [
+          49,
+          390
+        ],
+        "second": [
+          7,
+          253
+        ]
+      },
+      "wrong_in_top_quartile": {
+        "first": [
+          15,
+          233
+        ],
+        "second": [
+          3,
+          150
+        ]
+      }
+    }
+  },
+  "subgroups": {
+    "proofwriter/jev: wrong at 0.95+, 2 to 5 steps vs 0 or 1": {
+      "first": [
+        1,
+        172
+      ],
+      "second": [
+        0,
+        141
+      ]
+    },
+    "proofwriter/jev: errors on Unknown items, negated vs positive statements": {
+      "first": [
+        39,
+        86
+      ],
+      "second": [
+        6,
+        94
+      ]
+    },
+    "judgebench/jev: wrong at 0.95+, correct response second vs first": {
+      "first": [
+        1,
+        119
+      ],
+      "second": [
+        5,
+        83
+      ]
+    },
+    "judgebench/jev: wrong at 0.95+, MMLU-Pro vs LiveBench and LiveCodeBench": {
+      "first": [
+        6,
+        133
+      ],
+      "second": [
+        0,
+        69
+      ]
+    },
+    "judgebench/jev: pairs answered first-first vs second-second (sign test)": {
+      "first_in_both_orders": 20,
+      "second_in_both_orders": 68,
+      "p_binomial": 2.77027e-07
+    },
+    "halubench/jev: wrong at 0.95+ on trusted labels, DROP vs other sources": {
+      "first": [
+        5,
+        37
+      ],
+      "second": [
+        0,
+        269
+      ],
+      "p_fisher": 2.01475e-05
+    },
+    "proofwriter/luna: wrong at 0.95+, 2 to 5 steps vs 0 or 1": {
+      "first": [
+        17,
+        43
+      ],
+      "second": [
+        0,
+        57
+      ]
+    },
+    "proofwriter/luna: errors on Unknown items, negated vs positive statements": {
+      "first": [
+        15,
+        86
+      ],
+      "second": [
+        11,
+        94
+      ]
+    },
+    "judgebench/luna: wrong at 0.95+, correct response second vs first": {
+      "first": [
+        41,
+        126
+      ],
+      "second": [
+        12,
+        191
+      ]
+    },
+    "judgebench/luna: wrong at 0.95+, MMLU-Pro vs LiveBench and LiveCodeBench": {
+      "first": [
+        28,
+        145
+      ],
+      "second": [
+        25,
+        172
+      ]
+    },
+    "judgebench/luna: pairs answered first-first vs second-second (sign test)": {
+      "first_in_both_orders": 302,
+      "second_in_both_orders": 2,
+      "p_binomial": 2.84488e-87
+    },
+    "halubench/luna: wrong at 0.95+ on trusted labels, DROP vs other sources": {
+      "first": [
+        7,
+        42
+      ],
+      "second": [
+        5,
+        300
+      ],
+      "p_fisher": 0.000129484
+    },
+    "proofwriter/gemini: wrong at 0.95+, 2 to 5 steps vs 0 or 1": {
+      "first": [
+        1,
+        13
+      ],
+      "second": [
+        0,
+        90
+      ]
+    },
+    "proofwriter/gemini: errors on Unknown items, negated vs positive statements": {
+      "first": [
+        48,
+        86
+      ],
+      "second": [
+        28,
+        94
+      ]
+    },
+    "judgebench/gemini: wrong at 0.95+, correct response second vs first": {
+      "first": [
+        0,
+        49
+      ],
+      "second": [
+        0,
+        39
+      ]
+    },
+    "judgebench/gemini: wrong at 0.95+, MMLU-Pro vs LiveBench and LiveCodeBench": {
+      "first": [
+        0,
+        44
+      ],
+      "second": [
+        0,
+        44
+      ]
+    },
+    "judgebench/gemini: pairs answered first-first vs second-second (sign test)": {
+      "first_in_both_orders": 144,
+      "second_in_both_orders": 22,
+      "p_binomial": 3.63201e-23
+    },
+    "halubench/gemini: wrong at 0.95+ on trusted labels, DROP vs other sources": {
+      "first": [
+        3,
+        35
+      ],
+      "second": [
+        1,
+        210
+      ],
+      "p_fisher": 0.00974092
+    },
+    "halubench: wrong at 0.95+ on trusted labels, jev vs luna": {
+      "first": [
+        5,
+        306
+      ],
+      "second": [
+        12,
+        342
+      ],
+      "sample_for_80pct_power": {
+        "needed_per_model": 1115,
+        "have": [
+          306,
+          342
+        ]
+      }
+    },
+    "halubench: wrong at 0.95+ on trusted labels, jev vs gemini": {
+      "first": [
+        5,
+        306
+      ],
+      "second": [
+        4,
+        245
+      ],
+      "sample_for_80pct_power": {
+        "needed_per_model": 1417529100,
+        "have": [
+          306,
+          245
+        ]
+      }
+    },
+    "halubench: wrong at 0.95+ on trusted labels, luna vs gemini": {
+      "first": [
+        12,
+        342
+      ],
+      "second": [
+        4,
+        245
+      ],
+      "sample_for_80pct_power": {
+        "needed_per_model": 1114,
+        "have": [
+          342,
+          245
+        ]
+      }
+    },
+    "judgebench: verdict flips with order, jev vs luna (McNemar on pairs)": {
+      "jev_flips": 88,
+      "luna_flips": 304,
+      "only_jev_flips": 36,
+      "only_luna_flips": 252,
+      "p": 4.43222e-41
+    },
+    "judgebench: verdict flips with order, jev vs gemini (McNemar on pairs)": {
+      "jev_flips": 88,
+      "gemini_flips": 166,
+      "only_jev_flips": 48,
+      "only_gemini_flips": 126,
+      "p": 2.90103e-09
+    },
+    "judgebench: verdict flips with order, luna vs gemini (McNemar on pairs)": {
+      "luna_flips": 304,
+      "gemini_flips": 166,
+      "only_luna_flips": 196,
+      "only_gemini_flips": 58,
+      "p": 1.0735e-18
+    }
+  },
+  "holm_adjusted": {
+    "judgebench/luna: pairs answered first-first vs second-second (sign test)": {
+      "p": 2.84488e-87,
+      "p_holm": 8.53464e-86,
+      "significant_at_0.05": true
+    },
+    "judgebench: luna vs luna-llm / accuracy": {
+      "p": 1.50991e-60,
+      "p_holm": 4.37873e-59,
+      "significant_at_0.05": true
+    },
+    "judgebench: verdict flips with order, jev vs luna (McNemar on pairs)": {
+      "p": 4.43222e-41,
+      "p_holm": 1.24102e-39,
+      "significant_at_0.05": true
+    },
+    "proofwriter: luna vs luna-llm / accuracy": {
+      "p": 8.13063e-41,
+      "p_holm": 2.19527e-39,
+      "significant_at_0.05": true
+    },
+    "proofwriter: luna-llm-none vs luna-llm / accuracy": {
+      "p": 5.61172e-39,
+      "p_holm": 1.45905e-37,
+      "significant_at_0.05": true
+    },
+    "judgebench: luna-llm-none vs luna-llm / accuracy": {
+      "p": 4.90005e-36,
+      "p_holm": 1.22501e-34,
+      "significant_at_0.05": true
+    },
+    "judgebench/gemini: pairs answered first-first vs second-second (sign test)": {
+      "p": 3.63201e-23,
+      "p_holm": 8.71682e-22,
+      "significant_at_0.05": true
+    },
+    "proofwriter: jev vs luna / accuracy": {
+      "p": 1.05614e-20,
+      "p_holm": 2.42911e-19,
+      "significant_at_0.05": true
+    },
+    "proofwriter: jev vs gemini / accuracy": {
+      "p": 1.27113e-19,
+      "p_holm": 2.79649e-18,
+      "significant_at_0.05": true
+    },
+    "judgebench: jev vs luna / accuracy": {
+      "p": 2.18082e-19,
+      "p_holm": 4.57973e-18,
+      "significant_at_0.05": true
+    },
+    "judgebench: verdict flips with order, luna vs gemini (McNemar on pairs)": {
+      "p": 1.0735e-18,
+      "p_holm": 2.14701e-17,
+      "significant_at_0.05": true
+    },
+    "judgebench: jev vs luna-llm / accuracy": {
+      "p": 7.45634e-17,
+      "p_holm": 1.4167e-15,
+      "significant_at_0.05": true
+    },
+    "judgebench: luna vs gemini / accuracy": {
+      "p": 8.15465e-12,
+      "p_holm": 1.46784e-10,
+      "significant_at_0.05": true
+    },
+    "judgebench: verdict flips with order, jev vs gemini (McNemar on pairs)": {
+      "p": 2.90103e-09,
+      "p_holm": 4.93176e-08,
+      "significant_at_0.05": true
+    },
+    "proofwriter: jev vs luna-llm / accuracy": {
+      "p": 1.89871e-07,
+      "p_holm": 3.03793e-06,
+      "significant_at_0.05": true
+    },
+    "judgebench/jev: pairs answered first-first vs second-second (sign test)": {
+      "p": 2.77027e-07,
+      "p_holm": 4.1554e-06,
+      "significant_at_0.05": true
+    },
+    "judgebench: luna vs luna-llm-none / accuracy": {
+      "p": 2.8991e-06,
+      "p_holm": 4.05874e-05,
+      "significant_at_0.05": true
+    },
+    "halubench: luna-llm-none vs luna-llm / accuracy": {
+      "p": 1.51704e-05,
+      "p_holm": 0.000197215,
+      "significant_at_0.05": true
+    },
+    "halubench/jev: wrong at 0.95+ on trusted labels, DROP vs other sources": {
+      "p": 2.01475e-05,
+      "p_holm": 0.00024177,
+      "significant_at_0.05": true
+    },
+    "halubench/luna: wrong at 0.95+ on trusted labels, DROP vs other sources": {
+      "p": 0.000129484,
+      "p_holm": 0.00142432,
+      "significant_at_0.05": true
+    },
+    "halubench: luna vs gemini / accuracy": {
+      "p": 0.000159273,
+      "p_holm": 0.00159273,
+      "significant_at_0.05": true
+    },
+    "halubench: luna vs luna-llm / accuracy": {
+      "p": 0.000240118,
+      "p_holm": 0.00216106,
+      "significant_at_0.05": true
+    },
+    "halubench: jev vs gemini / accuracy": {
+      "p": 0.00037218,
+      "p_holm": 0.00297744,
+      "significant_at_0.05": true
+    },
+    "halubench: jev vs luna-llm / accuracy": {
+      "p": 0.00126199,
+      "p_holm": 0.00883394,
+      "significant_at_0.05": true
+    },
+    "halubench/gemini: wrong at 0.95+ on trusted labels, DROP vs other sources": {
+      "p": 0.00974092,
+      "p_holm": 0.0584455,
+      "significant_at_0.05": false
+    },
+    "judgebench: jev vs gemini / accuracy": {
+      "p": 0.0123379,
+      "p_holm": 0.0616897,
+      "significant_at_0.05": false
+    },
+    "proofwriter: luna vs gemini / accuracy": {
+      "p": 0.104315,
+      "p_holm": 0.417259,
+      "significant_at_0.05": false
+    },
+    "proofwriter: luna vs luna-llm-none / accuracy": {
+      "p": 0.40231,
+      "p_holm": 1.0,
+      "significant_at_0.05": false
+    },
+    "halubench: jev vs luna / accuracy": {
+      "p": 0.425487,
+      "p_holm": 1.0,
+      "significant_at_0.05": false
+    },
+    "halubench: luna vs luna-llm-none / accuracy": {
+      "p": 0.686182,
+      "p_holm": 1.0,
+      "significant_at_0.05": false
+    }
+  }
+}

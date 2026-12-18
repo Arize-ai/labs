@@ -86,6 +86,17 @@ block in the reading column, with the image or video under it.
 To compare the three on any post, run `astro dev` and open
 `/dev/post-headers`.
 
+**Outline.** A long post can open with an outline,
+[`PostOutline`](./src/components/PostOutline.astro): set `outline: true` in
+its frontmatter. Under the title block, between two rules, "In this post"
+and the post's `##` headings as numbered links, without an Appendix or
+References section. With `header: below`, the art sits beside the list
+rather than above it, fading in with no frame; the list is as wide as its
+longest line (up to a cap), and list and art are centred together in the
+content column, never narrower than the reading column. With any other
+header the post gets the list alone, in two columns; under 900px every post
+gets the list alone, in one column.
+
 ## Long-form content (`.prose`)
 
 Post bodies, the mission page and bios use `.prose`, styled in
@@ -169,6 +180,11 @@ which is drawn 1032 units across so one diagram unit is one pixel. Under
 820px a diagram stops shrinking and scrolls sideways inside its frame, like a
 table, rather than shrinking its text below about 10px.
 
+**Height.** A figure fits on a laptop screen without scrolling: header, frame
+and caption together stay under about 700px at 1440px wide. A chart that
+runs taller gets tighter rows, one shared axis rather than one per panel, or
+plots that are wider than they are tall.
+
 **Encoding.** The same meaning gets the same mark in every figure:
 
 | Mark | Means |
@@ -198,6 +214,10 @@ Give anything a scene will change a `k` (it becomes `data-key`).
 `ColumnChart`, and `VariantControl` to switch between `[data-variant]`
 panels. They reflow at any width, take `tip` text for the hover and focus
 tooltip, and grow in when they scroll into view.
+A hand-built figure whose rows or cells take a tooltip gets its highlight from
+the `fig-hover` class: it extends `--hover-bleed` (8px) past the element's
+sides so text at the edges doesn't touch the ends of the highlight, without
+moving anything.
 
 **Motion.** An animated figure's markup is its finished state, which is what
 readers see without JavaScript, with reduced motion, and when the animation
@@ -221,6 +241,7 @@ Checklist for a new figure:
 - [ ] Only the encodings above; tokens for every colour.
 - [ ] Checked at 1440px and 390px, light and dark, with motion and with
       reduced motion.
+- [ ] At 1440px wide, all of it is on screen at once, caption included.
 
 ## Full screen
 
@@ -238,15 +259,26 @@ when there's more than one item, a counter (`03 / 12`), previous and next
 buttons and a strip of thumbnails, the current one ruled in accent.
 Images open at the largest file in their `srcset`, never past their own
 size. Figures are moved into the viewer live and back on close, so
-animations keep playing and tooltips and variant controls keep working;
-diagrams fit the screen there rather than scrolling sideways.
+animations keep playing and tooltips and variant controls keep working.
+A figure keeps its layout there and is scaled as a whole, up to 1.5 times,
+so all of it is on screen without scrolling and nothing in it is squeezed;
+the viewer tries a few widths and keeps the one that shows it largest, so a
+figure can lay out differently with more room (a container query). Only a
+figure that would have to shrink below 0.6 times, such as a long chart on a
+phone, stays at the page's size and scrolls.
 
 **Browsing.** Everything on a page is one sequence, in reading order.
 Arrow keys, Page Up and Down, Home and End move through it, as do sideways
 swipes on touch screens and trackpads. Esc, the close button or a click on
 the ground closes it, and the page lands on the item last viewed. Focus
 stays in the viewer while it's open and goes back to the item's button.
-With reduced motion, items fade rather than fly and slide.
+Opening and closing follow the figure frame when the layouts match. When
+a chart reflows or a phone shows an overview of a wide diagram, the two
+layouts crossfade. With reduced motion, all transitions use opacity alone.
+
+**Previews.** The thumbnail strip shows diagrams in their finished state
+and charts with the selected variant, scaled down from reading width.
+Previews are inert so only the live figure responds to input.
 
 **Primitives.** For anything the viewer doesn't pick up on its own:
 

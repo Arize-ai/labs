@@ -15,7 +15,7 @@ import { site } from "../site.config";
 
 interface Link {
   title: string;
-  /** The page's route, with the base path: `/labs/mission`. */
+  /** The page's route, with the base path: `/mission`. */
   route: string;
   notes?: string;
   /** The link is to the page itself (a feed), not to a markdown copy. */
@@ -57,6 +57,7 @@ async function getSections(): Promise<Section[]> {
     {
       title: "Optional",
       links: [
+        { title: "Careers", route: withBase("/careers"), notes: "Open roles at Arize Labs, with links to apply on Arize's job board" },
         { title: "Credits", route: withBase("/credits"), notes: "Photography and typefaces this site uses, and their licences" },
         { title: "Blog feed", route: withBase("/rss.xml"), notes: "RSS, every post newest first", raw: true },
       ],

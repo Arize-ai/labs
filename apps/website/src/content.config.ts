@@ -2,6 +2,8 @@ import { defineCollection, reference } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { ART_NAMES } from "./components/art/cover-art";
+import { careers } from "./careers.config";
+import { greenhouseLoader, jobSchema } from "./lib/greenhouse";
 
 const team = defineCollection({
   loader: glob({ pattern: "**/*.{md,yaml}", base: "./src/content/team" }),
@@ -79,6 +81,12 @@ const posts = defineCollection({
        * - `text`: a plain title block and no art; the social card keeps it.
        */
       header: z.enum(["beside", "below", "text"]).default("beside"),
+      /**
+       * Opens the post with an outline: its sections as a list of links under
+       * the title block. With `header: below`, the art sits beside the list
+       * instead of above it.
+       */
+      outline: z.boolean().default(false),
       draft: z.boolean().default(false),
     }),
 });
@@ -92,4 +100,10 @@ const pages = defineCollection({
   }),
 });
 
-export const collections = { team, posts, pages };
+/** The curated Labs roles (src/careers.config.ts), as Greenhouse lists them at build time. */
+const jobs = defineCollection({
+  loader: greenhouseLoader({ board: careers.board, roles: careers.roles }),
+  schema: jobSchema,
+});
+
+export const collections = { team, posts, pages, jobs };
