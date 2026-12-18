@@ -1,13 +1,17 @@
 import { getCollection, type CollectionEntry } from "astro:content";
+import { SITE_DRAFTS } from "astro:env/server";
 import { withBase } from "./url";
 
 export type Post = CollectionEntry<"posts">;
 export type Member = CollectionEntry<"team">;
 export type Job = CollectionEntry<"jobs">;
 
-/** Published posts, newest first. Drafts show in `astro dev` only. */
+/** Whether draft posts are built: in `astro dev`, and where SITE_DRAFTS is set (pull request previews). */
+const showDrafts = import.meta.env.DEV || SITE_DRAFTS;
+
+/** Published posts, newest first. Drafts are left out of the production site. */
 export async function getPosts(filter: (post: Post) => boolean = () => true): Promise<Post[]> {
-  const posts = await getCollection("posts", (post) => (import.meta.env.PROD ? !post.data.draft : true) && filter(post));
+  const posts = await getCollection("posts", (post) => (showDrafts || !post.data.draft) && filter(post));
   return posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 }
 
