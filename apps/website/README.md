@@ -58,6 +58,8 @@ summary links the preview too.
 - Previews live in the `pr-preview/` folder of the `gh-pages` branch. The
   production deploy leaves that folder alone.
 - Closing the pull request deletes its preview.
+- A preview includes posts marked `draft: true` (`SITE_DRAFTS=true`), which
+  the production site leaves out. Anyone with the preview's URL can read them.
 - Every page in a preview is marked `noindex` (`SITE_NOINDEX=true`), so search
   engines don't list it.
 - Pull requests from forks get no preview, because GitHub gives their

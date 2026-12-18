@@ -99,6 +99,9 @@ export default defineConfig({
   env: {
     schema: {
       SITE_NOINDEX: envField.boolean({ context: "server", access: "public", default: false }),
+      // SITE_DRAFTS=true builds draft posts too. Pull request previews set it,
+      // so a draft can be reviewed before it is published.
+      SITE_DRAFTS: envField.boolean({ context: "server", access: "public", default: false }),
     },
   },
 });

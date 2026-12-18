@@ -65,13 +65,15 @@ jobs:
         run: pnpm install --frozen-lockfile
       # Type-checks (astro check), then builds to apps/website/dist under the
       # preview's base path. Every page is marked noindex, so search engines
-      # don't list previews.
+      # don't list previews. Draft posts are built too.
       - if: github.event.action != 'closed'
         run: pnpm --filter website build
         env:
           SITE_ORIGIN: ${{ steps.pages.outputs.origin }}
           SITE_BASE_PATH: ${{ steps.preview.outputs.base_path }}
           SITE_NOINDEX: "true"
+          # Build draft posts too, so a pull request can show one for review.
+          SITE_DRAFTS: "true"
 
       # Deploys on opened, reopened and synchronize; removes on closed. It
       # waits until Pages serves the change, then posts or updates one sticky
