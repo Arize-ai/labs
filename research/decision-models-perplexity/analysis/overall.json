@@ -1,0 +1,38 @@
+{
+  "DecisionBench": {
+    "questions": 22297,
+    "n_options": {
+      "min": 2,
+      "max": 255
+    },
+    "blind_guess": 7.419,
+    "perplexity": {
+      "gemini-decision-1": 1.647,
+      "jev-1.14.0": 1.71,
+      "gpt-6-luna": 1.911
+    },
+    "models": [
+      "gemini-decision-1",
+      "jev-1.14.0",
+      "gpt-6-luna"
+    ]
+  },
+  "HaluBench": {
+    "questions": 14900,
+    "n_options": {
+      "min": 2,
+      "max": 2
+    },
+    "blind_guess": 2.0,
+    "perplexity": {
+      "gemini-decision-1": 1.361,
+      "jev-1.14.0": 1.51,
+      "gpt-6-luna": 1.499
+    },
+    "models": [
+      "gemini-decision-1",
+      "jev-1.14.0",
+      "gpt-6-luna"
+    ]
+  }
+}

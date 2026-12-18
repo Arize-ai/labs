@@ -1,0 +1,113 @@
+---
+/**
+ * Two scatter panels, one per dataset: accuracy (x) against perplexity (y),
+ * a point per model, on shared axes so the datasets compare directly. Lower
+ * perplexity and higher accuracy are both better, so the best corner is the
+ * lower right. y starts at 1.00, a perfect perplexity.
+ */
+import comparison from "../../../../../../research/decision-models-perplexity/analysis/comparison.json";
+import overall from "../../../../../../research/decision-models-perplexity/analysis/overall.json";
+import Figure from "../../figure/Figure.astro";
+
+const models = [
+  { id: "gemini-decision-1", label: "Gemini", tone: "ring" },
+  { id: "jev-1.14.0", label: "Jev", tone: "ink" },
+  { id: "gpt-6-luna", label: "Luna", tone: "accent" },
+] as const;
+
+const datasets = [
+  { id: "DecisionBench", label: "DecisionBench" },
+  { id: "HaluBench", label: "HaluBench" },
+] as const;
+
+// Shared scales across both panels.
+const AX = { min: 80, max: 88, ticks: [80, 82, 84, 86, 88] };
+const AY = { min: 1, max: 2, ticks: [1, 1.25, 1.5, 1.75, 2] };
+
+const VB = { w: 320, h: 250 };
+const plot = { l: 48, r: 304, t: 22, b: 206 };
+const px = (a: number) => plot.l + ((a - AX.min) / (AX.max - AX.min)) * (plot.r - plot.l);
+const py = (p: number) => plot.b - ((p - AY.min) / (AY.max - AY.min)) * (plot.b - plot.t);
+
+const panels = datasets.map(({ id, label }) => {
+  const data = comparison[id];
+  return {
+    label,
+    questions: overall[id].questions,
+    points: models.map((m) => {
+      const d = data[m.id];
+      return {
+        ...m,
+        x: px(d.accuracy),
+        y: py(d.perplexity),
+        tip: `${m.label}, ${label}\nAccuracy ${d.accuracy}%\nPerplexity ${d.perplexity.toFixed(2)}`,
+      };
+    }),
+  };
+});
+---
+
+<Figure title="Accuracy against perplexity, by dataset">
+  <div class="ap">
+    {panels.map(({ label, questions, points }) => (
+      <section aria-label={`${label}, ${questions.toLocaleString("en-US")} questions`}>
+        <p class="eyebrow"><b>{label}</b>, {questions.toLocaleString("en-US")} questions</p>
+        <svg class="ap-svg" viewBox={`0 0 ${VB.w} ${VB.h}`} role="img"
+          aria-label={`${label}: accuracy against perplexity for three models.`}>
+          <line class="axis" x1={plot.l} y1={plot.t} x2={plot.l} y2={plot.b} />
+          <line class="axis" x1={plot.l} y1={plot.b} x2={plot.r} y2={plot.b} />
+          {AY.ticks.map((t) => (
+            <g>
+              {t > AY.min && <line class="grid" x1={plot.l} y1={py(t)} x2={plot.r} y2={py(t)} />}
+              <text class="tick" x={plot.l - 8} y={py(t)} text-anchor="end" dominant-baseline="middle">{t.toFixed(2)}</text>
+            </g>
+          ))}
+          {AX.ticks.map((t) => (
+            <text class="tick" x={px(t)} y={plot.b + 18} text-anchor="middle">{t}%</text>
+          ))}
+          {points.map((p) => (
+            <g tabindex="0" data-tip={p.tip} aria-label={p.tip.replaceAll("\n", ", ")}>
+              <circle class="dot" data-tone={p.tone} cx={p.x} cy={p.y} r="5.5" />
+            </g>
+          ))}
+          <text class="axis-title" x={(plot.l + plot.r) / 2} y={VB.h - 4} text-anchor="middle">Accuracy</text>
+          <text class="axis-title" x={13} y={(plot.t + plot.b) / 2} text-anchor="middle"
+            transform={`rotate(-90 13 ${(plot.t + plot.b) / 2})`}>Perplexity</text>
+        </svg>
+      </section>
+    ))}
+  </div>
+  <p class="ap-key">
+    {models.map((m) => <span><i data-tone={m.tone} aria-hidden="true"></i>{m.label}</span>)}
+  </p>
+  <Fragment slot="caption">
+    Each point is one model on one dataset: accuracy across, perplexity up, with 1.00 (a perfect score) at the
+    foot of the axis. Lower perplexity and higher accuracy are both better, so the lower right is the strong
+    corner. On HaluBench the models sit higher and to the right (easier, lower perplexity); Jev and Luna land
+    almost on top of each other, where DecisionBench separates all three. Both panels share the same axes.
+  </Fragment>
+</Figure>
+
+<style>
+  .ap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }
+  .ap .eyebrow { margin: 0 0 var(--space-3); }
+  .ap .eyebrow b { color: var(--fg); font-weight: 600; }
+  .ap-svg { width: 100%; height: auto; display: block; font-size: 13px; }
+  .ap-svg .axis { stroke: var(--fig-line-strong); stroke-width: 1; }
+  .ap-svg .grid { stroke: var(--fig-line); stroke-width: 1; }
+  .ap-svg .tick { fill: var(--dim); font-size: 11px; }
+  .ap-svg .axis-title { fill: var(--soft); font-size: 11px; letter-spacing: 0.02em; }
+  .ap-svg .dot { stroke-width: 1.5; }
+  .ap-svg .dot[data-tone="ring"] { fill: var(--fig-ground); stroke: var(--fig-line-strong); }
+  .ap-svg .dot[data-tone="ink"] { fill: var(--fg); stroke: none; }
+  .ap-svg .dot[data-tone="accent"] { fill: var(--accent); stroke: none; }
+  .ap-svg g[tabindex]:hover .dot, .ap-svg g[tabindex]:focus-visible .dot { stroke: var(--accent); stroke-width: 2.5; }
+  .ap-svg g[tabindex] { outline: none; }
+  .ap-key { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: var(--space-5) 0 0; font-size: 13px; color: var(--soft); }
+  .ap-key span { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .ap-key i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
+  .ap-key i[data-tone="ring"] { background: var(--fig-ground); box-shadow: inset 0 0 0 1.5px var(--fig-line-strong); }
+  .ap-key i[data-tone="ink"] { background: var(--fg); }
+  .ap-key i[data-tone="accent"] { background: var(--accent); }
+  @media (max-width: 560px) { .ap { grid-template-columns: minmax(0, 1fr); } }
+</style>

@@ -1,0 +1,125 @@
+---
+/**
+ * PROTOTYPE variant (PR #11 review): accuracy on x, perplexity on y.
+ * y starts at 1 (a perfect score), the meaningful floor for perplexity, so the
+ * vertical spread is distance above perfect. Lower is better.
+ */
+import comparison from "../../../../../../research/decision-models-perplexity/analysis/comparison.json";
+import Figure from "../../figure/Figure.astro";
+
+const models = [
+  { id: "gemini-decision-1", label: "Gemini", tone: "ring" },
+  { id: "jev-1.14.0", label: "Jev", tone: "ink" },
+  { id: "gpt-6-luna", label: "Luna", tone: "accent" },
+] as const;
+
+const data = comparison.DecisionBench;
+
+const VB = { w: 720, h: 380 };
+const plot = { l: 72, r: 548, t: 34, b: 300 };
+const X_MAX = 100; // accuracy %
+const Y_MIN = 1; // perfect perplexity
+const Y_MAX = 2;
+
+const px = (acc: number) => plot.l + (acc / X_MAX) * (plot.r - plot.l);
+const py = (p: number) => plot.b - ((p - Y_MIN) / (Y_MAX - Y_MIN)) * (plot.b - plot.t);
+
+const points = models.map((m) => {
+  const d = data[m.id];
+  return {
+    ...m,
+    acc: d.accuracy,
+    ppl: d.perplexity,
+    x: px(d.accuracy),
+    y: py(d.perplexity),
+    tip: `${m.label}\nAccuracy ${d.accuracy}%\nPerplexity ${d.perplexity.toFixed(2)}`,
+  };
+});
+
+const xTicks = [0, 25, 50, 75, 100];
+const yTicks = [1, 1.25, 1.5, 1.75, 2];
+
+const accs = points.map((p) => p.acc);
+const accLo = Math.min(...accs);
+const accHi = Math.max(...accs);
+const accSpread = (accHi - accLo).toFixed(1);
+
+const ppls = points.map((p) => p.ppl);
+const pLo = Math.min(...ppls);
+const pHi = Math.max(...ppls);
+const pctHigher = Math.round(((pHi - pLo) / pLo) * 100);
+const yHi = py(pHi);
+const yLoo = py(pLo);
+---
+
+<Figure title="Right about equally often, less sure very differently">
+  <svg class="avp" viewBox={`0 0 ${VB.w} ${VB.h}`} role="img"
+    aria-label={`Scatter of accuracy against perplexity on DecisionBench. The three models sit within ${accSpread} accuracy points of each other, but perplexity ranges from ${pLo.toFixed(2)} to ${pHi.toFixed(2)}, ${pctHigher}% higher.`}>
+    <line class="axis" x1={plot.l} y1={plot.t} x2={plot.l} y2={plot.b} />
+    <line class="axis" x1={plot.l} y1={plot.b} x2={plot.r} y2={plot.b} />
+
+    {yTicks.map((t) => (
+      <g>
+        {t > Y_MIN && <line class="grid" x1={plot.l} y1={py(t)} x2={plot.r} y2={py(t)} />}
+        <text class="tick" x={plot.l - 10} y={py(t)} text-anchor="end" dominant-baseline="middle">{t.toFixed(2)}</text>
+      </g>
+    ))}
+    <text class="floor" x={plot.l - 10} y={py(Y_MIN) - 8} text-anchor="end">1.00 = perfect</text>
+
+    {xTicks.map((t) => (
+      <text class="tick" x={px(t)} y={plot.b + 20} text-anchor="middle">{t}%</text>
+    ))}
+
+    <rect class="band" x={px(accLo) - 6} y={plot.t} width={px(accHi) - px(accLo) + 12} height={plot.b - plot.t} />
+    <text class="band-note" x={(px(accLo) + px(accHi)) / 2} y={plot.b + 38} text-anchor="middle">
+      accuracy: {accSpread} pt spread (a tie)
+    </text>
+
+    <line class="measure" x1={px(accLo) - 22} y1={yHi} x2={px(accLo) - 22} y2={yLoo} />
+    <line class="measure-cap" x1={px(accLo) - 28} y1={yHi} x2={px(accLo) - 16} y2={yHi} />
+    <line class="measure-cap" x1={px(accLo) - 28} y1={yLoo} x2={px(accLo) - 16} y2={yLoo} />
+    <text class="ratio" x={px(accLo) - 38} y={(yHi + yLoo) / 2} text-anchor="end" dominant-baseline="middle">+{pctHigher}%</text>
+    <text class="ratio-note" x={px(accLo) - 38} y={(yHi + yLoo) / 2 + 20} text-anchor="end" dominant-baseline="middle">more perplexity</text>
+
+    {points.map((p) => (
+      <g tabindex="0" data-tip={p.tip} aria-label={p.tip.replaceAll("\n", ", ")}>
+        <circle class="dot" data-tone={p.tone} cx={p.x} cy={p.y} r="7" />
+        <text class="dot-label" x={p.x + 16} y={p.y} dominant-baseline="middle">
+          <tspan class="dot-name">{p.label}</tspan>
+          <tspan class="dot-val" dx="6">ppl {p.ppl.toFixed(2)}</tspan>
+        </text>
+      </g>
+    ))}
+
+    <text class="axis-title" x={(plot.l + plot.r) / 2} y={VB.h - 6} text-anchor="middle">Accuracy</text>
+    <text class="axis-title" x={18} y={(plot.t + plot.b) / 2} text-anchor="middle"
+      transform={`rotate(-90 18 ${(plot.t + plot.b) / 2})`}>Perplexity (lower is better)</text>
+  </svg>
+  <Fragment slot="caption">
+    DecisionBench, 22,297 questions. Accuracy across, perplexity up, with 1.00 (a perfect score) as the floor.
+    The three models sit within {accSpread} accuracy points of each other, a tie, but the worst perplexity is
+    {pctHigher}% above the best. Perplexity separates the models that accuracy calls even.
+  </Fragment>
+</Figure>
+
+<style>
+  .avp { width: 100%; height: auto; display: block; font-size: 13px; }
+  .avp .axis { stroke: var(--fig-line-strong); stroke-width: 1; }
+  .avp .grid { stroke: var(--fig-line); stroke-width: 1; }
+  .avp .band { fill: var(--fig-zone); }
+  .avp .tick { fill: var(--dim); font-size: 12px; }
+  .avp .floor { fill: var(--soft); font-size: 10px; }
+  .avp .band-note { fill: var(--soft); font-size: 12px; }
+  .avp .axis-title { fill: var(--soft); font-size: 12px; letter-spacing: 0.02em; }
+  .avp .measure, .avp .measure-cap { stroke: var(--fig-line-strong); stroke-width: 1; }
+  .avp .ratio { fill: var(--fg); font-size: 20px; font-weight: 600; }
+  .avp .ratio-note { fill: var(--soft); font-size: 11px; }
+  .avp .dot { stroke-width: 1.5; }
+  .avp .dot[data-tone="ring"] { fill: var(--fig-ground); stroke: var(--fig-line-strong); }
+  .avp .dot[data-tone="ink"] { fill: var(--fg); stroke: none; }
+  .avp .dot[data-tone="accent"] { fill: var(--accent); stroke: none; }
+  .avp .dot-name { fill: var(--fg); font-weight: 600; }
+  .avp .dot-val { fill: var(--soft); font-size: 12px; }
+  .avp g[tabindex]:hover .dot, .avp g[tabindex]:focus-visible .dot { stroke: var(--accent); stroke-width: 2.5; }
+  .avp g[tabindex] { outline: none; }
+</style>
