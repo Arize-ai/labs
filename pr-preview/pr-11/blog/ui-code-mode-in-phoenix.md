@@ -2,9 +2,9 @@
 
 Replacing 58 UI tools with two tools and a sandbox in the browser tab.
 
-Sep 25, 2026 · By [Tony Powell](http://labs.arize.com/pr-preview/pr-11/team/tony-powell.md) · 20 min read
+Sep 25, 2026 · By [Tony Powell](https://labs.arize.com/pr-preview/pr-11/team/tony-powell.md) · 20 min read
 
-Mikyo already wrote up [why code mode matters](http://labs.arize.com/pr-preview/pr-11/blog/code-mode-why-your-agent-should-code.md): give an agent a sandbox and a code API instead of a long list of tools, and it stops paying a model turn for every step. This post is the companion piece. It was going to be a section of his, but there was too much to say, so it’s the story of one specific implementation: code mode strapped inside a web application that a person is using at the same time.
+Mikyo already wrote up [why code mode matters](https://labs.arize.com/pr-preview/pr-11/blog/code-mode-why-your-agent-should-code.md): give an agent a sandbox and a code API instead of a long list of tools, and it stops paying a model turn for every step. This post is the companion piece. It was going to be a section of his, but there was too much to say, so it’s the story of one specific implementation: code mode strapped inside a web application that a person is using at the same time.
 
 ## Why I think code mode is valuable
 
@@ -203,7 +203,7 @@ There’s a list of nearer-term things I already know I want.
 
 ## Cite this post
 
-> Powell, Tony. (Sep 2026). How we built UI code mode into Arize Phoenix. Arize Labs. http\://labs.arize.com/pr-preview/pr-11/blog/ui-code-mode-in-phoenix.
+> Powell, Tony. (Sep 2026). How we built UI code mode into Arize Phoenix. Arize Labs. https\://labs.arize.com/pr-preview/pr-11/blog/ui-code-mode-in-phoenix.
 
 Or in BibTeX:
 
@@ -214,8 +214,8 @@ Or in BibTeX:
   journal = {Arize Labs},
   year    = {2026},
   month   = {Sep},
-  url     = {http://labs.arize.com/pr-preview/pr-11/blog/ui-code-mode-in-phoenix}
+  url     = {https://labs.arize.com/pr-preview/pr-11/blog/ui-code-mode-in-phoenix}
 }
 ```
 
-Tags: [phoenix](http://labs.arize.com/pr-preview/pr-11/blog/tags/phoenix), [agents](http://labs.arize.com/pr-preview/pr-11/blog/tags/agents), [code-mode](http://labs.arize.com/pr-preview/pr-11/blog/tags/code-mode)
+Tags: [phoenix](https://labs.arize.com/pr-preview/pr-11/blog/tags/phoenix), [agents](https://labs.arize.com/pr-preview/pr-11/blog/tags/agents), [code-mode](https://labs.arize.com/pr-preview/pr-11/blog/tags/code-mode)

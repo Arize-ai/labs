@@ -2,7 +2,7 @@
 
 No single metric proves an LLM judge is trustworthy. How to measure human-human agreement, compare it to LLM-human agreement, and diagnose errors with precision, recall, and F1.
 
-Jul 22, 2026 · Updated Oct 7, 2026 · By [Elizabeth Hutton](http://labs.arize.com/pr-preview/pr-11/team/elizabeth-hutton.md) · 13 min read
+Jul 22, 2026 · Updated Oct 7, 2026 · By [Elizabeth Hutton](https://labs.arize.com/pr-preview/pr-11/team/elizabeth-hutton.md) · 13 min read
 
 LLM judges make it possible to evaluate large datasets quickly, but before relying on one, you need to know how closely its judgments match those of human experts.
 
@@ -377,7 +377,7 @@ None of these metrics, by itself, proves that the rubric measures the right thin
 
 ## Cite this post
 
-> Hutton, Elizabeth. (Jul 2026). How to measure human-LLM judge alignment. Arize Labs. http\://labs.arize.com/pr-preview/pr-11/blog/measuring-human-llm-judge-alignment.
+> Hutton, Elizabeth. (Jul 2026). How to measure human-LLM judge alignment. Arize Labs. https\://labs.arize.com/pr-preview/pr-11/blog/measuring-human-llm-judge-alignment.
 
 Or in BibTeX:
 
@@ -388,8 +388,8 @@ Or in BibTeX:
   journal = {Arize Labs},
   year    = {2026},
   month   = {Jul},
-  url     = {http://labs.arize.com/pr-preview/pr-11/blog/measuring-human-llm-judge-alignment}
+  url     = {https://labs.arize.com/pr-preview/pr-11/blog/measuring-human-llm-judge-alignment}
 }
 ```
 
-Tags: [evals](http://labs.arize.com/pr-preview/pr-11/blog/tags/evals), [llm-as-a-judge](http://labs.arize.com/pr-preview/pr-11/blog/tags/llm-as-a-judge), [annotation](http://labs.arize.com/pr-preview/pr-11/blog/tags/annotation)
+Tags: [evals](https://labs.arize.com/pr-preview/pr-11/blog/tags/evals), [llm-as-a-judge](https://labs.arize.com/pr-preview/pr-11/blog/tags/llm-as-a-judge), [annotation](https://labs.arize.com/pr-preview/pr-11/blog/tags/annotation)

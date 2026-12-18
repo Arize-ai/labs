@@ -2,7 +2,7 @@
 
 Benchmarking AI agents, MCP servers, skills, and CLIs in reproducible Harbor sandboxes, then inspecting the traces and annotations in Phoenix.
 
-Oct 5, 2026 · Updated Oct 15, 2026 · By [Elizabeth Hutton](http://labs.arize.com/pr-preview/pr-11/team/elizabeth-hutton.md) · 3 min read
+Oct 5, 2026 · Updated Oct 15, 2026 · By [Elizabeth Hutton](https://labs.arize.com/pr-preview/pr-11/team/elizabeth-hutton.md) · 3 min read
 
 ## Why is agent benchmarking so hard?
 
@@ -32,7 +32,7 @@ With Harbor, we can reuse the same tasks to test PXI, our MCP server, and the [P
 
 The Phoenix plugin records Harbor tasks as [versioned datasets](https://arize.com/docs/phoenix/datasets-and-experiments/overview-datasets), each agent configuration as an experiment, and verifier rewards as Phoenix annotations. It also turns Harbor’s recorded trajectory into Phoenix traces, so we can inspect the model calls, tool use, and available usage data behind a reward without instrumenting the agent.
 
-![Phoenix experiment for one Harbor task, showing the instruction, reference output, agent response, and annotations for turns, infra_ok, reward, and tool calls.](http://labs.arize.com/pr-preview/pr-11/_astro/harbor-phoenix-experiment.D7n3noEV_8lGRv.webp)
+![Phoenix experiment for one Harbor task, showing the instruction, reference output, agent response, and annotations for turns, infra_ok, reward, and tool calls.](https://labs.arize.com/pr-preview/pr-11/_astro/harbor-phoenix-experiment.D7n3noEV_8lGRv.webp)
 
 Phoenix shows the task, optional reference answer, and final agent response alongside annotations for correctness, agent turns, and tool calls in this example.
 
@@ -60,7 +60,7 @@ We walked through this setup live, including the PXI benchmark, at [Benchmarking
 
 ## Cite this post
 
-> Hutton, Elizabeth. (Oct 2026). How we benchmark AI agents and tools with Harbor and Arize Phoenix. Arize Labs. http\://labs.arize.com/pr-preview/pr-11/blog/ai-agent-benchmarking-harbor-arize-phoenix.
+> Hutton, Elizabeth. (Oct 2026). How we benchmark AI agents and tools with Harbor and Arize Phoenix. Arize Labs. https\://labs.arize.com/pr-preview/pr-11/blog/ai-agent-benchmarking-harbor-arize-phoenix.
 
 Or in BibTeX:
 
@@ -71,8 +71,8 @@ Or in BibTeX:
   journal = {Arize Labs},
   year    = {2026},
   month   = {Oct},
-  url     = {http://labs.arize.com/pr-preview/pr-11/blog/ai-agent-benchmarking-harbor-arize-phoenix}
+  url     = {https://labs.arize.com/pr-preview/pr-11/blog/ai-agent-benchmarking-harbor-arize-phoenix}
 }
 ```
 
-Tags: [agents](http://labs.arize.com/pr-preview/pr-11/blog/tags/agents), [evals](http://labs.arize.com/pr-preview/pr-11/blog/tags/evals), [benchmarks](http://labs.arize.com/pr-preview/pr-11/blog/tags/benchmarks), [phoenix](http://labs.arize.com/pr-preview/pr-11/blog/tags/phoenix)
+Tags: [agents](https://labs.arize.com/pr-preview/pr-11/blog/tags/agents), [evals](https://labs.arize.com/pr-preview/pr-11/blog/tags/evals), [benchmarks](https://labs.arize.com/pr-preview/pr-11/blog/tags/benchmarks), [phoenix](https://labs.arize.com/pr-preview/pr-11/blog/tags/phoenix)

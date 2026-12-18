@@ -2,11 +2,11 @@
 
 > Arize Labs is the open research and open-source group of Arize AI. It builds tooling for AI agents in the open, publishes evaluations with the harness and data behind them, and shares experiments while they are in progress.
 
-The About and Blog pages of http://labs.arize.com/pr-preview/pr-11/llms.txt, in full. Each starts with its URL.
+The About and Blog pages of https://labs.arize.com/pr-preview/pr-11/llms.txt, in full. Each starts with its URL.
 
 ---
 
-Source: http://labs.arize.com/pr-preview/pr-11/mission
+Source: https://labs.arize.com/pr-preview/pr-11/mission
 
 # Why Arize Labs
 
@@ -33,31 +33,31 @@ We’d like to do this work with the people building with AI. [Star a repo](http
 
 ---
 
-Source: http://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration
+Source: https://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration
 
 # When, if ever, are decision models confidently wrong?
 
 At 95% confidence or higher, Luna's Decisions API was wrong on 8% to 17% of answers across three benchmarks. Jev and Gemini were rarely wrong at the same cutoff.
 
-Dec 15, 2026 · By [Elizabeth Hutton](http://labs.arize.com/pr-preview/pr-11/team/elizabeth-hutton.md) · 13 min read
+Dec 15, 2026 · By [Elizabeth Hutton](https://labs.arize.com/pr-preview/pr-11/team/elizabeth-hutton.md) · 13 min read
 
 **In this post**
 
-1. [Methodology](http://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md#methodology)
-2. [Jev and Gemini were rarely confidently wrong (unlike Luna)](http://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md#jev-and-gemini-were-rarely-confidently-wrong-unlike-luna)
-3. [Jev and Gemini were well calibrated across the full range](http://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md#jev-and-gemini-were-well-calibrated-across-the-full-range)
-4. [Does confidence fall when the questions get harder?](http://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md#does-confidence-fall-when-the-questions-get-harder)
-5. [How accurate are decision models?](http://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md#how-accurate-are-decision-models)
-6. [What do Luna’s confident errors have in common?](http://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md#what-do-lunas-confident-errors-have-in-common)
-7. [Is the problem the Decisions API, or the model underneath?](http://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md#is-the-problem-the-decisions-api-or-the-model-underneath)
-8. [So why use a decision model at all?](http://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md#so-why-use-a-decision-model-at-all)
-9. [Conclusion](http://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md#conclusion)
+1. [Methodology](https://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md#methodology)
+2. [Jev and Gemini were rarely confidently wrong (unlike Luna)](https://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md#jev-and-gemini-were-rarely-confidently-wrong-unlike-luna)
+3. [Jev and Gemini were well calibrated across the full range](https://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md#jev-and-gemini-were-well-calibrated-across-the-full-range)
+4. [Does confidence fall when the questions get harder?](https://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md#does-confidence-fall-when-the-questions-get-harder)
+5. [How accurate are decision models?](https://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md#how-accurate-are-decision-models)
+6. [What do Luna’s confident errors have in common?](https://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md#what-do-lunas-confident-errors-have-in-common)
+7. [Is the problem the Decisions API, or the model underneath?](https://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md#is-the-problem-the-decisions-api-or-the-model-underneath)
+8. [So why use a decision model at all?](https://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md#so-why-use-a-decision-model-at-all)
+9. [Conclusion](https://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md#conclusion)
 
 Decision models are up to 200 times faster and 440 times cheaper than traditional LLMs on classification tasks ([TypeSafe, 2026](https://typesafe.ai/blog/introducing-system-one-models-and-jev)). I’m especially excited about the claim that their probabilities are well-calibrated, meaning that when a model gives an answer a probability of 90%, it’s right about 90% of the time. If true, this would make decision models especially appealing for evaluation workflows. You could use a decision model as a first pass and forward only low-confidence responses to a more expensive judge, like a human or a reasoning model.
 
 But LLMs are historically bad at self-reported confidence ([Xiong et al., 2024](https://arxiv.org/abs/2306.13063)). By now I’m sure we have all experienced an LLM being confidently wrong. So can decision models be confidently wrong too, or are they built different?
 
-I’ve already published a comparison of TypeSafe’s Jev with frontier LLMs on our internal evaluation benchmarks ([Hutton, 2026](http://labs.arize.com/pr-preview/pr-11/blog/jev-llm-judge-consistency.md)) and found that Jev had similar accuracy on those tasks, at a fraction of the cost and latency.
+I’ve already published a comparison of TypeSafe’s Jev with frontier LLMs on our internal evaluation benchmarks ([Hutton, 2026](https://labs.arize.com/pr-preview/pr-11/blog/jev-llm-judge-consistency.md)) and found that Jev had similar accuracy on those tasks, at a fraction of the cost and latency.
 
 Since then, OpenAI and Google have both released decision APIs. Little is known about how exactly the underlying models were trained. TypeSafe says Jev was trained with “Reinforcement Learning for Calibrated Decisions” ([TypeSafe, 2026](https://typesafe.ai/blog/introducing-system-one-models-and-jev)), while Luna and Gemini seem to be adapted from existing models ([OpenAI, 2026](https://openai.com/index/decisions-api/), [Google, 2026](https://blog.google/innovation-and-ai/technology/developers-tools/gemini-decisions-api/)).
 
@@ -160,7 +160,7 @@ Each cell is a model's accuracy on one benchmark, and the deeper the orange, the
 
 No one decision model was the most accurate across all three datasets. Jev was the most accurate on JudgeBench, and far ahead on ProofWriter, at 91% versus 70% for Gemini and 66% for Luna. Gemini was the most accurate on HaluBench, at 84%. Luna was the least accurate on all three.
 
-Opus and Sol beat every decision model on every benchmark. That’s a different result than my initial experiments comparing Jev to LLMs, where Jev tied frontier LLMs on our internal evaluation tasks ([Hutton, 2026](http://labs.arize.com/pr-preview/pr-11/blog/jev-llm-judge-consistency.md)). Those tasks are slightly easier than the ones in these benchmarks, so it’s not entirely unexpected. ProofWriter and JudgeBench tasks often require several steps of reasoning, which is exactly where the steep price of a frontier LLM may be justified. Opus and Sol cost about 30 to 180 times as much as the decision models.
+Opus and Sol beat every decision model on every benchmark. That’s a different result than my initial experiments comparing Jev to LLMs, where Jev tied frontier LLMs on our internal evaluation tasks ([Hutton, 2026](https://labs.arize.com/pr-preview/pr-11/blog/jev-llm-judge-consistency.md)). Those tasks are slightly easier than the ones in these benchmarks, so it’s not entirely unexpected. ProofWriter and JudgeBench tasks often require several steps of reasoning, which is exactly where the steep price of a frontier LLM may be justified. Opus and Sol cost about 30 to 180 times as much as the decision models.
 
 ## What do Luna’s confident errors have in common?
 
@@ -259,7 +259,7 @@ The [study code](https://github.com/Arize-ai/labs/tree/875f8a27bdd49e71f7189464e
 ## References
 
 - Google (2026). [Gemini Decisions API: Fast, calibrated multimodal decisions](https://blog.google/innovation-and-ai/technology/developers-tools/gemini-decisions-api/). Google blog.
-- Hutton, E. (2026). [What Jev’s probabilities reveal that repeated LLM judgments miss](http://labs.arize.com/pr-preview/pr-11/blog/jev-llm-judge-consistency.md). Arize Labs.
+- Hutton, E. (2026). [What Jev’s probabilities reveal that repeated LLM judgments miss](https://labs.arize.com/pr-preview/pr-11/blog/jev-llm-judge-consistency.md). Arize Labs.
 - OpenAI (2026). [Build more responsive apps with the Decisions API](https://openai.com/index/decisions-api/). OpenAI blog.
 - Ravi, S. S., Mielczarek, B., Kannappan, A., Kiela, D., and Qian, R. (2024). [Lynx: An Open Source Hallucination Evaluation Model](https://arxiv.org/abs/2407.08488). The paper that introduces HaluBench. [HaluBench dataset release](https://huggingface.co/datasets/PatronusAI/HaluBench/tree/5966a87929f51c204ab3cbef986b449495cc97b6).
 - Tafjord, O., Dalvi, B., and Clark, P. (2021). [ProofWriter: Generating Implications, Proofs, and Abductive Statements over Natural Language](https://arxiv.org/abs/2012.13048). Findings of ACL 2021. [ProofWriter dataset release](https://huggingface.co/datasets/tasksource/proofwriter/tree/ee4d22d49b8486786cbc01c0b6f6f6266e56f3bd).
@@ -270,7 +270,7 @@ The [study code](https://github.com/Arize-ai/labs/tree/875f8a27bdd49e71f7189464e
 
 ## Cite this post
 
-> Hutton, Elizabeth. (Dec 2026). When, if ever, are decision models confidently wrong? Arize Labs. http\://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.
+> Hutton, Elizabeth. (Dec 2026). When, if ever, are decision models confidently wrong? Arize Labs. https\://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.
 
 Or in BibTeX:
 
@@ -281,22 +281,22 @@ Or in BibTeX:
   journal = {Arize Labs},
   year    = {2026},
   month   = {Dec},
-  url     = {http://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration}
+  url     = {https://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration}
 }
 ```
 
-Tags: [evals](http://labs.arize.com/pr-preview/pr-11/blog/tags/evals), [llm-as-a-judge](http://labs.arize.com/pr-preview/pr-11/blog/tags/llm-as-a-judge), [calibration](http://labs.arize.com/pr-preview/pr-11/blog/tags/calibration), [jev](http://labs.arize.com/pr-preview/pr-11/blog/tags/jev)
+Tags: [evals](https://labs.arize.com/pr-preview/pr-11/blog/tags/evals), [llm-as-a-judge](https://labs.arize.com/pr-preview/pr-11/blog/tags/llm-as-a-judge), [calibration](https://labs.arize.com/pr-preview/pr-11/blog/tags/calibration), [jev](https://labs.arize.com/pr-preview/pr-11/blog/tags/jev)
 
 
 ---
 
-Source: http://labs.arize.com/pr-preview/pr-11/blog/prompt-caching-ai-agents
+Source: https://labs.arize.com/pr-preview/pr-11/blog/prompt-caching-ai-agents
 
 # Prompt caching with AI agents: how to reduce cost and latency
 
 How prompt caching works for AI agents, why tool changes, idle gaps and context pruning cause cache misses, and how to measure what each miss costs.
 
-Nov 13, 2026 · By [Mikyo King](http://labs.arize.com/pr-preview/pr-11/team/mikyo-king.md) · 19 min read
+Nov 13, 2026 · By [Mikyo King](https://labs.arize.com/pr-preview/pr-11/team/mikyo-king.md) · 19 min read
 
 Most of us picture an LLM call as a function: a prompt goes in, a response comes out. And we know how to cache a function: hash the input, check whether you’ve seen it, and if you have, return the stored output. That’s output caching, and it works because a function’s output depends only on its arguments.
 
@@ -560,7 +560,7 @@ If you take away one thing, let it be this: the cheapest agents won’t be the o
 
 ## Cite this post
 
-> King, Mikyo. (Nov 2026). Prompt caching with AI agents: how to reduce cost and latency. Arize Labs. http\://labs.arize.com/pr-preview/pr-11/blog/prompt-caching-ai-agents.
+> King, Mikyo. (Nov 2026). Prompt caching with AI agents: how to reduce cost and latency. Arize Labs. https\://labs.arize.com/pr-preview/pr-11/blog/prompt-caching-ai-agents.
 
 Or in BibTeX:
 
@@ -571,22 +571,22 @@ Or in BibTeX:
   journal = {Arize Labs},
   year    = {2026},
   month   = {Nov},
-  url     = {http://labs.arize.com/pr-preview/pr-11/blog/prompt-caching-ai-agents}
+  url     = {https://labs.arize.com/pr-preview/pr-11/blog/prompt-caching-ai-agents}
 }
 ```
 
-Tags: [agents](http://labs.arize.com/pr-preview/pr-11/blog/tags/agents), [prompt-caching](http://labs.arize.com/pr-preview/pr-11/blog/tags/prompt-caching), [cost](http://labs.arize.com/pr-preview/pr-11/blog/tags/cost), [latency](http://labs.arize.com/pr-preview/pr-11/blog/tags/latency)
+Tags: [agents](https://labs.arize.com/pr-preview/pr-11/blog/tags/agents), [prompt-caching](https://labs.arize.com/pr-preview/pr-11/blog/tags/prompt-caching), [cost](https://labs.arize.com/pr-preview/pr-11/blog/tags/cost), [latency](https://labs.arize.com/pr-preview/pr-11/blog/tags/latency)
 
 
 ---
 
-Source: http://labs.arize.com/pr-preview/pr-11/blog/welcome-to-arize-labs
+Source: https://labs.arize.com/pr-preview/pr-11/blog/welcome-to-arize-labs
 
 # An open frontier
 
 Why Arize Labs exists, and what we mean by building in the open.
 
-Nov 10, 2026 · By [Mikyo King](http://labs.arize.com/pr-preview/pr-11/team/mikyo-king.md) · 1 min read
+Nov 10, 2026 · By [Mikyo King](https://labs.arize.com/pr-preview/pr-11/team/mikyo-king.md) · 1 min read
 
 Arize Labs is where we chase early ideas and build in the open, on a mission to make AI work for humanity. The work falls into three threads.
 
@@ -604,7 +604,7 @@ Experiments shared while in progress, with write-ups of what worked and what did
 
 ## Cite this post
 
-> King, Mikyo. (Nov 2026). An open frontier. Arize Labs. http\://labs.arize.com/pr-preview/pr-11/blog/welcome-to-arize-labs.
+> King, Mikyo. (Nov 2026). An open frontier. Arize Labs. https\://labs.arize.com/pr-preview/pr-11/blog/welcome-to-arize-labs.
 
 Or in BibTeX:
 
@@ -615,22 +615,22 @@ Or in BibTeX:
   journal = {Arize Labs},
   year    = {2026},
   month   = {Nov},
-  url     = {http://labs.arize.com/pr-preview/pr-11/blog/welcome-to-arize-labs}
+  url     = {https://labs.arize.com/pr-preview/pr-11/blog/welcome-to-arize-labs}
 }
 ```
 
-Tags: [lab](http://labs.arize.com/pr-preview/pr-11/blog/tags/lab), [open-source](http://labs.arize.com/pr-preview/pr-11/blog/tags/open-source)
+Tags: [lab](https://labs.arize.com/pr-preview/pr-11/blog/tags/lab), [open-source](https://labs.arize.com/pr-preview/pr-11/blog/tags/open-source)
 
 
 ---
 
-Source: http://labs.arize.com/pr-preview/pr-11/blog/ai-agent-benchmarking-harbor-arize-phoenix
+Source: https://labs.arize.com/pr-preview/pr-11/blog/ai-agent-benchmarking-harbor-arize-phoenix
 
 # How we benchmark AI agents and tools with Harbor and Arize Phoenix
 
 Benchmarking AI agents, MCP servers, skills, and CLIs in reproducible Harbor sandboxes, then inspecting the traces and annotations in Phoenix.
 
-Oct 5, 2026 · Updated Oct 15, 2026 · By [Elizabeth Hutton](http://labs.arize.com/pr-preview/pr-11/team/elizabeth-hutton.md) · 3 min read
+Oct 5, 2026 · Updated Oct 15, 2026 · By [Elizabeth Hutton](https://labs.arize.com/pr-preview/pr-11/team/elizabeth-hutton.md) · 3 min read
 
 ## Why is agent benchmarking so hard?
 
@@ -660,7 +660,7 @@ With Harbor, we can reuse the same tasks to test PXI, our MCP server, and the [P
 
 The Phoenix plugin records Harbor tasks as [versioned datasets](https://arize.com/docs/phoenix/datasets-and-experiments/overview-datasets), each agent configuration as an experiment, and verifier rewards as Phoenix annotations. It also turns Harbor’s recorded trajectory into Phoenix traces, so we can inspect the model calls, tool use, and available usage data behind a reward without instrumenting the agent.
 
-![Phoenix experiment for one Harbor task, showing the instruction, reference output, agent response, and annotations for turns, infra_ok, reward, and tool calls.](http://labs.arize.com/pr-preview/pr-11/_astro/harbor-phoenix-experiment.D7n3noEV_8lGRv.webp)
+![Phoenix experiment for one Harbor task, showing the instruction, reference output, agent response, and annotations for turns, infra_ok, reward, and tool calls.](https://labs.arize.com/pr-preview/pr-11/_astro/harbor-phoenix-experiment.D7n3noEV_8lGRv.webp)
 
 Phoenix shows the task, optional reference answer, and final agent response alongside annotations for correctness, agent turns, and tool calls in this example.
 
@@ -688,7 +688,7 @@ We walked through this setup live, including the PXI benchmark, at [Benchmarking
 
 ## Cite this post
 
-> Hutton, Elizabeth. (Oct 2026). How we benchmark AI agents and tools with Harbor and Arize Phoenix. Arize Labs. http\://labs.arize.com/pr-preview/pr-11/blog/ai-agent-benchmarking-harbor-arize-phoenix.
+> Hutton, Elizabeth. (Oct 2026). How we benchmark AI agents and tools with Harbor and Arize Phoenix. Arize Labs. https\://labs.arize.com/pr-preview/pr-11/blog/ai-agent-benchmarking-harbor-arize-phoenix.
 
 Or in BibTeX:
 
@@ -699,22 +699,22 @@ Or in BibTeX:
   journal = {Arize Labs},
   year    = {2026},
   month   = {Oct},
-  url     = {http://labs.arize.com/pr-preview/pr-11/blog/ai-agent-benchmarking-harbor-arize-phoenix}
+  url     = {https://labs.arize.com/pr-preview/pr-11/blog/ai-agent-benchmarking-harbor-arize-phoenix}
 }
 ```
 
-Tags: [agents](http://labs.arize.com/pr-preview/pr-11/blog/tags/agents), [evals](http://labs.arize.com/pr-preview/pr-11/blog/tags/evals), [benchmarks](http://labs.arize.com/pr-preview/pr-11/blog/tags/benchmarks), [phoenix](http://labs.arize.com/pr-preview/pr-11/blog/tags/phoenix)
+Tags: [agents](https://labs.arize.com/pr-preview/pr-11/blog/tags/agents), [evals](https://labs.arize.com/pr-preview/pr-11/blog/tags/evals), [benchmarks](https://labs.arize.com/pr-preview/pr-11/blog/tags/benchmarks), [phoenix](https://labs.arize.com/pr-preview/pr-11/blog/tags/phoenix)
 
 
 ---
 
-Source: http://labs.arize.com/pr-preview/pr-11/blog/jev-llm-judge-consistency
+Source: https://labs.arize.com/pr-preview/pr-11/blog/jev-llm-judge-consistency
 
 # What Jev's probabilities reveal that repeated LLM judgments miss
 
 Jev's probabilities flag its own errors better than rerunning an LLM judge ten times. Results from 36,190 judgments across 10 Arize Phoenix evaluators.
 
-Sep 28, 2026 · Updated Sep 29, 2026 · By [Elizabeth Hutton](http://labs.arize.com/pr-preview/pr-11/team/elizabeth-hutton.md) · 11 min read
+Sep 28, 2026 · Updated Sep 29, 2026 · By [Elizabeth Hutton](https://labs.arize.com/pr-preview/pr-11/team/elizabeth-hutton.md) · 11 min read
 
 Nobody agrees yet on what to call Jev, but almost everyone agrees it’s one of the most exciting model releases this month. It reads natural language like an LLM, but instead of generating text it returns a probability for each label. That matters because most [LLM judges](https://arize.com/guides/llm-as-a-judge/) are already classifiers in disguise: we force their answers into a fixed set of labels, then validate them with the same metrics we’d use for any classifier.
 
@@ -907,7 +907,7 @@ You can also try this today. Jev is available as a model option for classificati
 
 ## Cite this post
 
-> Hutton, Elizabeth. (Sep 2026). What Jev's probabilities reveal that repeated LLM judgments miss. Arize Labs. http\://labs.arize.com/pr-preview/pr-11/blog/jev-llm-judge-consistency.
+> Hutton, Elizabeth. (Sep 2026). What Jev's probabilities reveal that repeated LLM judgments miss. Arize Labs. https\://labs.arize.com/pr-preview/pr-11/blog/jev-llm-judge-consistency.
 
 Or in BibTeX:
 
@@ -918,24 +918,24 @@ Or in BibTeX:
   journal = {Arize Labs},
   year    = {2026},
   month   = {Sep},
-  url     = {http://labs.arize.com/pr-preview/pr-11/blog/jev-llm-judge-consistency}
+  url     = {https://labs.arize.com/pr-preview/pr-11/blog/jev-llm-judge-consistency}
 }
 ```
 
-Tags: [evals](http://labs.arize.com/pr-preview/pr-11/blog/tags/evals), [llm-as-a-judge](http://labs.arize.com/pr-preview/pr-11/blog/tags/llm-as-a-judge), [jev](http://labs.arize.com/pr-preview/pr-11/blog/tags/jev), [phoenix](http://labs.arize.com/pr-preview/pr-11/blog/tags/phoenix)
+Tags: [evals](https://labs.arize.com/pr-preview/pr-11/blog/tags/evals), [llm-as-a-judge](https://labs.arize.com/pr-preview/pr-11/blog/tags/llm-as-a-judge), [jev](https://labs.arize.com/pr-preview/pr-11/blog/tags/jev), [phoenix](https://labs.arize.com/pr-preview/pr-11/blog/tags/phoenix)
 
 
 ---
 
-Source: http://labs.arize.com/pr-preview/pr-11/blog/ui-code-mode-in-phoenix
+Source: https://labs.arize.com/pr-preview/pr-11/blog/ui-code-mode-in-phoenix
 
 # How we built UI code mode into Arize Phoenix
 
 Replacing 58 UI tools with two tools and a sandbox in the browser tab.
 
-Sep 25, 2026 · By [Tony Powell](http://labs.arize.com/pr-preview/pr-11/team/tony-powell.md) · 20 min read
+Sep 25, 2026 · By [Tony Powell](https://labs.arize.com/pr-preview/pr-11/team/tony-powell.md) · 20 min read
 
-Mikyo already wrote up [why code mode matters](http://labs.arize.com/pr-preview/pr-11/blog/code-mode-why-your-agent-should-code.md): give an agent a sandbox and a code API instead of a long list of tools, and it stops paying a model turn for every step. This post is the companion piece. It was going to be a section of his, but there was too much to say, so it’s the story of one specific implementation: code mode strapped inside a web application that a person is using at the same time.
+Mikyo already wrote up [why code mode matters](https://labs.arize.com/pr-preview/pr-11/blog/code-mode-why-your-agent-should-code.md): give an agent a sandbox and a code API instead of a long list of tools, and it stops paying a model turn for every step. This post is the companion piece. It was going to be a section of his, but there was too much to say, so it’s the story of one specific implementation: code mode strapped inside a web application that a person is using at the same time.
 
 ## Why I think code mode is valuable
 
@@ -1134,7 +1134,7 @@ There’s a list of nearer-term things I already know I want.
 
 ## Cite this post
 
-> Powell, Tony. (Sep 2026). How we built UI code mode into Arize Phoenix. Arize Labs. http\://labs.arize.com/pr-preview/pr-11/blog/ui-code-mode-in-phoenix.
+> Powell, Tony. (Sep 2026). How we built UI code mode into Arize Phoenix. Arize Labs. https\://labs.arize.com/pr-preview/pr-11/blog/ui-code-mode-in-phoenix.
 
 Or in BibTeX:
 
@@ -1145,22 +1145,22 @@ Or in BibTeX:
   journal = {Arize Labs},
   year    = {2026},
   month   = {Sep},
-  url     = {http://labs.arize.com/pr-preview/pr-11/blog/ui-code-mode-in-phoenix}
+  url     = {https://labs.arize.com/pr-preview/pr-11/blog/ui-code-mode-in-phoenix}
 }
 ```
 
-Tags: [phoenix](http://labs.arize.com/pr-preview/pr-11/blog/tags/phoenix), [agents](http://labs.arize.com/pr-preview/pr-11/blog/tags/agents), [code-mode](http://labs.arize.com/pr-preview/pr-11/blog/tags/code-mode)
+Tags: [phoenix](https://labs.arize.com/pr-preview/pr-11/blog/tags/phoenix), [agents](https://labs.arize.com/pr-preview/pr-11/blog/tags/agents), [code-mode](https://labs.arize.com/pr-preview/pr-11/blog/tags/code-mode)
 
 
 ---
 
-Source: http://labs.arize.com/pr-preview/pr-11/blog/code-mode-why-your-agent-should-code
+Source: https://labs.arize.com/pr-preview/pr-11/blog/code-mode-why-your-agent-should-code
 
 # Code mode: why your agent should code
 
 Why agents do more when they write code instead of calling tools one at a time.
 
-Sep 8, 2026 · By [Mikyo King](http://labs.arize.com/pr-preview/pr-11/team/mikyo-king.md) · 8 min read
+Sep 8, 2026 · By [Mikyo King](https://labs.arize.com/pr-preview/pr-11/team/mikyo-king.md) · 8 min read
 
 Most conversations about agents center on coding. Whether you use an agent to build software or just clean up a spreadsheet, agents’ ability to write code has unlocked a vast set of capabilities. Coding agents are no longer just for engineers; they’re also for marketers, designers, and analysts. They’re being rapidly adopted across white-collar jobs because they help people get real work done, and this adoption is driving the pace of growth. The proof is in the market: Claude Code and Codex now have non-engineering variants in Claude Design and Codex Work, and Anthropic’s revenue has been growing 10x year over year.
 
@@ -1303,7 +1303,7 @@ Every new interface we hand an LLM expands what it can do, and code is the most 
 
 ## Cite this post
 
-> King, Mikyo. (Sep 2026). Code mode: why your agent should code. Arize Labs. http\://labs.arize.com/pr-preview/pr-11/blog/code-mode-why-your-agent-should-code.
+> King, Mikyo. (Sep 2026). Code mode: why your agent should code. Arize Labs. https\://labs.arize.com/pr-preview/pr-11/blog/code-mode-why-your-agent-should-code.
 
 Or in BibTeX:
 
@@ -1314,22 +1314,22 @@ Or in BibTeX:
   journal = {Arize Labs},
   year    = {2026},
   month   = {Sep},
-  url     = {http://labs.arize.com/pr-preview/pr-11/blog/code-mode-why-your-agent-should-code}
+  url     = {https://labs.arize.com/pr-preview/pr-11/blog/code-mode-why-your-agent-should-code}
 }
 ```
 
-Tags: [agents](http://labs.arize.com/pr-preview/pr-11/blog/tags/agents), [tool-calling](http://labs.arize.com/pr-preview/pr-11/blog/tags/tool-calling), [sandboxes](http://labs.arize.com/pr-preview/pr-11/blog/tags/sandboxes)
+Tags: [agents](https://labs.arize.com/pr-preview/pr-11/blog/tags/agents), [tool-calling](https://labs.arize.com/pr-preview/pr-11/blog/tags/tool-calling), [sandboxes](https://labs.arize.com/pr-preview/pr-11/blog/tags/sandboxes)
 
 
 ---
 
-Source: http://labs.arize.com/pr-preview/pr-11/blog/measuring-human-llm-judge-alignment
+Source: https://labs.arize.com/pr-preview/pr-11/blog/measuring-human-llm-judge-alignment
 
 # How to measure human-LLM judge alignment
 
 No single metric proves an LLM judge is trustworthy. How to measure human-human agreement, compare it to LLM-human agreement, and diagnose errors with precision, recall, and F1.
 
-Jul 22, 2026 · Updated Oct 7, 2026 · By [Elizabeth Hutton](http://labs.arize.com/pr-preview/pr-11/team/elizabeth-hutton.md) · 13 min read
+Jul 22, 2026 · Updated Oct 7, 2026 · By [Elizabeth Hutton](https://labs.arize.com/pr-preview/pr-11/team/elizabeth-hutton.md) · 13 min read
 
 LLM judges make it possible to evaluate large datasets quickly, but before relying on one, you need to know how closely its judgments match those of human experts.
 
@@ -1704,7 +1704,7 @@ None of these metrics, by itself, proves that the rubric measures the right thin
 
 ## Cite this post
 
-> Hutton, Elizabeth. (Jul 2026). How to measure human-LLM judge alignment. Arize Labs. http\://labs.arize.com/pr-preview/pr-11/blog/measuring-human-llm-judge-alignment.
+> Hutton, Elizabeth. (Jul 2026). How to measure human-LLM judge alignment. Arize Labs. https\://labs.arize.com/pr-preview/pr-11/blog/measuring-human-llm-judge-alignment.
 
 Or in BibTeX:
 
@@ -1715,22 +1715,22 @@ Or in BibTeX:
   journal = {Arize Labs},
   year    = {2026},
   month   = {Jul},
-  url     = {http://labs.arize.com/pr-preview/pr-11/blog/measuring-human-llm-judge-alignment}
+  url     = {https://labs.arize.com/pr-preview/pr-11/blog/measuring-human-llm-judge-alignment}
 }
 ```
 
-Tags: [evals](http://labs.arize.com/pr-preview/pr-11/blog/tags/evals), [llm-as-a-judge](http://labs.arize.com/pr-preview/pr-11/blog/tags/llm-as-a-judge), [annotation](http://labs.arize.com/pr-preview/pr-11/blog/tags/annotation)
+Tags: [evals](https://labs.arize.com/pr-preview/pr-11/blog/tags/evals), [llm-as-a-judge](https://labs.arize.com/pr-preview/pr-11/blog/tags/llm-as-a-judge), [annotation](https://labs.arize.com/pr-preview/pr-11/blog/tags/annotation)
 
 
 ---
 
-Source: http://labs.arize.com/pr-preview/pr-11/blog/from-observability-to-context-platform
+Source: https://labs.arize.com/pr-preview/pr-11/blog/from-observability-to-context-platform
 
 # From an observability platform to a context platform
 
 Where Phoenix goes next, from describing what happened to acting on it.
 
-May 8, 2026 · By [Mikyo King](http://labs.arize.com/pr-preview/pr-11/team/mikyo-king.md) · 7 min read
+May 8, 2026 · By [Mikyo King](https://labs.arize.com/pr-preview/pr-11/team/mikyo-king.md) · 7 min read
 
 Observability was built for a world where humans did the reasoning. A human deployed code, reviewed traces, triaged alerts, diagnosed failures. The tooling matched: dashboards, filters, evaluation pipelines. All of it assumed a human in the loop.
 
@@ -1870,7 +1870,7 @@ _Phoenix is open source. The CLI, the tracing infrastructure, the eval framework
 
 ## Cite this post
 
-> King, Mikyo. (May 2026). From an observability platform to a context platform. Arize Labs. http\://labs.arize.com/pr-preview/pr-11/blog/from-observability-to-context-platform.
+> King, Mikyo. (May 2026). From an observability platform to a context platform. Arize Labs. https\://labs.arize.com/pr-preview/pr-11/blog/from-observability-to-context-platform.
 
 Or in BibTeX:
 
@@ -1881,8 +1881,8 @@ Or in BibTeX:
   journal = {Arize Labs},
   year    = {2026},
   month   = {May},
-  url     = {http://labs.arize.com/pr-preview/pr-11/blog/from-observability-to-context-platform}
+  url     = {https://labs.arize.com/pr-preview/pr-11/blog/from-observability-to-context-platform}
 }
 ```
 
-Tags: [phoenix](http://labs.arize.com/pr-preview/pr-11/blog/tags/phoenix), [evals](http://labs.arize.com/pr-preview/pr-11/blog/tags/evals), [agents](http://labs.arize.com/pr-preview/pr-11/blog/tags/agents)
+Tags: [phoenix](https://labs.arize.com/pr-preview/pr-11/blog/tags/phoenix), [evals](https://labs.arize.com/pr-preview/pr-11/blog/tags/evals), [agents](https://labs.arize.com/pr-preview/pr-11/blog/tags/agents)

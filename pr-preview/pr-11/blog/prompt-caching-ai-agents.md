@@ -2,7 +2,7 @@
 
 How prompt caching works for AI agents, why tool changes, idle gaps and context pruning cause cache misses, and how to measure what each miss costs.
 
-Nov 13, 2026 · By [Mikyo King](http://labs.arize.com/pr-preview/pr-11/team/mikyo-king.md) · 19 min read
+Nov 13, 2026 · By [Mikyo King](https://labs.arize.com/pr-preview/pr-11/team/mikyo-king.md) · 19 min read
 
 Most of us picture an LLM call as a function: a prompt goes in, a response comes out. And we know how to cache a function: hash the input, check whether you’ve seen it, and if you have, return the stored output. That’s output caching, and it works because a function’s output depends only on its arguments.
 
@@ -266,7 +266,7 @@ If you take away one thing, let it be this: the cheapest agents won’t be the o
 
 ## Cite this post
 
-> King, Mikyo. (Nov 2026). Prompt caching with AI agents: how to reduce cost and latency. Arize Labs. http\://labs.arize.com/pr-preview/pr-11/blog/prompt-caching-ai-agents.
+> King, Mikyo. (Nov 2026). Prompt caching with AI agents: how to reduce cost and latency. Arize Labs. https\://labs.arize.com/pr-preview/pr-11/blog/prompt-caching-ai-agents.
 
 Or in BibTeX:
 
@@ -277,8 +277,8 @@ Or in BibTeX:
   journal = {Arize Labs},
   year    = {2026},
   month   = {Nov},
-  url     = {http://labs.arize.com/pr-preview/pr-11/blog/prompt-caching-ai-agents}
+  url     = {https://labs.arize.com/pr-preview/pr-11/blog/prompt-caching-ai-agents}
 }
 ```
 
-Tags: [agents](http://labs.arize.com/pr-preview/pr-11/blog/tags/agents), [prompt-caching](http://labs.arize.com/pr-preview/pr-11/blog/tags/prompt-caching), [cost](http://labs.arize.com/pr-preview/pr-11/blog/tags/cost), [latency](http://labs.arize.com/pr-preview/pr-11/blog/tags/latency)
+Tags: [agents](https://labs.arize.com/pr-preview/pr-11/blog/tags/agents), [prompt-caching](https://labs.arize.com/pr-preview/pr-11/blog/tags/prompt-caching), [cost](https://labs.arize.com/pr-preview/pr-11/blog/tags/cost), [latency](https://labs.arize.com/pr-preview/pr-11/blog/tags/latency)

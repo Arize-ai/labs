@@ -2,25 +2,25 @@
 
 At 95% confidence or higher, Luna's Decisions API was wrong on 8% to 17% of answers across three benchmarks. Jev and Gemini were rarely wrong at the same cutoff.
 
-Dec 15, 2026 · By [Elizabeth Hutton](http://labs.arize.com/pr-preview/pr-11/team/elizabeth-hutton.md) · 13 min read
+Dec 15, 2026 · By [Elizabeth Hutton](https://labs.arize.com/pr-preview/pr-11/team/elizabeth-hutton.md) · 13 min read
 
 **In this post**
 
-1. [Methodology](http://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md#methodology)
-2. [Jev and Gemini were rarely confidently wrong (unlike Luna)](http://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md#jev-and-gemini-were-rarely-confidently-wrong-unlike-luna)
-3. [Jev and Gemini were well calibrated across the full range](http://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md#jev-and-gemini-were-well-calibrated-across-the-full-range)
-4. [Does confidence fall when the questions get harder?](http://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md#does-confidence-fall-when-the-questions-get-harder)
-5. [How accurate are decision models?](http://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md#how-accurate-are-decision-models)
-6. [What do Luna’s confident errors have in common?](http://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md#what-do-lunas-confident-errors-have-in-common)
-7. [Is the problem the Decisions API, or the model underneath?](http://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md#is-the-problem-the-decisions-api-or-the-model-underneath)
-8. [So why use a decision model at all?](http://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md#so-why-use-a-decision-model-at-all)
-9. [Conclusion](http://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md#conclusion)
+1. [Methodology](https://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md#methodology)
+2. [Jev and Gemini were rarely confidently wrong (unlike Luna)](https://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md#jev-and-gemini-were-rarely-confidently-wrong-unlike-luna)
+3. [Jev and Gemini were well calibrated across the full range](https://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md#jev-and-gemini-were-well-calibrated-across-the-full-range)
+4. [Does confidence fall when the questions get harder?](https://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md#does-confidence-fall-when-the-questions-get-harder)
+5. [How accurate are decision models?](https://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md#how-accurate-are-decision-models)
+6. [What do Luna’s confident errors have in common?](https://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md#what-do-lunas-confident-errors-have-in-common)
+7. [Is the problem the Decisions API, or the model underneath?](https://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md#is-the-problem-the-decisions-api-or-the-model-underneath)
+8. [So why use a decision model at all?](https://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md#so-why-use-a-decision-model-at-all)
+9. [Conclusion](https://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md#conclusion)
 
 Decision models are up to 200 times faster and 440 times cheaper than traditional LLMs on classification tasks ([TypeSafe, 2026](https://typesafe.ai/blog/introducing-system-one-models-and-jev)). I’m especially excited about the claim that their probabilities are well-calibrated, meaning that when a model gives an answer a probability of 90%, it’s right about 90% of the time. If true, this would make decision models especially appealing for evaluation workflows. You could use a decision model as a first pass and forward only low-confidence responses to a more expensive judge, like a human or a reasoning model.
 
 But LLMs are historically bad at self-reported confidence ([Xiong et al., 2024](https://arxiv.org/abs/2306.13063)). By now I’m sure we have all experienced an LLM being confidently wrong. So can decision models be confidently wrong too, or are they built different?
 
-I’ve already published a comparison of TypeSafe’s Jev with frontier LLMs on our internal evaluation benchmarks ([Hutton, 2026](http://labs.arize.com/pr-preview/pr-11/blog/jev-llm-judge-consistency.md)) and found that Jev had similar accuracy on those tasks, at a fraction of the cost and latency.
+I’ve already published a comparison of TypeSafe’s Jev with frontier LLMs on our internal evaluation benchmarks ([Hutton, 2026](https://labs.arize.com/pr-preview/pr-11/blog/jev-llm-judge-consistency.md)) and found that Jev had similar accuracy on those tasks, at a fraction of the cost and latency.
 
 Since then, OpenAI and Google have both released decision APIs. Little is known about how exactly the underlying models were trained. TypeSafe says Jev was trained with “Reinforcement Learning for Calibrated Decisions” ([TypeSafe, 2026](https://typesafe.ai/blog/introducing-system-one-models-and-jev)), while Luna and Gemini seem to be adapted from existing models ([OpenAI, 2026](https://openai.com/index/decisions-api/), [Google, 2026](https://blog.google/innovation-and-ai/technology/developers-tools/gemini-decisions-api/)).
 
@@ -123,7 +123,7 @@ Each cell is a model's accuracy on one benchmark, and the deeper the orange, the
 
 No one decision model was the most accurate across all three datasets. Jev was the most accurate on JudgeBench, and far ahead on ProofWriter, at 91% versus 70% for Gemini and 66% for Luna. Gemini was the most accurate on HaluBench, at 84%. Luna was the least accurate on all three.
 
-Opus and Sol beat every decision model on every benchmark. That’s a different result than my initial experiments comparing Jev to LLMs, where Jev tied frontier LLMs on our internal evaluation tasks ([Hutton, 2026](http://labs.arize.com/pr-preview/pr-11/blog/jev-llm-judge-consistency.md)). Those tasks are slightly easier than the ones in these benchmarks, so it’s not entirely unexpected. ProofWriter and JudgeBench tasks often require several steps of reasoning, which is exactly where the steep price of a frontier LLM may be justified. Opus and Sol cost about 30 to 180 times as much as the decision models.
+Opus and Sol beat every decision model on every benchmark. That’s a different result than my initial experiments comparing Jev to LLMs, where Jev tied frontier LLMs on our internal evaluation tasks ([Hutton, 2026](https://labs.arize.com/pr-preview/pr-11/blog/jev-llm-judge-consistency.md)). Those tasks are slightly easier than the ones in these benchmarks, so it’s not entirely unexpected. ProofWriter and JudgeBench tasks often require several steps of reasoning, which is exactly where the steep price of a frontier LLM may be justified. Opus and Sol cost about 30 to 180 times as much as the decision models.
 
 ## What do Luna’s confident errors have in common?
 
@@ -222,7 +222,7 @@ The [study code](https://github.com/Arize-ai/labs/tree/875f8a27bdd49e71f7189464e
 ## References
 
 - Google (2026). [Gemini Decisions API: Fast, calibrated multimodal decisions](https://blog.google/innovation-and-ai/technology/developers-tools/gemini-decisions-api/). Google blog.
-- Hutton, E. (2026). [What Jev’s probabilities reveal that repeated LLM judgments miss](http://labs.arize.com/pr-preview/pr-11/blog/jev-llm-judge-consistency.md). Arize Labs.
+- Hutton, E. (2026). [What Jev’s probabilities reveal that repeated LLM judgments miss](https://labs.arize.com/pr-preview/pr-11/blog/jev-llm-judge-consistency.md). Arize Labs.
 - OpenAI (2026). [Build more responsive apps with the Decisions API](https://openai.com/index/decisions-api/). OpenAI blog.
 - Ravi, S. S., Mielczarek, B., Kannappan, A., Kiela, D., and Qian, R. (2024). [Lynx: An Open Source Hallucination Evaluation Model](https://arxiv.org/abs/2407.08488). The paper that introduces HaluBench. [HaluBench dataset release](https://huggingface.co/datasets/PatronusAI/HaluBench/tree/5966a87929f51c204ab3cbef986b449495cc97b6).
 - Tafjord, O., Dalvi, B., and Clark, P. (2021). [ProofWriter: Generating Implications, Proofs, and Abductive Statements over Natural Language](https://arxiv.org/abs/2012.13048). Findings of ACL 2021. [ProofWriter dataset release](https://huggingface.co/datasets/tasksource/proofwriter/tree/ee4d22d49b8486786cbc01c0b6f6f6266e56f3bd).
@@ -233,7 +233,7 @@ The [study code](https://github.com/Arize-ai/labs/tree/875f8a27bdd49e71f7189464e
 
 ## Cite this post
 
-> Hutton, Elizabeth. (Dec 2026). When, if ever, are decision models confidently wrong? Arize Labs. http\://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.
+> Hutton, Elizabeth. (Dec 2026). When, if ever, are decision models confidently wrong? Arize Labs. https\://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.
 
 Or in BibTeX:
 
@@ -244,8 +244,8 @@ Or in BibTeX:
   journal = {Arize Labs},
   year    = {2026},
   month   = {Dec},
-  url     = {http://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration}
+  url     = {https://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration}
 }
 ```
 
-Tags: [evals](http://labs.arize.com/pr-preview/pr-11/blog/tags/evals), [llm-as-a-judge](http://labs.arize.com/pr-preview/pr-11/blog/tags/llm-as-a-judge), [calibration](http://labs.arize.com/pr-preview/pr-11/blog/tags/calibration), [jev](http://labs.arize.com/pr-preview/pr-11/blog/tags/jev)
+Tags: [evals](https://labs.arize.com/pr-preview/pr-11/blog/tags/evals), [llm-as-a-judge](https://labs.arize.com/pr-preview/pr-11/blog/tags/llm-as-a-judge), [calibration](https://labs.arize.com/pr-preview/pr-11/blog/tags/calibration), [jev](https://labs.arize.com/pr-preview/pr-11/blog/tags/jev)

@@ -2,7 +2,7 @@
 
 Why agents do more when they write code instead of calling tools one at a time.
 
-Sep 8, 2026 · By [Mikyo King](http://labs.arize.com/pr-preview/pr-11/team/mikyo-king.md) · 8 min read
+Sep 8, 2026 · By [Mikyo King](https://labs.arize.com/pr-preview/pr-11/team/mikyo-king.md) · 8 min read
 
 Most conversations about agents center on coding. Whether you use an agent to build software or just clean up a spreadsheet, agents’ ability to write code has unlocked a vast set of capabilities. Coding agents are no longer just for engineers; they’re also for marketers, designers, and analysts. They’re being rapidly adopted across white-collar jobs because they help people get real work done, and this adoption is driving the pace of growth. The proof is in the market: Claude Code and Codex now have non-engineering variants in Claude Design and Codex Work, and Anthropic’s revenue has been growing 10x year over year.
 
@@ -145,7 +145,7 @@ Every new interface we hand an LLM expands what it can do, and code is the most 
 
 ## Cite this post
 
-> King, Mikyo. (Sep 2026). Code mode: why your agent should code. Arize Labs. http\://labs.arize.com/pr-preview/pr-11/blog/code-mode-why-your-agent-should-code.
+> King, Mikyo. (Sep 2026). Code mode: why your agent should code. Arize Labs. https\://labs.arize.com/pr-preview/pr-11/blog/code-mode-why-your-agent-should-code.
 
 Or in BibTeX:
 
@@ -156,8 +156,8 @@ Or in BibTeX:
   journal = {Arize Labs},
   year    = {2026},
   month   = {Sep},
-  url     = {http://labs.arize.com/pr-preview/pr-11/blog/code-mode-why-your-agent-should-code}
+  url     = {https://labs.arize.com/pr-preview/pr-11/blog/code-mode-why-your-agent-should-code}
 }
 ```
 
-Tags: [agents](http://labs.arize.com/pr-preview/pr-11/blog/tags/agents), [tool-calling](http://labs.arize.com/pr-preview/pr-11/blog/tags/tool-calling), [sandboxes](http://labs.arize.com/pr-preview/pr-11/blog/tags/sandboxes)
+Tags: [agents](https://labs.arize.com/pr-preview/pr-11/blog/tags/agents), [tool-calling](https://labs.arize.com/pr-preview/pr-11/blog/tags/tool-calling), [sandboxes](https://labs.arize.com/pr-preview/pr-11/blog/tags/sandboxes)
