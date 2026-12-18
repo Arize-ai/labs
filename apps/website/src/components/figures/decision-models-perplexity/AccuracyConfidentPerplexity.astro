@@ -1,0 +1,88 @@
+---
+/**
+ * Accuracy, confident-and-wrong, and perplexity for the three models, shown for
+ * both datasets: DecisionBench on the top row, HaluBench below, so the two can
+ * be read against one shared set of axes and one caption. The perplexity axis
+ * starts at 1.00 (a perfect score), so the bars grow from perfect, not zero.
+ */
+import comparison from "../../../../../../research/decision-models-perplexity/analysis/comparison.json";
+import Figure from "../../figure/Figure.astro";
+import ColumnChart from "../../figure/chart/ColumnChart.astro";
+
+const models = [
+  { id: "gemini-decision-1", label: "Gemini" },
+  { id: "jev-1.14.0", label: "Jev" },
+  { id: "gpt-6-luna", label: "Luna" },
+] as const;
+
+const datasets = [
+  { id: "DecisionBench", label: "DecisionBench" },
+  { id: "HaluBench", label: "HaluBench" },
+] as const;
+
+const rows = datasets.map(({ id, label }) => {
+  const data = comparison[id];
+
+  const accuracy = models.map(({ id, label }) => ({
+    label,
+    value: data[id].accuracy,
+    display: `${data[id].accuracy.toFixed(1)}%`,
+    tip: `${label}\nAccuracy ${data[id].accuracy}%`,
+  }));
+
+  const confidentWrong = models.map(({ id, label }) => ({
+    label,
+    value: data[id].confident_and_wrong,
+    display: `${data[id].confident_and_wrong.toFixed(1)}%`,
+    tip: `${label}\nConfident and wrong ${data[id].confident_and_wrong}% of all answers`,
+  }));
+
+  // Perplexity bars grow from a perfect 1.00: the plotted value is the distance
+  // above perfect, while the label shows the perplexity itself.
+  const perplexity = models.map(({ id, label }) => ({
+    label,
+    value: data[id].perplexity - 1,
+    display: data[id].perplexity.toFixed(2),
+    tip: `${label}\nPerplexity ${data[id].perplexity.toFixed(2)}`,
+  }));
+
+  return { label, accuracy, confidentWrong, perplexity };
+});
+---
+
+<Figure title="Accuracy, confident mistakes, and perplexity">
+  <div class="acp">
+    {rows.map((row) => (
+      <section class="acp-row">
+        <p class="acp-dataset">{row.label}</p>
+        <div class="acp-grid">
+          <section>
+            <p class="eyebrow">Accuracy</p>
+            <ColumnChart bins={row.accuracy} max={100} yTicks={[0, 25, 50, 75, 100]} yFormat={(v) => `${v}%`} height={220} />
+          </section>
+          <section>
+            <p class="eyebrow">Confident and wrong</p>
+            <ColumnChart bins={row.confidentWrong} max={8} yTicks={[0, 2, 4, 6, 8]} yFormat={(v) => `${v}%`} height={220} />
+          </section>
+          <section>
+            <p class="eyebrow">Perplexity</p>
+            <ColumnChart bins={row.perplexity} max={1} yTicks={[0, 0.25, 0.5, 0.75, 1]} yFormat={(v) => (1 + v).toFixed(2)} height={220} />
+          </section>
+        </div>
+      </section>
+    ))}
+  </div>
+  <Fragment slot="caption">
+    The same three models seen three ways, for both datasets. Accuracy and the share of confident mistakes are
+    percentages of all answers; perplexity is read on its own scale, with 1.00 (a perfect score) at the foot of
+    the axis, so each bar's height is how far above perfect the model landed. Lower perplexity is better.
+  </Fragment>
+</Figure>
+
+<style>
+  .acp { display: grid; gap: var(--space-6); }
+  .acp-dataset { margin: 0 0 var(--space-4); font-weight: 600; }
+  .acp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
+  .acp-grid .eyebrow { margin: 0 0 var(--space-3); }
+  @media (max-width: 640px) { .acp-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); } }
+</style>

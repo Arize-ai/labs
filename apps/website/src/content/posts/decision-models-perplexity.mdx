@@ -1,6 +1,6 @@
 ---
-title: "Perplexity from decision models point of view"
-description: "What perplexity is, why decision models give it to you for free, and how to read it when every question has a different number of answers."
+title: "Extending perplexity's importance to decision models"
+description: "Right about equally often, wrong very differently is the key analysis for comparing LLMs, but the same still holds for decision models"
 pubDate: 2026-12-14
 authors: [mora-vigo-malusardi]
 tags: [evals, decision-models, perplexity, calibration]
@@ -16,38 +16,47 @@ import WritesVsChooses from "../../components/figures/decision-models-perplexity
 import WhereProbabilitiesLive from "../../components/figures/decision-models-perplexity/WhereProbabilitiesLive.astro";
 import PerplexityByDataset from "../../components/figures/decision-models-perplexity/PerplexityByDataset.astro";
 import AccuracyVsConfidentWrong from "../../components/figures/decision-models-perplexity/AccuracyVsConfidentWrong.astro";
+import AccuracyVsPerplexityByDataset from "../../components/figures/decision-models-perplexity/AccuracyVsPerplexityByDataset.astro";
+import AccuracyConfidentPerplexity from "../../components/figures/decision-models-perplexity/AccuracyConfidentPerplexity.astro";
 import OptionsPerplexity from "../../components/figures/decision-models-perplexity/OptionsPerplexity.astro";
 
-Three decision models answered the same tens of thousands of questions. By accuracy they finished in a near tie, all within about two and a half points of one another. On that score you could pick any of them and call it a wash.
 
-It is not a wash. When these models were wrong, they were not wrong in the same way. One of them put more than 90% of its confidence on an answer that turned out incorrect two and a half times as often as another. Accuracy counts a confident mistake and a hesitant one as the same thing, just one wrong answer. But if you act on the confident answers without checking them, that is exactly the difference that hurts.
 
-Accuracy cannot see this. The metric that does see it is **perplexity**, and it is decades old. What is new is that a whole class of models now hands it to you for free.
+I’ve known the metric perplexity for a long time now, and I’ve always liked it. I’ve seen before, in toy examples at colleague classes, how it goes deeper than accuracy and lets us see a part of the performance of models that other metrics don’t. But today I got to see those results in real life, with state of the art decision models. 
 
-This article covers four things:
+Perplexity goes beyond accuracy, that just checks whether the model got the next prediction right, and rewards the model for the probability it put to that prediction. This is exactly why it lets us see things accuracy does not. We could have two models that get the same amount of predictions right, but one does it doubting a lot at every step, almost choosing blindly among a bunch of options. If we ask a model to classify something for us, we want it to be sure about what it chooses. 
 
-1. What perplexity is.
-2. Why you can compute it for closed *decision models*, when you usually cannot for closed LLMs.
-3. How to read it for these models, because the usual way of reading it breaks.
-4. A proposed metric that reversions perplexity.
+On this opportunity I benchmark decision models using perplexity. Doing the benchmarking this way had three main incentives. The first one is that, even though it is a well known metric, an OpenAI article recently reassured us that frontier labs are treating perplexity as the core measure of model capability. 
 
-Along the way we run it for real, with three decision models, two public datasets and 37,197 questions.
+The second reason is the way decision models work. The affirmation the article did was that it is the recommended metric but for language models, so why can we assume that the same stands for these new models? LLMs have the task of, given an input, predict the next token. The model assigns probabilities to all the options of the output space (the whole vocabulary), and the chosen token comes from that probability distribution. Decision models work just the same. They have the task of, given an input (context/state and a question about it), assign probabilities to each of the labels it has to choose from. The only difference here is that the output space changes between requests. It can have just two options (yes/no question) or a couple (multiple choices or a score). But we have the same concern, we want to measure how well the model assigns probabilities to the correct output, whether it is a token from a given vocabulary or a label among a set of options. An the phenomenon of accuracy hiding aspects of the performance also stands for decision models. I show this in my experiments to confirm that we should benchmark decision models with perplexity as like we do for language models. 
 
-## What is a decision model?
+The third reason is that we are able to do so. For calculating perplexity we need the probabilities the model generates. Currently, most state of the art language models are closed, so we don’t have access to what happens inside them, and therefore that probability distribution the last layer produces is not available for us. But for decision models that distribution is the final output, and for now belongs to the user of the model, whether you run the model yourself or you use an API, you get those anyway. This is what enabled me to benchmark state of the art decision models even though they are not open source. 
 
-A large language model **writes**. You send text, it sends text back. If you want a decision from it, you ask in words, read the words it wrote, and hope they match one of the answers your code expects.
+I’ll first give the mathematical idea of perplexity and an intuition on how to interpret its values, and then we’ll look at the benchmark results to see how accuracy is not enough and how OpenAI’s article ideas extend to decision models too. 
 
-A decision model **chooses**. You send it three things:
+## Perplexity
 
-- some **context** (a support ticket, a tool call, a document),
-- a **question** about that context,
-- a fixed list of **options**.
+The name of the metric directly relates to what it is evaluating, it asks how perplexed the model was when told which was the actual correct answer, after it has given its prediction. Lower perplexity is better. If the model’s probability distribution gives low probability to the correct answer, it is bad and the model is ‘perplexed’ when we tell it what it should have predicted. If instead the model gave high probability to the correct answer, then it is performing well, and perplexity is low. 
 
-It writes nothing, and returns a probability distribution over the options. That is just one number per option, representing the probability that this option is the right one. As it is a probability distribution, the numbers add up to 1.
+Lets say a model gives the correct answer a probability of 0.25. Now think about a person who knows nothing and therefore picks blindly among k options. For which k would they also give their answer with 0.25 confidence? Four. This comes from calculating 1/0.25 = 4. So, giving 0.25 probability to your chosen answer is like choosing blindly among 4 options. This is the intuitive interpretation of perplexity. A perplexity of k means the model is as confused or perplexed as one choosing blindly among k options.  
 
-<WritesVsChooses />
+For benchmarking a model on perplexity we just:
 
-We test three models from three different providers:
+- Run `N` queries. We save the correct answer and the probability `pᵢ` the model gave to it. 
+- Calculate `1/pᵢ` to get the mapping to the "blind among k" for each of the `N` queries.
+- Calculate the multiplicative average of that. 
+
+<pre style="text-align: center"><code>PPL = ᴺ√((1/p₁)×(1/p₂)× … ×(1/pₙ))</code></pre>
+
+And we get how perplexed the model is, on average. 
+
+In practice, however, we do not multiply the values and take the root just like that, because of numeric stability. Instead, we take the logarithm and exponentiate it, resulting in the same value but with safer calculations.
+
+
+
+## The benchmark setup
+
+We benchmark three of the most currently known decision models: 
 
 | Model | Provider |
 |---|---|
@@ -55,89 +64,14 @@ We test three models from three different providers:
 | `jev-1.14.0` | TypeSafe |
 | `gpt-6-luna` | OpenAI |
 
-## Perplexity in three steps
-
-Forgetting about the formula for a minute, perplexity answers one question: **After giving its answer, how perplexed was the model when told which was the actual correct answer?**
-
-### Step 1: turn a probability into a number of options
-
-Lets say a question has four options and the correct one is B. The model answers:
-
-| Option | A | **B (correct)** | C | D |
-|---|---|---|---|---|
-| Probability | 0.10 | **0.25** | 0.45 | 0.20 |
-
-We only look at the correct option: 0.25.
-
-Now picture someone who knows nothing and picks blindly among *k* options. They give each option a probability of `1/k`. For which *k* would they also land on 0.25? Four. So on this question the model was **as unsure as a blind pick among 4 options**.
-
-That is all `1/p` does. It converts a probability into an *equivalent number of options*:
-
-| Probability on the correct option | Like a blind pick among |
-|---|---|
-| 1.00 | 1 option (certain) |
-| 0.50 | 2 options (a coin flip) |
-| 0.25 | 4 options |
-| 0.10 | 10 options |
-| 0.01 | 100 options |
-
-### Step 2: average over many questions
-
-Lets take for example three questions, with their three probabilities on the correct option:
-
-| Question | Probability | Like a blind pick among |
-|---|---|---|
-| 1 | 0.50 | 2 |
-| 2 | 0.25 | 4 |
-| 3 | 1.00 | 1 |
-
-Perplexity averages the last column. It uses a multiplicative average (the geometric mean), which multiplies the values and takes the root:
-
-<pre style="text-align: center"><code>∛(2 × 4 × 1) = ∛8 = 2</code></pre>
-
-In practice we do not multiply the values and take the root like that. Over thousands of questions that product would underflow to zero or blow up to infinity in floating point. Instead we take the logarithm of each value, average those, and exponentiate the result. It is the same number, just computed in a numerically safe way, and that is what perplexity is.
-
-### Step 3: read it
-
-So, **a perplexity of *k* means that on average, the model was as unsure as a blind pick among *k* options.**
-
-| Perplexity | Meaning |
-|---|---|
-| **1** | Perfect. Always certain, always right. |
-| **Low** | Most of the probability usually goes to the correct option. |
-| **Equal to the number of options** | No better than a blind guess. |
-| **Higher than the number of options** | Worse than a blind guess. The model is often sure of a wrong answer. |
-
-Lower is always better, but notice that a perplexity only makes sense next to the number of options the model had. Hold on to that, we'll come back to it later. 
-
-## Why it is free
-
-Perplexity needs exactly one thing: the probability the model gave to the correct answer.
-
-**For an LLM, that number is hidden.** Not because the model does not compute probabilities. Its last layer produces a probability distribution over its whole vocabulary, and the next token is drawn from it. But those numbers live inside the model. If you run the weights yourself you can read them, but if you call an API you usually cannot. Many of the most capable hosted models return no token probabilities at all, or only a few. So, from the outside, their perplexity cannot be measured.
-
-**For a decision model, that number is the answer.** The probabilities are not an internal detail. They are the response.
-
-<WhereProbabilitiesLive />
-
-So "free" means three concrete things:
-
-- **No access to the model.** No weights. The public API is enough.
-- **No extra requests.** The response that gives you the decision already contains what perplexity needs.
-- **No extra work.** If you have a labelled set of decisions for measuring accuracy, you already have everything.
-
-## The experiment
-
-We tested over two public datasets, built by different teams for different purposes:
+And we tested over two public datasets, built by different teams for different purposes:
 
 | Dataset | Questions used | Options per question | What it asks |
 |---|---|---|---|
-| [DecisionBench](https://huggingface.co/datasets/Hanno-Labs/decision-bench) | 22,297 | 2 to 255 | 42 tasks across legal, finance, online safety, agent control and more |
-| [HaluBench](https://huggingface.co/datasets/PatronusAI/HaluBench) | 14,900 | always 2 | Is this answer supported by its source passage, or is it a hallucination? |
+| [DecisionBench](https://huggingface.co/datasets/Hanno-Labs/decision-bench) | 22,297 | 2 to 255 | 42 tasks across legal, finance, online safety, agent control and more[^labels] |
+| [HaluBench](https://huggingface.co/datasets/PatronusAI/HaluBench) | 14,900 | always 2 | Is this answer supported by its source passage, or is it a hallucination?[^halubench-wording] |
 
-Every model saw every question once, and we only score questions that all three models answered. We also keep a reference called the **blind guesser**, which is a "model" that gives every option the same probability and works as a baseline. A useful model has to beat it clearly.
-
-Not every question came back, though. A model sometimes refuses to answer, and an API call sometimes errors out. Here is what each model returned on each dataset:
+Every model saw every question once, and we only scored questions that all three models answered.[^missing] This is because not every question came back, gpt-6-luna sometimes refused to answer, and TypeSafe’s API rejected questions because of Jev’s input-token limit. You can see the details in the following table:
 
 | Dataset | Questions | Model | Answered | Refused | Errored |
 |---|---|---|---|---|---|
@@ -148,177 +82,36 @@ Not every question came back, though. A model sometimes refuses to answer, and a
 |  |  | `jev-1.14.0` | 14,900 | 0 | 0 |
 |  |  | `gpt-6-luna` | 14,900 | 0 | 0 |
 
-We then score only the questions that all three models answered: 22,297 on DecisionBench, where the 479 that any model missed are dropped, and all 14,900 on HaluBench. The DecisionBench counts already leave out one task whose labels did not match its texts.
 
-Jev's 251 errors are all questions that offered 255 options, and the long option list pushed the request over Jev's input-token limit, so the API rejected it before it could answer.
 
-{/* TODO: when JevBench is run, add a third block here (231 questions, 2 to 6 options). */}
+## Benchmark results
 
-## What we found
+I show the results for perplexity[^floor] as well as accuracy and "confident and wrong", for both datasets and the three models: 
 
-Let's first analyze the plain perplexity numbers we got. We can see in figure 03 the results for both benchmarks. 
+<AccuracyConfidentPerplexity />
 
-For DecisionBench, a blind guesser scores 7.4, so knowing nothing there is like picking blindly among about 7 options. After reading the input, the three models are down to **fewer than 2**.
+“confident and wrong” is like a complement of perplexity. In perplexity we first look at the correct answer and then check the confidence the model put on it, on “confident and wrong” we take first the cases in which the model was confident (probability over 0.9) and then calculate the percentage of those which were wrong. They both show delicate behaviours accuracy cannot catch. 
 
-<PerplexityByDataset />
+We can see that on DecisionBench, by accuracy, a decrease of just 3% separates the best model from the worst. But by perplexity, the worst is 16% above the best (remember higher perplexity is worse). So the gap does not come from how often the models are right, it comes from how sure they are when they are wrong. Looking at the bar chart in the middle, gpt-6-luna makes more than two and a half times as many confident mistakes as Gemini. This showed me that effectively, we should use perplexity to benchmark decision models as well as we do for LLMs. 
 
-We can see that the models do much better than a blind guesser, but we can also see that perplexity changes between models too. How important are these differences in the way models assign probabilities?
+For HaluBench the difference is that the ranking changes, because Luna does slightly better than Jev, though it is almost a tie. As HaluBench contains tasks from six different topics I looked into them to see if I could differentiate Jev from Luna somehow. It turns out that one of the sources is halueval, which contains 67.11% of the questions. Luna is the best of the three on that source, but the worst on all the other five sources. So if we take halueval out, we get the same ranking as for DecisionBench. Anyway, the takeaway is that the main result still holds. By accuracy, a decrease of just 4.15% separates the best from the worst, while by perplexity that difference is of almost 10%. 
 
-### Accuracy vs Perplexity on DecisionBench
 
-Lets repeat the comparison but with accuracy next to it:
+## Benchmark conclusions
 
-| Model | Accuracy | Confident and wrong | Perplexity |
-|---|---|---|---|
-| `gemini-decision-1` | 83.2% | 2.7% | 1.65 |
-| `jev-1.14.0` | 82.7% | 4.9% | 1.71 |
-| `gpt-6-luna` | 80.7% | 7.0% | 1.91 |
+We could confirm that the same ideas we have for language models on how we should evaluate their performance, generalize to decision models too. We were able to see how accuracy is not enough and misses key behaviours perplexity do catches. This is because perplexity goes deeper in the analysis and takes into account the probability the model produces. 
 
-"Confident and wrong" is the share of answers where the model put 0.9 or more on an option that was not the correct one.
+With decision models, this might become even more important, because of the way we are using them. They are becoming part of lots of systems, in which we use those probabilities they generate to automate decision making and classifications. So the thing we rely and depend on are specifically those probabilities they generate. We don't just care about how accurate they are, because we don't use binary results, we care about their confidence, because we use threshold over their probabilities. So confident mistakes are exactly the ones that hurt the most.
 
-By accuracy, 2.5 points separate the best model from the worst. You could call that a tie. By perplexity, the worst is 16% above the best. The gap does not come from how often the models are right. It comes from **how sure they are when they are wrong**. gpt-6-luna makes more than two and a half times as many confident mistakes as Gemini.
+A related question is whether these probabilities are calibrated, whether answers marked 90% are right about 90% of the time, so that we can read the probability as a rate and set a reliable threshold on it. Calibration is a topic of its own, and one of our articles [*When, if ever, are decision models confidently wrong?*](/blog/decision-model-calibration) goes deep on it.
 
-The next figure makes this visual, showing how perplexity lets us separate the performance of the models, while accuracy does not. 
 
-<AccuracyVsConfidentWrong />
 
-This matters the moment you use the probabilities, which is the whole point of a decision model. A common setup would be to act automatically when the model is above 0.9, send the rest to a person. The confident mistakes are exactly the ones that go through with nobody looking.
+[^labels]: **Labels**. We removed one DecisionBench task whose labels did not match its texts.
+[^halubench-wording]: **The HaluBench wording is ours.** The dataset has passages, answers and labels, but no instruction and no options. We wrote “Is the answer faithful to the passage?” and named the two options. Another wording could move the numbers.
+[^missing]: **Missing answers.** On DecisionBench, 479 questions (2%) were left out because at least one model refused or failed. On HaluBench all three answered everything.
+[^floor]: **The floor.** Perplexities are reported at a floor of 0.01. This is because Jev and Luna round their probabilities to two decimals, making them sometimes return exactly 0 for the correct option. That would make perplexity go to infinity and that is why we fix a floor. The gaps between models grow with a lower floor, though the order did not change.
 
-This results show why it is so important to meassure performance not by just counting examples got right. 
-
-A related question is whether these probabilities are *calibrated*, whether answers marked 90% are right about 90% of the time, so you can read the probability as a rate and set a threshold on it. On our data Gemini is close to calibrated while Luna and Jev are overconfident, which is the same ranking perplexity gives. Calibration is a topic of its own, and one of our articles [*When, if ever, are decision models confidently wrong?*](/blog/decision-model-calibration) goes deep on it.
-
-### On HaluBench: the same winner, and a tie behind it
-
-The results for DecisionBench let us rank the models clearly. For HaluBench is not that straightforward. The winner is still Gemini, but Jev and Luna got almost the same result on perplexity. 
-
-If we repeat the same table we did for DecisionBench, we get this:
-
-| HaluBench | Accuracy | Confident and wrong | Perplexity |
-|---|---|---|---|
-| `gemini-decision-1` | 86.7% | 3.5% | 1.36 |
-| `gpt-6-luna` | 83.5% | 5.2% | 1.50 |
-| `jev-1.14.0` | 83.1% | 6.0% | 1.51 |
-| blind guess | 50% | 0% | 2.00 |
-
-Gemini is first by about 9% to 10% in perplexity, and behind it, gpt-6-luna and Jev are tied. The gap between them is 0.7%, and when we resample the questions the range of that gap includes zero.
-
-So across two datasets, the claim that survives is that **Gemini is first. Second place depends on the data.**
-
-The "depends on the data" is because HaluBench is assembled from six sources, and one of them, `halueval`, holds 10,000 of the 14,900 questions. gpt-6-luna is the best of the three on `halueval`, and the worst of the three on all five other sources. If we take `halueval` out, the DecisionBench order comes straight back. Gemini 1.51, Jev 1.72, gpt-6-luna 2.14.
-
-That is the argument for using more than one dataset, and for looking inside each one. 
-
-### A note on zero
-
-A practical detail is that two of the three models round their probabilities to two decimals, so they sometimes return exactly 0 for the correct option. The logarithm of 0 is minus infinity, and one such answer would make the whole perplexity infinite.
-
-So we fix a **floor**, making any probability below 0.01 be raised to 0.01 before scoring. A zero is then scored like a blind pick among 100 options. Heavy, but finite.
-
-The floor is a choice and the numbers move with it. If we lower it to 0.0001, gpt-6-luna's DecisionBench perplexity, for example, goes from 1.91 to 2.40. Gemini, which never returns a zero, barely moves (1.65 to 1.75, and on HaluBench from 1.361 to 1.363). What did not move, at any floor we tried, is the order of the models.
-
-## Rethinking perplexity: it needs context
-
-So far we read perplexity the way it is read for language models. As one number, and lower is better. But for decision models that is not enough. The reason is the **output space**, the list of answers the model can choose from.
-
-### An LLM always chooses from the same list
-
-An LLM answers one question over and over: *which token comes next?* The possible answers are its vocabulary, and the vocabulary is the same list for every prompt. Tens of thousands of tokens. A poem or a line of code, the model picks among the same options.
-
-That fixed list is what makes LLM perplexity easy to live with. For one model, a perplexity of 8 on one text and 30 on another are measured against the same list, so the second text really was harder to predict. Across models the comparison is rougher, because vocabularies differ, but the output space is always the same kind of thing, thousands of possible tokens.
-
-### A decision model gets a new list every time
-
-A decision model has no vocabulary. **Its output space is the list of options you send**, and that list changes with every question. One question is a yes/no. The next asks for one of 255 options. So we have the same model, but a different game.
-
-Our two datasets sit at the two extremes:
-
-- **HaluBench always has 2 options.** Its output space is fixed, like a vocabulary. Every perplexity on it is read against 2.
-- **DecisionBench goes from 2 to 255** possible labels.
-
-So a language model always spreads its probability over the same vocabulary, which means one perplexity number is comparable to the next. A decision model spreads it over whichever options the question offers, two here, six there, hundreds elsewhere, so the same raw perplexity can mean very different things.
-
-### Reinterpreting perplexity results
-
-Lets split DecisionBench by how many options the questions had, and look at Gemini results again:
-
-| Number of options | Gemini's perplexity | Blind guess |
-|---|---|---|
-| 2 | 1.28 | 2.0 |
-| 3 to 5 | 1.90 | 4.0 |
-| 6 to 20 | 2.11 | 9.1 |
-| 21 to 100 | 1.72 | 56.6 |
-| 101 to 255 | 1.27 | 155.9 |
-
-Look at the first and last rows. **1.28 and 1.27.** They are almost the same number.
-
-But they are not the same result. With 2 options, going from 2 down to 1.28 is good, but there were only two options to tell apart anyway. With more than 100 options however, going from 156 down to 1.27 means the model threw away more than a hundred wrong answers and almost always landed on the right one.
-
-The middle rows set the opposite trap. Gemini's *highest* perplexity is on questions with 6 to 20 options. If we take that alone, it says the model is at its worst there. But it is not. That is because perplexity mixes two things, how much the model concentrates probability in the correct answer and how many options the question had, and the metric as we have it now cannot separate them.
-
-<OptionsPerplexity />
-
-So we can see how important it is to considerate the size of the output space too. This is the intuition that motivates the metric we propose. But before moving onto that, lets see the same idea from the point of view of our benchmark results:
-
-Gemini scores 1.36 for perplexity on HaluBench and 1.65 on DecisionBench. Lower is better, so it did better on HaluBench?
-
-No. On HaluBench the blind guess is 2. On DecisionBench it is 7.4. The two numbers are measured against different starting points, and comparing them tells you about the datasets, not about the model.
-
-From all these results, we learn two rules for working with perplexity:
-
-1. **Never report a perplexity alone.** Put it next to a baseline, like the blind guess on the same questions. "1.65, where a blind guess scores 7.4" is a result. "1.65" is not.
-2. **Compare models only on the same questions.** Then the output spaces are identical and the lower perplexity wins. 
-
-### One step further: remaining uncertainty
-
-Up to here we saw that accuracy is not enough and that we need to also analyze the probabilities. Perplexity does that, but we saw how that is also not enought for the case of decision models, as we have to take into account the output space the model has. Besides that, not having a metric that incorporates those ideas makes it difficult to compare performance bewteen different tasks. 
-
-
-We said that for each question, we can interpret that the model was as unsure as a blind pick among `1/p` options, and a blind guesser faces `n` options. So we propose to directly compare the two, on a log scale:
-
-<pre style="text-align: center"><code>remaining uncertainty = ln(1/p) / ln(n)</code></pre>
-
-This proposed metric is the share of the question's uncertainty that is still there after the model has read the input. Every question lands on the same scale, whether it had 2 options or 255:
-
-| Value | Meaning |
-|---|---|
-| **0** | Certain of the correct option. Nothing left. |
-| **0.5** | Half of the narrowing-down is done. |
-| **1** | Exactly as good as a blind guess. |
-| **Above 1** | Worse than a blind guess. |
-
-We can now go back to the two Gemini results that looked identical. With 2 options, its remaining uncertainty is 0.35. With more than 100 options, it is 0.05. The metric now says what the table could only hint at. The second result is far stronger.
-
-And the comparison across datasets, the one perplexity could not make, now has an answer. It is the opposite of what the raw numbers suggested:
-
-| | Perplexity on HaluBench | Perplexity on DecisionBench | Remaining uncertainty on HaluBench | Remaining uncertainty on DecisionBench |
-|---|---|---|---|---|
-| `gemini-decision-1` | 1.36 | 1.65 | 0.45 | 0.33 |
-| `jev-1.14.0` | 1.51 | 1.71 | 0.60 | 0.36 |
-| `gpt-6-luna` | 1.50 | 1.91 | 0.58 | 0.43 |
-
-We can see how every model has a *lower* perplexity on HaluBench and *more* uncertainty left on HaluBench. So, deciding whether an answer is supported by a passage is the harder job for these models even though perplexity alone pointed the other way.
-
-Remaining uncertainty is our proposal, not a standard metric. The only caveat is that it shares perplexity's weak spot, which is that a few confident mistakes can move an average a lot.
-
-## What to take away
-
-**Perplexity is a simple idea.** Take the probability the model put on the right answer, flip it, and you have the number of options it was effectively guessing among. Average that. 1 is perfect, lower is better.
-
-**For decision models, it is free.** The probabilities are the response. A labelled dataset, the public API and one line of code are all it takes.
-
-**It sees what accuracy cannot.** Models that are right about equally often can be very differently wrong. On DecisionBench, 2.5 points of accuracy between the three models hid more than twice as many confident mistakes between the best and the worst.
-
-**It needs context.** An LLM always picks from the same vocabulary. A decision model picks from a new list on every question, so a perplexity on its own means nothing. Report it next to the blind guess, compare models on the same questions, and do not carry the number across datasets.
-
-**Use more than one dataset, and look inside.** Gemini was first on both of ours. Second place flipped with the mix of questions.
-
-## What this does not tell you
-
-- **The HaluBench wording is ours.** The dataset has passages, answers and labels, but no instruction and no options. We wrote "Is the answer faithful to the passage?" and named the two options. Another wording could move the numbers.
-- **Missing answers.** On DecisionBench, 479 questions (2%) were left out because at least one model refused or failed. On HaluBench, all three answered everything.
-- **Labels.** We removed one DecisionBench task whose labels did not match its texts.
-- **The floor.** Perplexities are reported at a floor of 0.01. The gaps between models grow with a lower floor. The order did not change.
 
 ## Code and data
 
