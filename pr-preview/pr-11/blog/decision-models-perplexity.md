@@ -8,7 +8,7 @@ I’ve known the metric perplexity for a long time now, and I’ve always liked 
 
 Perplexity goes beyond accuracy, that just checks whether the model got the next prediction right, and rewards the model for the probability it put to that prediction. This is exactly why it lets us see things accuracy does not. We could have two models that get the same amount of predictions right, but one does it doubting a lot at every step, almost choosing blindly among a bunch of options. If we ask a model to classify something for us, we want it to be sure about what it chooses.
 
-On this opportunity I benchmark decision models using perplexity. Doing the benchmarking this way had three main incentives. The first one is that, even though it is a well known metric, an OpenAI article recently reassured us that frontier labs are treating perplexity as the core measure of model capability.
+So, on this opportunity I benchmark decision models using perplexity. Doing the benchmarking this way had three main incentives. The first one is that, even though it is a well known metric, an OpenAI article, [_Perplexity and Intelligence_](https://openai.com/index/perplexity-and-intelligence/), recently reassured us that frontier labs are treating perplexity as the core measure of model capability.
 
 The second reason is the way decision models work. The affirmation the article did was that it is the recommended metric but for language models, so why can we assume that the same stands for these new models? LLMs have the task of, given an input, predict the next token. The model assigns probabilities to all the options of the output space (the whole vocabulary), and the chosen token comes from that probability distribution. Decision models work just the same. They have the task of, given an input (context/state and a question about it), assign probabilities to each of the labels it has to choose from. The only difference here is that the output space changes between requests. It can have just two options (yes/no question) or a couple (multiple choices or a score). But we have the same concern, we want to measure how well the model assigns probabilities to the correct output, whether it is a token from a given vocabulary or a label among a set of options. An the phenomenon of accuracy hiding aspects of the performance also stands for decision models. I show this in my experiments to confirm that we should benchmark decision models with perplexity as like we do for language models.
 
@@ -18,13 +18,13 @@ I’ll first give the mathematical idea of perplexity and an intuition on how to
 
 ## Perplexity
 
-The name of the metric directly relates to what it is evaluating, it asks how perplexed the model was when told which was the actual correct answer, after it has given its prediction. Lower perplexity is better. If the model’s probability distribution gives low probability to the correct answer, it is bad and the model is ‘perplexed’ when we tell it what it should have predicted. If instead the model gave high probability to the correct answer, then it is performing well, and perplexity is low.
+The name of the metric directly relates to what it is evaluating, it asks how perplexed the model was when told which was the actual correct answer, after it has given its prediction. Lower perplexity is better. If the model’s probability distribution gives low probability to the correct answer, it is bad and the model is “perplexed” when we tell it what it should have predicted. If instead the model gave high probability to the correct answer, then it is performing well, and perplexity is low.
 
 Lets say a model gives the correct answer a probability of 0.25. Now think about a person who knows nothing and therefore picks blindly among k options. For which k would they also give their answer with 0.25 confidence? Four. This comes from calculating 1/0.25 = 4. So, giving 0.25 probability to your chosen answer is like choosing blindly among 4 options. This is the intuitive interpretation of perplexity. A perplexity of k means the model is as confused or perplexed as one choosing blindly among k options.
 
 For benchmarking a model on perplexity we just:
 
-- Run `N` queries. We save the correct answer and the probability `pᵢ` the model gave to it.
+- Run `N` queries. We save the correct answer and the probability `pᵢ` the model gave to each of them.
 - Calculate `1/pᵢ` to get the mapping to the “blind among k” for each of the `N` queries.
 - Calculate the multiplicative average of that.
 
