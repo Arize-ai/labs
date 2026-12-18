@@ -11,6 +11,7 @@ Every page listed here is also markdown, at its URL plus `.md`; the links below 
 
 ## Blog
 - [When, if ever, are decision models confidently wrong?](https://labs.arize.com/pr-preview/pr-11/blog/decision-model-calibration.md): At 95% confidence or higher, Luna's Decisions API was wrong on 8% to 17% of answers across three benchmarks. Jev and Gemini were rarely wrong at the same cutoff. (2026-12-15)
+- [Extending perplexity's importance to decision models](https://labs.arize.com/pr-preview/pr-11/blog/decision-models-perplexity.md): Right about equally often, wrong very differently is the key analysis for comparing LLMs, but the same still holds for decision models (2026-12-14)
 - [Prompt caching with AI agents: how to reduce cost and latency](https://labs.arize.com/pr-preview/pr-11/blog/prompt-caching-ai-agents.md): How prompt caching works for AI agents, why tool changes, idle gaps and context pruning cause cache misses, and how to measure what each miss costs. (2026-11-13)
 - [An open frontier](https://labs.arize.com/pr-preview/pr-11/blog/welcome-to-arize-labs.md): Why Arize Labs exists, and what we mean by building in the open. (2026-11-10)
 - [How we benchmark AI agents and tools with Harbor and Arize Phoenix](https://labs.arize.com/pr-preview/pr-11/blog/ai-agent-benchmarking-harbor-arize-phoenix.md): Benchmarking AI agents, MCP servers, skills, and CLIs in reproducible Harbor sandboxes, then inspecting the traces and annotations in Phoenix. (2026-10-05)
