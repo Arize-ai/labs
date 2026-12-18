@@ -298,7 +298,7 @@ Right about equally often, wrong very differently is the key analysis for compar
 
 Dec 14, 2026 · By [Mora Vigo Malusardi](https://labs.arize.com/pr-preview/pr-11/team/mora-vigo-malusardi.md) · 7 min read
 
-I’ve known the metric perplexity for a long time now, and I’ve always liked it. I’ve seen before, in toy examples at colleague classes, how it goes deeper than accuracy and lets us see a part of the performance of models that other metrics don’t. But today I got to see those results in real life, with state of the art decision models.
+I’ve known the metric perplexity for a long time now, and I’ve always liked it. I’ve seen before, in toy examples at university classes, how it goes deeper than accuracy and lets us see a part of the performance of models that other metrics don’t. But today I got to see those results in real life, with state of the art decision models.
 
 Perplexity goes beyond accuracy, that just checks whether the model got the next prediction right, and rewards the model for the probability it put to that prediction. This is exactly why it lets us see things accuracy does not. We could have two models that get the same amount of predictions right, but one does it doubting a lot at every step, almost choosing blindly among a bunch of options. If we ask a model to classify something for us, we want it to be sure about what it chooses.
 
