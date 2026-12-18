@@ -2,7 +2,7 @@
 
 Jev's probabilities flag its own errors better than rerunning an LLM judge ten times. Results from 36,190 judgments across 10 Arize Phoenix evaluators.
 
-Sep 28, 2026 · Updated Sep 29, 2026 · By [Elizabeth Hutton](http://labs.arize.com/team/elizabeth-hutton.md) · 11 min read
+Sep 28, 2026 · Updated Sep 29, 2026 · By [Elizabeth Hutton](https://labs.arize.com/team/elizabeth-hutton.md) · 11 min read
 
 Nobody agrees yet on what to call Jev, but almost everyone agrees it’s one of the most exciting model releases this month. It reads natural language like an LLM, but instead of generating text it returns a probability for each label. That matters because most [LLM judges](https://arize.com/guides/llm-as-a-judge/) are already classifiers in disguise: we force their answers into a fixed set of labels, then validate them with the same metrics we’d use for any classifier.
 
@@ -195,7 +195,7 @@ You can also try this today. Jev is available as a model option for classificati
 
 ## Cite this post
 
-> Hutton, Elizabeth. (Sep 2026). What Jev's probabilities reveal that repeated LLM judgments miss. Arize Labs. http\://labs.arize.com/blog/jev-llm-judge-consistency.
+> Hutton, Elizabeth. (Sep 2026). What Jev's probabilities reveal that repeated LLM judgments miss. Arize Labs. https\://labs.arize.com/blog/jev-llm-judge-consistency.
 
 Or in BibTeX:
 
@@ -206,8 +206,8 @@ Or in BibTeX:
   journal = {Arize Labs},
   year    = {2026},
   month   = {Sep},
-  url     = {http://labs.arize.com/blog/jev-llm-judge-consistency}
+  url     = {https://labs.arize.com/blog/jev-llm-judge-consistency}
 }
 ```
 
-Tags: [evals](http://labs.arize.com/blog/tags/evals), [llm-as-a-judge](http://labs.arize.com/blog/tags/llm-as-a-judge), [jev](http://labs.arize.com/blog/tags/jev), [phoenix](http://labs.arize.com/blog/tags/phoenix)
+Tags: [evals](https://labs.arize.com/blog/tags/evals), [llm-as-a-judge](https://labs.arize.com/blog/tags/llm-as-a-judge), [jev](https://labs.arize.com/blog/tags/jev), [phoenix](https://labs.arize.com/blog/tags/phoenix)

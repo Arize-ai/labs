@@ -2,7 +2,7 @@
 
 Where Phoenix goes next, from describing what happened to acting on it.
 
-May 8, 2026 · By [Mikyo King](http://labs.arize.com/team/mikyo-king.md) · 7 min read
+May 8, 2026 · By [Mikyo King](https://labs.arize.com/team/mikyo-king.md) · 7 min read
 
 Observability was built for a world where humans did the reasoning. A human deployed code, reviewed traces, triaged alerts, diagnosed failures. The tooling matched: dashboards, filters, evaluation pipelines. All of it assumed a human in the loop.
 
@@ -142,7 +142,7 @@ _Phoenix is open source. The CLI, the tracing infrastructure, the eval framework
 
 ## Cite this post
 
-> King, Mikyo. (May 2026). From an observability platform to a context platform. Arize Labs. http\://labs.arize.com/blog/from-observability-to-context-platform.
+> King, Mikyo. (May 2026). From an observability platform to a context platform. Arize Labs. https\://labs.arize.com/blog/from-observability-to-context-platform.
 
 Or in BibTeX:
 
@@ -153,8 +153,8 @@ Or in BibTeX:
   journal = {Arize Labs},
   year    = {2026},
   month   = {May},
-  url     = {http://labs.arize.com/blog/from-observability-to-context-platform}
+  url     = {https://labs.arize.com/blog/from-observability-to-context-platform}
 }
 ```
 
-Tags: [phoenix](http://labs.arize.com/blog/tags/phoenix), [evals](http://labs.arize.com/blog/tags/evals), [agents](http://labs.arize.com/blog/tags/agents)
+Tags: [phoenix](https://labs.arize.com/blog/tags/phoenix), [evals](https://labs.arize.com/blog/tags/evals), [agents](https://labs.arize.com/blog/tags/agents)

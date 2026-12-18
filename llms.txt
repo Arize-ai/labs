@@ -4,37 +4,37 @@
 
 Its projects include Arize Phoenix (https://github.com/Arize-ai/phoenix), an open-source platform for tracing and evaluating AI agents, and OpenInference (https://github.com/Arize-ai/openinference), semantic conventions and instrumentation for tracing AI applications on OpenTelemetry. The blog has the write-ups: agent design, evaluation and LLM judges, benchmarking, prompt caching and observability.
 
-Every page listed here is also markdown, at its URL plus `.md`; the links below are to those. http://labs.arize.com/llms-full.txt is the About and Blog pages in one file.
+Every page listed here is also markdown, at its URL plus `.md`; the links below are to those. https://labs.arize.com/llms-full.txt is the About and Blog pages in one file.
 
 ## About
-- [Why Arize Labs](http://labs.arize.com/mission.md): On a mission to make AI work for humanity.
+- [Why Arize Labs](https://labs.arize.com/mission.md): On a mission to make AI work for humanity.
 
 ## Blog
-- [When, if ever, are decision models confidently wrong?](http://labs.arize.com/blog/decision-model-calibration.md): At 95% confidence or higher, Luna's Decisions API was wrong on 8% to 17% of answers across three benchmarks. Jev and Gemini were rarely wrong at the same cutoff. (2026-12-15)
-- [Prompt caching with AI agents: how to reduce cost and latency](http://labs.arize.com/blog/prompt-caching-ai-agents.md): How prompt caching works for AI agents, why tool changes, idle gaps and context pruning cause cache misses, and how to measure what each miss costs. (2026-11-13)
-- [An open frontier](http://labs.arize.com/blog/welcome-to-arize-labs.md): Why Arize Labs exists, and what we mean by building in the open. (2026-11-10)
-- [How we benchmark AI agents and tools with Harbor and Arize Phoenix](http://labs.arize.com/blog/ai-agent-benchmarking-harbor-arize-phoenix.md): Benchmarking AI agents, MCP servers, skills, and CLIs in reproducible Harbor sandboxes, then inspecting the traces and annotations in Phoenix. (2026-10-05)
-- [What Jev's probabilities reveal that repeated LLM judgments miss](http://labs.arize.com/blog/jev-llm-judge-consistency.md): Jev's probabilities flag its own errors better than rerunning an LLM judge ten times. Results from 36,190 judgments across 10 Arize Phoenix evaluators. (2026-09-28)
-- [How we built UI code mode into Arize Phoenix](http://labs.arize.com/blog/ui-code-mode-in-phoenix.md): Replacing 58 UI tools with two tools and a sandbox in the browser tab. (2026-09-25)
-- [Code mode: why your agent should code](http://labs.arize.com/blog/code-mode-why-your-agent-should-code.md): Why agents do more when they write code instead of calling tools one at a time. (2026-09-08)
-- [How to measure human-LLM judge alignment](http://labs.arize.com/blog/measuring-human-llm-judge-alignment.md): No single metric proves an LLM judge is trustworthy. How to measure human-human agreement, compare it to LLM-human agreement, and diagnose errors with precision, recall, and F1. (2026-07-22)
-- [From an observability platform to a context platform](http://labs.arize.com/blog/from-observability-to-context-platform.md): Where Phoenix goes next, from describing what happened to acting on it. (2026-05-08)
+- [When, if ever, are decision models confidently wrong?](https://labs.arize.com/blog/decision-model-calibration.md): At 95% confidence or higher, Luna's Decisions API was wrong on 8% to 17% of answers across three benchmarks. Jev and Gemini were rarely wrong at the same cutoff. (2026-12-15)
+- [Prompt caching with AI agents: how to reduce cost and latency](https://labs.arize.com/blog/prompt-caching-ai-agents.md): How prompt caching works for AI agents, why tool changes, idle gaps and context pruning cause cache misses, and how to measure what each miss costs. (2026-11-13)
+- [An open frontier](https://labs.arize.com/blog/welcome-to-arize-labs.md): Why Arize Labs exists, and what we mean by building in the open. (2026-11-10)
+- [How we benchmark AI agents and tools with Harbor and Arize Phoenix](https://labs.arize.com/blog/ai-agent-benchmarking-harbor-arize-phoenix.md): Benchmarking AI agents, MCP servers, skills, and CLIs in reproducible Harbor sandboxes, then inspecting the traces and annotations in Phoenix. (2026-10-05)
+- [What Jev's probabilities reveal that repeated LLM judgments miss](https://labs.arize.com/blog/jev-llm-judge-consistency.md): Jev's probabilities flag its own errors better than rerunning an LLM judge ten times. Results from 36,190 judgments across 10 Arize Phoenix evaluators. (2026-09-28)
+- [How we built UI code mode into Arize Phoenix](https://labs.arize.com/blog/ui-code-mode-in-phoenix.md): Replacing 58 UI tools with two tools and a sandbox in the browser tab. (2026-09-25)
+- [Code mode: why your agent should code](https://labs.arize.com/blog/code-mode-why-your-agent-should-code.md): Why agents do more when they write code instead of calling tools one at a time. (2026-09-08)
+- [How to measure human-LLM judge alignment](https://labs.arize.com/blog/measuring-human-llm-judge-alignment.md): No single metric proves an LLM judge is trustworthy. How to measure human-human agreement, compare it to LLM-human agreement, and diagnose errors with precision, recall, and F1. (2026-07-22)
+- [From an observability platform to a context platform](https://labs.arize.com/blog/from-observability-to-context-platform.md): Where Phoenix goes next, from describing what happened to acting on it. (2026-05-08)
 
 ## Team
-- [Jason Lopatecki](http://labs.arize.com/team/jason-lopatecki.md): Advisor
-- [Aparna Dhinakaran](http://labs.arize.com/team/aparna-dhinakaran.md): Advisor
-- [Mikyo King](http://labs.arize.com/team/mikyo-king.md): Member of Technical Staff
-- [Roger Yang](http://labs.arize.com/team/roger-yang.md): Member of Technical Staff
-- [Xander Song](http://labs.arize.com/team/xander-song.md): Member of Technical Staff
-- [Dustin Ngo](http://labs.arize.com/team/dustin-ngo.md): Member of Technical Staff
-- [Tony Powell](http://labs.arize.com/team/tony-powell.md): Member of Technical Staff
-- [Yasmine Frigui](http://labs.arize.com/team/yasmine-frigui.md): Member of Technical Staff
-- [Elizabeth Hutton](http://labs.arize.com/team/elizabeth-hutton.md): Member of Technical Staff
-- [Rick Steele](http://labs.arize.com/team/rick-steele.md): Member of Technical Staff
-- [Nick Golden](http://labs.arize.com/team/nick-golden.md): Member of Technical Staff
-- [Mora Vigo Malusardi](http://labs.arize.com/team/mora-vigo-malusardi.md): Member of Technical Staff
+- [Jason Lopatecki](https://labs.arize.com/team/jason-lopatecki.md): Advisor
+- [Aparna Dhinakaran](https://labs.arize.com/team/aparna-dhinakaran.md): Advisor
+- [Mikyo King](https://labs.arize.com/team/mikyo-king.md): Member of Technical Staff
+- [Roger Yang](https://labs.arize.com/team/roger-yang.md): Member of Technical Staff
+- [Xander Song](https://labs.arize.com/team/xander-song.md): Member of Technical Staff
+- [Dustin Ngo](https://labs.arize.com/team/dustin-ngo.md): Member of Technical Staff
+- [Tony Powell](https://labs.arize.com/team/tony-powell.md): Member of Technical Staff
+- [Yasmine Frigui](https://labs.arize.com/team/yasmine-frigui.md): Member of Technical Staff
+- [Elizabeth Hutton](https://labs.arize.com/team/elizabeth-hutton.md): Member of Technical Staff
+- [Rick Steele](https://labs.arize.com/team/rick-steele.md): Member of Technical Staff
+- [Nick Golden](https://labs.arize.com/team/nick-golden.md): Member of Technical Staff
+- [Mora Vigo Malusardi](https://labs.arize.com/team/mora-vigo-malusardi.md): Member of Technical Staff
 
 ## Optional
-- [Careers](http://labs.arize.com/careers.md): Open roles at Arize Labs, with links to apply on Arize's job board
-- [Credits](http://labs.arize.com/credits.md): Photography and typefaces this site uses, and their licences
-- [Blog feed](http://labs.arize.com/rss.xml): RSS, every post newest first
+- [Careers](https://labs.arize.com/careers.md): Open roles at Arize Labs, with links to apply on Arize's job board
+- [Credits](https://labs.arize.com/credits.md): Photography and typefaces this site uses, and their licences
+- [Blog feed](https://labs.arize.com/rss.xml): RSS, every post newest first
