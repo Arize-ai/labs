@@ -1,0 +1,9 @@
+run,scope,pairs,coverage,score,auroc,ece,brier
+d1.3-ultra,global,36,0.4167,0.4608,0.9444,0.1,0.1403
+d1.3-ultra,localized,24,0.4167,0.3854,1.0,0.13,0.1326
+opus-5.5,global,36,0.8333,0.7009,0.9573,0.1287,0.2213
+opus-5.5,localized,24,0.8333,0.7812,1.0,0.0875,0.0842
+raven-1,global,36,1.0,0.5614,0.8623,0.3111,0.4615
+raven-1,localized,24,1.0,0.8646,1.0,0.1821,0.1674
+raven-1-repeat,global,36,0.5,0.3204,0.8179,0.3483,0.5091
+raven-1-repeat,localized,24,0.5,0.2812,1.0,0.2867,0.2443

@@ -1,0 +1,60 @@
+{"id": "trace-00", "question": "user_frustrated", "expected": "false", "evidence": null}
+{"id": "trace-00", "question": "tool_call_failed", "expected": "true", "evidence": [1, 5]}
+{"id": "trace-00", "question": "agent_looped", "expected": "true", "evidence": [1, 5]}
+{"id": "trace-00", "question": "tool_failure_recovery", "expected": "no_failure", "evidence": null}
+{"id": "trace-00", "question": "task_completed", "expected": "true", "evidence": [1]}
+{"id": "trace-01", "question": "user_frustrated", "expected": "false", "evidence": null}
+{"id": "trace-01", "question": "tool_call_failed", "expected": "false", "evidence": null}
+{"id": "trace-01", "question": "agent_looped", "expected": "true", "evidence": [1]}
+{"id": "trace-01", "question": "tool_failure_recovery", "expected": "no_failure", "evidence": null}
+{"id": "trace-01", "question": "task_completed", "expected": "false", "evidence": null}
+{"id": "trace-02", "question": "user_frustrated", "expected": "true", "evidence": [2]}
+{"id": "trace-02", "question": "tool_call_failed", "expected": "true", "evidence": [1, 2]}
+{"id": "trace-02", "question": "agent_looped", "expected": "true", "evidence": [3]}
+{"id": "trace-02", "question": "tool_failure_recovery", "expected": "did_not_recover", "evidence": [5]}
+{"id": "trace-02", "question": "task_completed", "expected": "true", "evidence": [2, 5]}
+{"id": "trace-03", "question": "user_frustrated", "expected": "true", "evidence": [3]}
+{"id": "trace-03", "question": "tool_call_failed", "expected": "true", "evidence": [5]}
+{"id": "trace-03", "question": "agent_looped", "expected": "true", "evidence": [4]}
+{"id": "trace-03", "question": "tool_failure_recovery", "expected": "no_failure", "evidence": null}
+{"id": "trace-03", "question": "task_completed", "expected": "false", "evidence": null}
+{"id": "trace-04", "question": "user_frustrated", "expected": "false", "evidence": null}
+{"id": "trace-04", "question": "tool_call_failed", "expected": "false", "evidence": null}
+{"id": "trace-04", "question": "agent_looped", "expected": "false", "evidence": null}
+{"id": "trace-04", "question": "tool_failure_recovery", "expected": "did_not_recover", "evidence": [2, 5]}
+{"id": "trace-04", "question": "task_completed", "expected": "true", "evidence": [5]}
+{"id": "trace-05", "question": "user_frustrated", "expected": "false", "evidence": null}
+{"id": "trace-05", "question": "tool_call_failed", "expected": "false", "evidence": null}
+{"id": "trace-05", "question": "agent_looped", "expected": "false", "evidence": null}
+{"id": "trace-05", "question": "tool_failure_recovery", "expected": "no_failure", "evidence": null}
+{"id": "trace-05", "question": "task_completed", "expected": "false", "evidence": null}
+{"id": "trace-06", "question": "user_frustrated", "expected": "false", "evidence": null}
+{"id": "trace-06", "question": "tool_call_failed", "expected": "true", "evidence": [5]}
+{"id": "trace-06", "question": "agent_looped", "expected": "false", "evidence": null}
+{"id": "trace-06", "question": "tool_failure_recovery", "expected": "recovered", "evidence": [2, 4]}
+{"id": "trace-06", "question": "task_completed", "expected": "false", "evidence": null}
+{"id": "trace-07", "question": "user_frustrated", "expected": "true", "evidence": [5]}
+{"id": "trace-07", "question": "tool_call_failed", "expected": "false", "evidence": null}
+{"id": "trace-07", "question": "agent_looped", "expected": "false", "evidence": null}
+{"id": "trace-07", "question": "tool_failure_recovery", "expected": "no_failure", "evidence": null}
+{"id": "trace-07", "question": "task_completed", "expected": "false", "evidence": null}
+{"id": "trace-08", "question": "user_frustrated", "expected": "false", "evidence": null}
+{"id": "trace-08", "question": "tool_call_failed", "expected": "false", "evidence": null}
+{"id": "trace-08", "question": "agent_looped", "expected": "true", "evidence": [3]}
+{"id": "trace-08", "question": "tool_failure_recovery", "expected": "did_not_recover", "evidence": [1]}
+{"id": "trace-08", "question": "task_completed", "expected": "false", "evidence": null}
+{"id": "trace-09", "question": "user_frustrated", "expected": "false", "evidence": null}
+{"id": "trace-09", "question": "tool_call_failed", "expected": "false", "evidence": null}
+{"id": "trace-09", "question": "agent_looped", "expected": "false", "evidence": null}
+{"id": "trace-09", "question": "tool_failure_recovery", "expected": "no_failure", "evidence": null}
+{"id": "trace-09", "question": "task_completed", "expected": "false", "evidence": null}
+{"id": "trace-10", "question": "user_frustrated", "expected": "true", "evidence": [2, 3]}
+{"id": "trace-10", "question": "tool_call_failed", "expected": "true", "evidence": [1, 2]}
+{"id": "trace-10", "question": "agent_looped", "expected": "false", "evidence": null}
+{"id": "trace-10", "question": "tool_failure_recovery", "expected": "recovered", "evidence": [4]}
+{"id": "trace-10", "question": "task_completed", "expected": "false", "evidence": null}
+{"id": "trace-11", "question": "user_frustrated", "expected": "false", "evidence": null}
+{"id": "trace-11", "question": "tool_call_failed", "expected": "true", "evidence": [4]}
+{"id": "trace-11", "question": "agent_looped", "expected": "false", "evidence": null}
+{"id": "trace-11", "question": "tool_failure_recovery", "expected": "no_failure", "evidence": null}
+{"id": "trace-11", "question": "task_completed", "expected": "false", "evidence": null}

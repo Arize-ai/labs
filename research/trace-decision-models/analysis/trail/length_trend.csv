@@ -1,0 +1,7 @@
+run,versus,split_tokens,short_traces,long_traces,short_share,long_share,gain,gain_low,gain_high,trend
+d1.3-ultra,opus-5.5,64000,26,0,,,,,,
+gemini-decision-2,opus-5.5,64000,90,0,,,,,,
+haiku-5.5,opus-5.5,64000,141,7,0.9528,1.0831,0.1303,-0.1268,0.308,unresolved
+jev-1.14,opus-5.5,64000,140,0,,,,,,
+luna,opus-5.5,64000,57,0,,,,,,
+sonnet-5.5,opus-5.5,64000,141,7,1.0018,1.0308,0.0289,-0.2941,0.2014,unresolved
