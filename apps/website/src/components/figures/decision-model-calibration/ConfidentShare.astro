@@ -1,42 +1,52 @@
 ---
 import reliability from "../../../../../../research/decision-model-calibration/analysis/reliability.json";
+import refresh from "../../../../../../research/decision-model-calibration/refresh-2026-12-23/metrics.json";
 import Figure from "../../figure/Figure.astro";
 
+const { comparison = false } = Astro.props as { comparison?: boolean };
 const models = [
   { id: "gemini", label: "Gemini" },
   { id: "jev", label: "Jev" },
   { id: "luna", label: "Luna" },
 ] as const;
+const versions = [
+  { id: "gemini", label: "Gemini 1", run: "before" },
+  { id: "gemini", label: "Gemini 2", run: "after" },
+  { id: "jev", label: "Jev 1.14", run: "before" },
+  { id: "jev", label: "Jev 1.16", run: "after" },
+] as const;
 
 // HaluBench is scored without the 202 items whose label Opus and Sol both reject.
 const benchmarks = [
-  { id: "proofwriter", label: "ProofWriter", note: "" },
-  { id: "judgebench", label: "JudgeBench", note: "" },
-  { id: "halubench_excluding_disputed_labels", label: "HaluBench", note: ", disputed items left out" },
+  { id: "proofwriter", label: "ProofWriter", refreshed: "ProofWriter", note: "" },
+  { id: "judgebench", label: "JudgeBench", refreshed: "JudgeBench", note: "" },
+  { id: "halubench_excluding_disputed_labels", label: "HaluBench", refreshed: "HaluBench, disputed excluded", note: ", disputed items left out" },
 ] as const;
 
 const count = (value: number) => value.toLocaleString("en-US");
 const percent = (value: number, digits: number) => `${(100 * value).toFixed(digits)}%`;
 const ticks = [0, 25, 50, 75, 100];
 
-const panels = benchmarks.map(({ id, label, note }) => {
+const panels = benchmarks.map(({ id, label, refreshed, note }) => {
   const sample = reliability.samples[id].models;
+  const runs = comparison
+    ? [...versions.map(({ id, label, run }) => ({ label, result: refresh[refreshed][id][run] })), { label: "Luna", result: sample.luna }]
+    : models.map(({ id, label }) => ({ label, result: sample[id] }));
   return {
     label,
     note,
     answers: sample.jev.n,
-    rows: models.map((model) => {
-      const result = sample[model.id];
+    rows: runs.map(({ label: model, result }) => {
       const confident = result.at_or_above["0.95"];
       const [lo, hi] = confident.error_rate_ci95_wilson;
       return {
-        label: model.label,
+        label: model,
         // Bar length: confident answers as a share of all answers. Solid end: the wrong ones, on the same scale.
         share: (100 * confident.n) / result.n,
         wrong: (100 * confident.num_wrong) / result.n,
         shareText: percent(confident.n / result.n, 0),
         wrongText: confident.num_wrong === 0 ? "0%" : percent(confident.error_rate, 1),
-        tip: `${model.label}, ${label}\nConfident: ${count(confident.n)} of ${count(result.n)}\nWrong: ${count(confident.num_wrong)} of ${count(confident.n)}\n95% confidence interval: ${(100 * lo).toFixed(1)} to ${percent(hi, 1)}`,
+        tip: `${model}, ${label}\nConfident: ${count(confident.n)} of ${count(result.n)}\nWrong: ${count(confident.num_wrong)} of ${count(confident.n)}\n95% confidence interval: ${(100 * lo).toFixed(1)} to ${percent(hi, 1)}`,
       };
     }),
   };
@@ -44,7 +54,7 @@ const panels = benchmarks.map(({ id, label, note }) => {
 ---
 
 <Figure title="How often each model was confident, and how often it was then wrong">
-  <div class="cs">
+  <div class="cs" data-comparison={comparison ? "" : undefined}>
     <div class="cs-head" aria-hidden="true">
       <span class="cs-what">Answers at 95% confidence or higher, as a share of all answers</span>
       <span class="cs-right">Confident</span>
@@ -81,11 +91,17 @@ const panels = benchmarks.map(({ id, label, note }) => {
     </p>
   </div>
   <Fragment slot="caption">
-    Each bar is the share of a model's answers that it gave at 95% confidence or higher, and the orange portion
-    of the bar is the part of those that were wrong. The numbers beside each bar show the percentages.
-    Confidence here is the probability the model put on its answer, not the separate confidence
-    field that some of the APIs also return. HaluBench results are reported with the 202 disputed items removed.
-    Hover over or focus a row for the counts and the 95% confidence interval.
+    {comparison ? <>
+      Gemini Decision 2 made more confident errors on ProofWriter, from 1 of 103 to 32 of 425.
+      Each bar shows answers at 95% confidence or higher. Orange marks the wrong ones. Luna comes from the
+      first study. Hover over or focus a row for counts and a 95% confidence interval.
+    </> : <>
+      Each bar is the share of a model's answers that it gave at 95% confidence or higher, and the orange portion
+      of the bar is the part of those that were wrong. The numbers beside each bar show the percentages.
+      Confidence here is the probability the model put on its answer, not the separate confidence
+      field that some of the APIs also return. HaluBench results are reported with the 202 disputed items removed.
+      Hover over or focus a row for the counts and the 95% confidence interval.
+    </>}
   </Fragment>
 </Figure>
 
@@ -114,6 +130,8 @@ const panels = benchmarks.map(({ id, label, note }) => {
   .cs-grid span[data-zero] { background: var(--fig-line-strong); }
   .cs-row { min-height: 28px; }
   .cs-label { color: var(--fg); }
+  .cs[data-comparison] .cs-row { min-height: 22px; }
+  .cs[data-comparison] .cs-label { white-space: nowrap; }
   .cs-track { position: relative; height: 16px; }
   .cs-bar, .cs-wrong { position: absolute; top: 0; bottom: 0; }
   .cs-bar {
@@ -135,6 +153,7 @@ const panels = benchmarks.map(({ id, label, note }) => {
   .cs-key-wrong { background: var(--accent); }
   @media (max-width: 560px) {
     .cs { --label-w: 3.25rem; --share-w: 3.75rem; --err-w: 3.5rem; --col-gap: var(--space-2); }
+    .cs[data-comparison] { --label-w: 3.75rem; }
     .cs-track { height: 14px; }
     .cs-ticks span:nth-child(even) { display: none; }
   }

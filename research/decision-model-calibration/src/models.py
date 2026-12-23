@@ -24,6 +24,7 @@ A successful answer has `label`, `probabilities` (None for an LLM), `confidence`
 """
 
 REASONING_EFFORT = "high"
+JEV_DECISION_MODEL = os.environ.get("JEV_DECISION_MODEL", "jev-latest")
 GEMINI_DECISION_MODEL = os.environ.get("GEMINI_DECISION_MODEL", "gemini-decision-1")
 MAX_ATTEMPTS = 6
 
@@ -96,7 +97,7 @@ async def _ask_jev(item: Item) -> Answer:
         lambda: _client("typesafe").system_one(
             state=item["state"],
             questions={"label": Choice(instructions=item["instructions"], criteria=item["choices"])},
-            model="jev-latest",
+            model=JEV_DECISION_MODEL,
         )
     )
     choice = response.choices["label"]
@@ -304,7 +305,7 @@ class LLM:
 
 
 MODELS: dict[str, DecisionModel | LLM] = {
-    "jev": DecisionModel("jev-latest", _ask_jev),
+    "jev": DecisionModel(JEV_DECISION_MODEL, _ask_jev),
     "luna": DecisionModel("gpt-6-luna", _ask_luna),
     "gemini": DecisionModel(GEMINI_DECISION_MODEL, _ask_gemini),
     "opus-5.5": LLM("claude-opus-5-5", REASONING_EFFORT, _ask_opus),
