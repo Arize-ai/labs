@@ -8,6 +8,7 @@ import pierreLight from "@pierre/theme/pierre-light";
 import pierreDark from "@pierre/theme/pierre-dark";
 
 import llmsTxt from "./src/integrations/llms-txt.mjs";
+import postPdf from "./src/integrations/post-pdf.mjs";
 
 /**
  * Pierre's themes are typed as readonly objects, which Shiki's mutable theme
@@ -83,8 +84,9 @@ export default defineConfig({
   base: BASE,
   // Fully static: GitHub Pages serves the built files and runs no server code.
   // llms.txt, llms-full.txt and a markdown copy of each post and page: see
-  // src/integrations/llms-txt.mjs.
-  integrations: [mdx(), sitemap(), llmsTxt(), devTools],
+  // src/integrations/llms-txt.mjs. A PDF of each post: see
+  // src/integrations/post-pdf.mjs.
+  integrations: [mdx(), sitemap(), llmsTxt(), postPdf(), devTools],
   // Code blocks use the Pierre theme (https://diffs.com/theme). Shiki emits
   // the light colors inline and the dark ones as --shiki-dark variables;
   // global.css switches to them with the site's theme.

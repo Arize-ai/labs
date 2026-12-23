@@ -19,6 +19,8 @@ const { src, title, height = 560, caption } = Astro.props;
 
 <figure>
   <iframe src={src} title={title} loading="lazy" style={`height: ${height}px`} referrerpolicy="no-referrer"></iframe>
+  <!-- Paper can't show the page, so print and the PDF say where it is. -->
+  <p class="print-only" data-markdown-ignore>Interactive: {title}, at <a href={src}>{src}</a></p>
   {caption && <figcaption>{caption}</figcaption>}
 </figure>
 

@@ -54,8 +54,9 @@ In order, top to bottom:
    column.
 4. **Meta line** (optional, `meta` slot). One line of mono caps, `--dim`,
    items spaced by `--space-6` and wrapping on narrow screens. Posts show
-   date (and "Updated" date), author, reading time and share links, in that
-   order. Other pages leave it out unless they have the same kind of facts.
+   date (and "Updated" date), author, reading time, the PDF download and
+   share links, in that order. Other pages leave it out unless they have the
+   same kind of facts.
 5. **Extras** (optional, default slot). Navigation that belongs to the
    header, such as the blog's tag list or a "← All posts" link.
 
@@ -141,11 +142,65 @@ Every post ends with a citation block,
 from the frontmatter by [`citation.ts`](./src/lib/citation.ts), so posts
 don't add one. It has a mono caps label, the reference line in a quote
 (`Family, Given. (Mon YYYY). Title. Arize Labs. URL.`), and the same
-reference as a BibTeX entry in a code block with a Copy button.
+reference as a BibTeX entry in a code block with a Copy button, then a
+"Download PDF" button ([`PdfLink`](./src/components/PdfLink.astro)).
 
 Authors are listed by family name, taken as the last word of their `name`.
 When that's wrong, for example with two family names, set `citeAs:
 "Family, Given"` in the team entry.
+
+The post's `<head>` also carries Google Scholar's `citation_*` tags (title,
+authors as "Family, Given", dates, abstract, keywords and the PDF), which
+Zotero and other reference managers read when a reader saves the page.
+
+## Print and PDF
+
+Every post can be read on paper. The print stylesheet,
+[`print.css`](./src/styles/print.css), sets a post like a preprint, and
+[`post-pdf.mjs`](./src/integrations/post-pdf.mjs) prints it to a PDF with
+Chrome at build time, at the post's URL plus `.pdf`. The `PDF` button in the
+meta line and "Download PDF" under the citation link to it. Video posts have
+no PDF.
+
+On paper a post is:
+
+1. **Masthead.** `Arize Labs` and the post's address in mono caps, over a
+   rule. First page only.
+2. **Title block**, centred ([`PaperFront`](./src/components/PaperFront.astro),
+   which only print shows): the title, the authors, their affiliation in
+   italics, the dates, then the **abstract** with the tags as keywords. The
+   abstract is the post's `abstract` in frontmatter, or its `description`.
+   Write an `abstract` for a post that reads as a paper: a paragraph that
+   states the question, the method and the result.
+3. **Body.** One justified column of Source Serif at 10.5pt, hyphenated.
+   Sections are numbered, `1` for `##` and `1.1` for `###`, up to the
+   first Appendix or References `##`. After it nothing is numbered, but
+   an Appendix's `###`s are lettered `A`, `B`, `C`. The list under
+   References is set with hanging indents. Name those sections exactly so.
+4. **Figures** keep their frame and sans type, at the column's width. The
+   title moves under the frame as the caption's first line, `Figure 1:`
+   (refer to figures in the text as "Figure 1", which reads on both). A
+   figure never splits across pages unless it's taller than one. Animated
+   figures print their finished state, charts fully grown, and a figure with
+   variants prints the one selected, with that button as its label.
+5. **Tables** are set as booktabs: a rule above, under the header and
+   below, with no rules between rows. **Code** wraps rather than scrolls.
+6. **Cite this post**, without the PDF button.
+
+Paper leaves out the nav, footer, hero and cover art, the outline, share
+and copy buttons, the full screen viewer and embedded pages (an `<Embed>`
+prints its address instead). Print is always the light theme on white.
+Pages after the first carry `Arize Labs` and the title as a running head,
+and every page its number.
+
+Captions are read on paper too: say what to take away first, and keep
+"Hover over…" to a last sentence.
+
+To check a post, run `astro dev` and open `/blog/<post>.pdf`, which prints
+it on request, or print the page from the browser. A build needs Google
+Chrome or a Playwright Chromium (`PDF_BROWSER` names another binary);
+without one it fails on CI and warns locally. `SITE_PDF=false` builds
+without PDFs.
 
 ## Figures
 

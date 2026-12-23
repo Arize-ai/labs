@@ -68,5 +68,14 @@ export const outlineOf = <H extends { depth: number; text: string }>(headings: H
 export const postArtSeed = (post: Post) => post.data.artSeed ?? post.id;
 
 export const postUrl = (post: Post) => withBase(`/blog/${post.id}`);
+/**
+ * A post's PDF: its page printed with the print stylesheet (src/styles/print.css)
+ * by src/integrations/post-pdf.mjs, at the post's URL plus `.pdf`.
+ */
+export const postPdfUrl = (post: Post) => withBase(`/blog/${post.id}.pdf`);
+/** Every post has a PDF but a video post, whose page is mostly its video. */
+export const postHasPdf = (post: Post) => !post.data.video;
+/** The name a downloaded PDF is saved as. */
+export const postPdfFilename = (post: Post) => `arize-labs-${post.id}.pdf`;
 export const memberUrl = (member: Member | { id: string }) => withBase(`/team/${member.id}`);
 export const tagUrl = (tag: string) => withBase(`/blog/tags/${tagSlug(tag)}`);
