@@ -1,7 +1,9 @@
 ---
 import calibration from "../../../../../../research/decision-model-calibration/analysis/calibration.json";
+import refresh from "../../../../../../research/decision-model-calibration/refresh-2026-12-23/metrics.json";
 import Figure from "../../figure/Figure.astro";
 
+const { comparison = false } = Astro.props as { comparison?: boolean };
 const models = [
   { id: "jev", label: "Jev" },
   { id: "gemini", label: "Gemini" },
@@ -14,8 +16,21 @@ const y = (value: number) => ((value - min) / (max - min)) * 100;
 // Questions at this proof depth or deeper need more than one reasoning step.
 const HARD = 2;
 
-const panels = models.map(({ id, label }) => {
-  const rows = calibration.proofwriter.confident_errors[id].by_depth;
+const versions = [
+  { id: "gemini-1", label: "Gemini Decision 1", byDepth: refresh.ProofWriter.gemini.before.diagnostics.by_depth },
+  { id: "gemini-2", label: "Gemini Decision 2", byDepth: refresh.ProofWriter.gemini.after.diagnostics.by_depth },
+  { id: "jev-1-16", label: "Jev 1.16", byDepth: refresh.ProofWriter.jev.after.diagnostics.by_depth },
+];
+const series = comparison
+  ? versions.map(({ id, label, byDepth }) => ({
+      id, label,
+      rows: Object.entries(byDepth).map(([depth, { correct, confidence }]) => ({
+        depth: Number(depth), accuracy: correct, mean_confidence: confidence,
+      })),
+    }))
+  : models.map(({ id, label }) => ({ id, label, rows: calibration.proofwriter.confident_errors[id].by_depth }));
+
+const panels = series.map(({ id, label, rows }) => {
   // Hover strips tile the plot: each runs halfway to its neighbours, and the two end strips reach into the plot's margins.
   const half = 50 / (rows.length - 1);
   const points = rows.map(({ depth, accuracy, mean_confidence }, index) => {
@@ -94,8 +109,10 @@ const panels = models.map(({ id, label }) => {
     <span><i class="dc-key-over" aria-hidden="true"></i>Confidence above accuracy</span>
   </p>
   <Fragment slot="caption">
-    Jev's and Gemini's confidence fell as the proofs got longer, in step with their accuracy. Luna's confidence
-    leveled off near 73% while its accuracy kept falling, which opens the shaded gap. Each point is 90
+    {comparison
+      ? "At depth 5, Gemini Decision 2 averaged 91% confidence and 76% accuracy. Jev 1.16 averaged 93% confidence and 97% accuracy."
+      : "Jev's and Gemini's confidence fell as the proofs got longer, in step with their accuracy. Luna's confidence leveled off near 73% while its accuracy kept falling, which opens the shaded gap."}
+    Each point is 90
     questions at one proof depth, the number of rule applications the answer needs. Hover over or focus a depth
     for its numbers.
   </Fragment>

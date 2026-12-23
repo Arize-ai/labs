@@ -29,22 +29,22 @@ class Variant:
     label_only: bool = False
 
 
-def path_of(dataset: str, run_name: str) -> pathlib.Path:
-    return RESULTS / dataset / f"{run_name}.jsonl"
+def path_of(dataset: str, run_name: str, *, root: pathlib.Path = RESULTS) -> pathlib.Path:
+    return root / dataset / f"{run_name}.jsonl"
 
 
 def exists(dataset: str, run_name: str) -> bool:
     return path_of(dataset, run_name).exists()
 
 
-def load(dataset: str, run_name: str) -> pd.DataFrame:
+def load(dataset: str, run_name: str, *, root: pathlib.Path = RESULTS) -> pd.DataFrame:
     """Returns one row per answered item: the answer, the expected label, the item's metadata, and `correct`.
 
     A failed or refused call has an `error` and no `label` or `confidence`, and counts as not correct.
     """
     labels = {row["id"]: row for row in datasets.load_labels(dataset)}
     rows = {}
-    with open(path_of(dataset, run_name)) as f:
+    with open(path_of(dataset, run_name, root=root)) as f:
         for line in f:
             row = json.loads(line)
             label, answer = labels[row["id"]], row["result"]

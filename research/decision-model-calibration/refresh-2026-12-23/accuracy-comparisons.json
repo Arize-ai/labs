@@ -1,0 +1,23 @@
+{
+  "JudgeBench: Gemini Decision 2 minus Jev 1.16": {
+    "delta": 0.0104839,
+    "ci95": [
+      -0.0137097,
+      0.0346774
+    ]
+  },
+  "HaluBench: Gemini Decision 2 minus Sol 6.1": {
+    "delta": 0.0197674,
+    "ci95": [
+      0.00775194,
+      0.0321705
+    ]
+  },
+  "HaluBench: Gemini Decision 2 minus Opus 5.5": {
+    "delta": -0.0164013,
+    "ci95": [
+      -0.0276125,
+      -0.0051974
+    ]
+  }
+}
