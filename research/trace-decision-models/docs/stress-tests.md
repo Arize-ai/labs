@@ -36,6 +36,11 @@ baseline every long-window model has to beat.
 Cutting the trace down to its opening and end is cheaper still. It already runs as
 `--fit truncate` on the main suite, and serves as the floor.
 
+A fifth design, **investigate**, indexes the trace and lets an agent search it. Examples are SAFARI's read-and-search
+agent and TraceWatch's step overview plus SQL. On a frontier model it fails the cost premise. TraceWatch's Haiku 5.5
+screen, at about $0.09 for a 500K-token trace, would not. It is out of this round: it is the next design to test if
+the decision models fail stress 11. See [related work](related-work.md).
+
 ## Ground rules
 
 1. **Truth comes from people or from construction, never from another model.** Scores are against
@@ -58,7 +63,16 @@ Cutting the trace down to its opening and end is cheaper still. It already runs 
 6. **Every score comes with its cost and its length.** Results are reported per length group, never
    as one average, beside the list-price cost of a trace at that length.
 7. **Freeze before running.** The questions, prompts, grid and hypotheses below are fixed before a
-   model runs. Later changes are dated in [the deviations](analysis-plan.md#deviations).
+   model runs. Later changes are dated in [the deviations](analysis-plan.md#deviations). A held-out set shares no task
+   or repository with anything used to write the prompts.
+8. **Record the model that answered.** Every answer keeps the provider and model that served it. TraceWatch found
+   that 15.2% of its full-context Opus 5.5 runs were silently served by Opus 4.8 after a refusal
+   ([related work](related-work.md#what-this-study-adopts)).
+9. **A person settles disputed labels, never a model.** False alarms are audited before they count against a model,
+   along with a random sample of the negatives nobody flagged. Scores are reported on the original labels and after
+   the audit.
+10. **Say what a token counts.** Lengths are given as the content a model reads, with resent history merged. When
+    another study's length is quoted, give its unit too: raw span JSON is about eight times longer at TRAIL's median.
 
 ## Review of the work so far
 
@@ -111,6 +125,26 @@ What holds, and what to change before more money is spent.
 10. **Run raven-1 on TRAIL after January 1, 2027.** Its paid tier starts then. The free tier's
     provider may keep prompts, which TRAIL's terms don't allow for. The run costs under $1.
 
+Added on 2026-12-23, from [related work](related-work.md):
+
+11. **Use LongRCA for long, real, human-labelled traces.** Stress 10 waits on labels, but LongRCA Bench already has
+    them. It holds 1,140 natural failures, each with its root-cause step labelled by people.
+    - LongRCA-Mini has 200 traces, 40 from each of five benchmarks. Measured: median 39k tokens, 19 traces over 128k,
+      longest 332k.
+    - Its SWE-bench Pro traces have a median of 104k tokens and 240 steps, with the root cause at a median 17% of the
+      way in. That is an early-evidence test for raven-1, which E4 found favours late events.
+    - Every trace failed, so the test is localization, not detection: does raven-1 cite, or Haiku 5.5 name, a step
+      within ±5 of the root? The ceiling is the human pair agreement of 50.3% within ±5.
+    - LongRCA states no licence. Keep it local, publish aggregates only, and ask its authors before publishing results.
+12. **Score steps with a tolerance.** Report hits within ±5 steps, as LongRCA and Who&When do, beside exact hits. For
+    each length group, report dollars per right answer (CoLFA's Cost-of-Pass) as well as cost per trace.
+13. **Pair positives with clean twins.** The padded TRAIL needles (change 7) come in pairs: the same padding around a
+    needle with the error, and around its clean counterpart. A model is then scored on whether the failing twin
+    scores higher, and on false alarms against matched clean text. This follows TraceWatch's paired runs and Who&When
+    Pro's error-injected seeds.
+14. **Report TRAIL's length both ways.** As raw span JSON, 88 TRAIL traces are over 64k tokens and the longest is 2.26M.
+    After merging resent history, 7 are over 64k and the longest is 139k. State this beside every TRAIL length result.
+
 ## The stress tests
 
 | # | Stress | What it measures | Suite | Status |
@@ -125,6 +159,7 @@ What holds, and what to change before more money is spent.
 | 8 | Over-flagging | False alarms on E4 negatives and TRAIL, and the score at a fitted threshold | E4, TRAIL | In part |
 | 9 | Stability | The same answers when asked twice, or with more questions a request | E0 | raven-1 done |
 | 10 | Long real traces, labelled | All of the above on real traces over 128k tokens, labelled by people | [Main suite](method.md#data) | Needs labels |
+| 11 | Finding the root cause in real runs | Within ±5 steps of the human-labelled root, on LongRCA-Mini (39k median, up to 332k), with Who&When's Magentic-One runs as a short control | LongRCA importer, to build | Data downloaded and measured |
 
 ## Plan and budget
 
@@ -141,7 +176,8 @@ Nothing here calls Opus 5.5 or Sonnet 5.5.
 | 5 | Finish TRAIL | Jev, Gemini, Luna and d1.3-ultra on the traces not yet sent; raven-1 after January 1 | under $1 |
 | 6 | Real text at length | Each cheap model on 40 TRAIL needles at 64k, 240k and 900k, as far as its window reaches; Haiku 5.5 at 64k only | about $12 |
 | 7 | Stability | E0 on Jev 1.14, Gemini Decision 2 and Haiku 5.5 | about $5.50 |
-| | **Total** | | **about $46**, of which about $11 is Haiku 5.5 |
+| 8 | Root cause in real runs | raven-1 on all 200 LongRCA-Mini traces, after January 1; Haiku 5.5 on the 169 at or under 128k | $0.18 and about $1.70 |
+| | **Total** | | **about $48**, of which about $13 is Haiku 5.5 |
 
 Steps 1 to 3 and 5 need OpenRouter credit. Anthropic billed 1.2 to 1.5 times the estimate on
 earlier runs, so Haiku's share may reach $16. Labelling the main set costs people's time, not
@@ -165,6 +201,9 @@ haystacks or needles. A drop of 0.10 or more counts as breaking.
 5. **Real text.** On TRAIL padded to 240k, each model's hit rate on needles with an error is within
    0.10 of its rate on the needle alone, and its false-alarm rate on clean needles rises by less
    than 0.10.
+6. **Early evidence.** On LongRCA-Mini, raven-1 cites a step within ±5 of the root less often when the root sits in
+   the first quarter of the trace than when it sits later. This is what E4's depth effect predicts. The result is
+   reported against the 50.3% human ceiling.
 
 ## Run a stress test on another model
 

@@ -6,4 +6,5 @@ order,test,models,traces,cost_usd,needs
 5,Finish TRAIL,"Jev 1.14, Gemini Decision 2, GPT-6 Luna and d1.3-ultra; then raven-1",the rest of 148,1.00,"OpenRouter credit; raven-1 waits for its paid tier on January 1, 2027"
 6,Real text at length,"Every cheap model, as far as its window reaches; Haiku 5.5 at 64k only","40 TRAIL needles padded to 64k, 240k and 900k",12.00,The padded TRAIL test is still to build
 7,Stability (E0),"Jev 1.14, Gemini Decision 2 and Haiku 5.5",30 topics,5.50,OpenRouter credit
-8,Long real traces labelled by people,Every cheap model,at least 100 over 128k,,Labelling
+8,Finding the root cause in real runs (LongRCA-Mini),raven-1 and Haiku 5.5 (up to 128k),"200 real failures, median 39k and up to 332k tokens",1.88,"An importer, still to build; raven-1 waits for January 1, 2027; check the dataset licence before publishing"
+9,Long real traces labelled by people,Every cheap model,at least 100 over 128k,,Labelling

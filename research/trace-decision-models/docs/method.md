@@ -4,6 +4,7 @@ This is Track 1 of the research plan [Decision models for trace analysis (raven-
 dive)][plan]. The study's frame is [the stress tests](stress-tests.md): how trajectory evaluators of
 three designs hold up when traces get long and the budget per trace is small. This file gives the
 method of each suite. raven-1's launch claims, below, are tested as part of it.
+For how raven-1 is built, see [How raven-1 works](raven-1.md).
 
 raven-1 is free on OpenRouter until January 1, 2027, 00:00 UTC. Run it first.
 
