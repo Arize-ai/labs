@@ -1,0 +1,800 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+  .sm { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); max-width: 72em; }
+  .sm-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+  .sm h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+  .sm h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; }
+  .sm p, .sm li { line-height: 1.55; max-width: 62em; }
+  .sm-lede { font-size: var(--cds-font-size-body); margin: var(--cds-gap-sm) 0 0; }
+  .sm-section { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+  .sm-section > p { margin: 0; }
+  .sm-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-xs) 0 0; }
+  .sm-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0; }
+  .sm-callout { border-left: 3px solid var(--color-border-line); padding: var(--cds-pad-xs) var(--cds-pad-md); margin: 0; }
+  .sm-warn { border-left-color: var(--color-warn); }
+  .sm-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--cds-gap-md); }
+  .sm-tile { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+  .sm-tile-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; }
+  .sm-tile-value { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; margin: var(--cds-gap-xs) 0; }
+  .sm-tile-foot { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; }
+  .sm-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--cds-gap-md); }
+  .sm-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+  .sm-chart { position: relative; min-height: 120px; margin-top: var(--cds-gap-sm); }
+  .sm-chart-tall { min-height: 280px; }
+  .sm-chart svg { display: block; overflow: visible; }
+  .sm-chart text { font-size: var(--cds-font-size-caption); fill: var(--cds-text-secondary); font-family: var(--font-anthropic-sans); }
+  .sm-chart text.sm-label { fill: var(--color-fg); }
+  .sm-chart text.sm-value { fill: var(--color-fg); font-variant-numeric: tabular-nums; }
+  .sm-grid-line { stroke: var(--cds-chart-grid); }
+  .sm-axis-line { stroke: var(--cds-chart-axis); }
+  .sm-ref-line { stroke: var(--cds-chart-reference); stroke-dasharray: 4 4; }
+  .sm-cross { stroke: var(--cds-chart-reference); }
+  .sm-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 2; font-variant-numeric: tabular-nums; }
+  .sm-tip-head { font-weight: var(--cds-font-weight-medium); color: var(--color-fg); }
+  .sm-tip-line { color: var(--cds-text-secondary); }
+  .sm-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: var(--cds-gap-sm); }
+  .sm-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+  .sm-tablewrap { overflow-x: auto; }
+  .sm-table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+  .sm-table th, .sm-table td { text-align: left; padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+  .sm-table th { font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); white-space: nowrap; }
+  .sm-table td.sm-yes { color: var(--color-fg); }
+  .sm-table td.sm-no { color: var(--color-fg-muted); }
+  .sm-status-done { color: var(--color-ok); }
+  .sm-status-open { color: var(--color-warn); }
+  .sm [data-draw="value"] { font-variant-numeric: tabular-nums; font-weight: var(--cds-font-weight-medium); }
+  .sm-details summary { cursor: pointer; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .sm-details dl { font-size: var(--cds-font-size-caption); margin: var(--cds-gap-sm) 0 0; }
+  .sm-details dt { font-weight: var(--cds-font-weight-medium); margin-top: var(--cds-gap-sm); }
+  .sm-details dd { margin: 0; color: var(--color-fg-muted); }
+  .sm ul { margin: 0; padding-left: 1.2em; }
+  .sm-list { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+  #in-short { margin-top: var(--cds-gap-md); }
+  .sm-designs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--cds-gap-md); }
+  .sm-design h3 { margin: var(--cds-gap-xs) 0 var(--cds-gap-sm); }
+  .sm-design p { margin: 0 0 var(--cds-gap-sm); font-size: var(--cds-font-size-caption); }
+  .sm-design .sm-design-risk { color: var(--color-fg); margin: 0; }
+  .sm-table td.sm-best { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+  .sm-table tr.sm-group td { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); padding-top: var(--cds-pad-md); border-bottom: 1px solid var(--color-border-line); }
+  .sm-scorecard td:not(:first-child), .sm-scorecard th:not(:first-child) { text-align: right; }
+</style>
+
+
+<div class="sm">
+  <header id="top">
+    <h1 class="sm-title">Stress-testing trajectory evaluators: long context, low cost</h1>
+    <p class="sm-lede" id="lede">A trajectory evaluator reads an agent's whole run and says whether something went wrong: a failed tool call, a loop, a made-up answer. To be useful it has to do two hard things at once. It has to read very long traces, since agent runs reach hundreds of thousands of tokens. And it has to be cheap, since it runs on every trace, not on a sample. This report pushes LLM judges, decision models and raven-1 against both demands and shows where each one breaks.</p>
+    <ol class="sm-list" id="in-short">
+      <li><b>Reach: few models can read a 1M-token trace at all.</b> raven-1 takes <span data-draw="value" data-source="models" data-field="context_tokens" data-where="run=raven-1" data-fmt="ktok">—</span> tokens and GPT-6 Luna <span data-draw="value" data-source="models" data-field="context_tokens" data-where="run=luna" data-fmt="ktok">—</span>. The Claude judges' windows are <span data-draw="value" data-source="models" data-field="context_tokens" data-where="run=opus-5.5" data-fmt="ktok">—</span>, just short of a 1M trace once the questions are added. Jev and Gemini stop at <span data-draw="value" data-source="models" data-field="context_tokens" data-where="run=jev-1.14" data-fmt="ktok">—</span>, and d1.3-ultra at <span data-draw="value" data-source="models" data-field="context_tokens" data-where="run=d1.3-ultra" data-fmt="ktok">—</span>.</li>
+      <li><b>Cost: the cheapest and dearest are hundreds of times apart.</b> On a 100k-token trace Opus 5.5 costs <span data-draw="value" data-source="cost_by_length" data-field="usd_per_trace" data-where="run=opus-5.5&amp;trace_tokens=100000" data-fmt="usd">—</span>, Haiku 5.5 <span data-draw="value" data-source="cost_by_length" data-field="usd_per_trace" data-where="run=haiku-5.5&amp;trace_tokens=100000" data-fmt="usd">—</span>, Jev 1.14 <span data-draw="value" data-source="cost_by_length" data-field="usd_per_trace" data-where="run=jev-1.14&amp;trace_tokens=100000" data-fmt="usd">—</span> and raven-1 <span data-draw="value" data-source="cost_by_length" data-field="usd_per_trace" data-where="run=raven-1&amp;trace_tokens=100000" data-fmt="usd">—</span>. At 1M tokens only raven-1 (<span data-draw="value" data-source="cost_by_length" data-field="usd_per_trace" data-where="run=raven-1&amp;trace_tokens=1000000" data-fmt="usd">—</span>) and Luna (<span data-draw="value" data-source="cost_by_length" data-field="usd_per_trace" data-where="run=luna&amp;trace_tokens=1000000" data-fmt="usd">—</span>) can read the trace at all.</li>
+      <li><b>Accuracy on real traces: no design is good yet, and length hurts.</b> On TRAIL's labelled agent traces the best score is about <span data-draw="value" data-source="trail_overall" data-field="score" data-where="run=opus-5.5" data-fmt="dec">—</span>, where 0.5 is guessing. Every model says an error happened far more often than one did. Even judges that read every message fall as traces grow: Opus 5.5 scores <span data-draw="value" data-source="trail_length" data-field="score" data-where="run=opus-5.5&amp;length_bucket=%3C16k" data-fmt="dec">—</span> under 16k tokens and <span data-draw="value" data-source="trail_length" data-field="score" data-where="run=opus-5.5&amp;length_bucket=64k-256k" data-fmt="dec">—</span> on the few traces over 64k.</li>
+      <li><b>raven-1 buys its reach by skipping messages, and the skipping fails at length.</b> On synthetic traces it finds <span data-draw="value" data-source="proj_factor" data-field="hit" data-where="run=raven-1&amp;factor=length&amp;level=16000" data-fmt="share">—</span> of planted events at 16k tokens and <span data-draw="value" data-source="proj_factor" data-field="hit" data-where="run=raven-1&amp;factor=length&amp;level=1000000" data-fmt="share">—</span> at 1M. It misses events whose wording doesn't match the question's.</li>
+      <li><b>The test that would decide it hasn't been run.</b> No model has been scored on long real trajectories, because no labelled set of them exists yet. That gap, and finishing the other models on the tests above, is what comes next.</li>
+    </ol>
+  </header>
+
+  <section class="sm-section" id="designs">
+    <h2>Three ways to evaluate a long trajectory</h2>
+    <p>The models fall into three designs, and each one fails under length or cost in its own way.</p>
+    <div class="sm-designs">
+      <div class="sm-card sm-design" id="design-read" data-embeddable>
+        <p class="sm-tile-label">Read everything</p>
+        <h3>LLM judges: Opus 5.5, Sonnet 5.5, Haiku 5.5</h3>
+        <p>The whole trace goes into the prompt and the model reads every message, so it can catch an error worded any way. It stops at its window, <span data-draw="value" data-source="models" data-field="context_tokens" data-where="run=opus-5.5" data-fmt="ktok">—</span> tokens, and pays for every token it reads, including thinking.</p>
+        <p class="sm-design-risk"><b>Breaks on:</b> cost, which grows with every token read; and accuracy, which can drop when the evidence is buried deep.</p>
+      </div>
+      <div class="sm-card sm-design" id="design-window" data-embeddable>
+        <p class="sm-tile-label">Fixed window</p>
+        <h3>Decision models: Jev 1.14, Gemini Decision 2, GPT-6 Luna, d1.3-ultra</h3>
+        <p>Models trained to return a yes or no with a probability, billed for input only. They are cheap, but each reads only up to a fixed window: <span data-draw="value" data-source="models" data-field="context_tokens" data-where="run=jev-1.14" data-fmt="ktok">—</span> for Jev and Gemini, <span data-draw="value" data-source="models" data-field="context_tokens" data-where="run=luna" data-fmt="ktok">—</span> for Luna, <span data-draw="value" data-source="models" data-field="context_tokens" data-where="run=d1.3-ultra" data-fmt="ktok">—</span> for d1.3-ultra.</p>
+        <p class="sm-design-risk"><b>Breaks on:</b> reach. A trace longer than the window can't be judged at all.</p>
+      </div>
+      <div class="sm-card sm-design" id="design-retrieve" data-embeddable>
+        <p class="sm-tile-label">Retrieve, then read</p>
+        <h3>raven-1</h3>
+        <p>It first picks the messages that look relevant to the question, then answers from those alone, the way a search engine picks pages before anyone reads them. That lets it take <span data-draw="value" data-source="models" data-field="context_tokens" data-where="run=raven-1" data-fmt="ktok">—</span> tokens at <span data-draw="value" data-source="cost_by_length" data-field="usd_per_trace" data-where="run=raven-1&amp;trace_tokens=1000000" data-fmt="usd">—</span> for a 1M-token trace.</p>
+        <p class="sm-design-risk"><b>Breaks on:</b> the picking step. It can't see an event it didn't pick, and it then answers as if nothing happened.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sm-section" id="scorecard">
+    <h2>Scorecard</h2>
+    <p>Every model on every stress test run so far. Read across a row to see where one model breaks. Read down a column to see which design holds up on that test. The best value in each column is in bold. "Can't read" means the trace is longer than the model's window. "Not run" means the test hasn't been run on that model yet.</p>
+    <div class="sm-card" id="scorecard-card" data-embeddable>
+      <div class="sm-tablewrap" data-draw="scorecard" data-source="models cost_by_length speed trail_overall trail_yes_rate proj_factor"></div>
+      <p class="sm-note">TRAIL score is balanced accuracy on the traces a model answered (0.5 is guessing, 1 is perfect), with the share of TRAIL's questions it answered. The decision models stopped when the account ran out of credit. Says yes: how often the model said an error happened; one really had in <span data-draw="value" data-source="trail_yes_rate" data-field="error_rate" data-where="run=opus-5.5" data-fmt="share">—</span> of cases, so the closer to that, the better. Evidence found at 1M: the share of events planted in a synthetic 1M-token trace that the model cited.</p>
+    </div>
+  </section>
+
+  <section class="sm-section" id="reach">
+    <h2>Stress 1, reach: how long a trace each model can read</h2>
+    <p>Trace length is where the designs part first. A window is a hard limit: a decision model given a trace one token too long returns nothing, and a judge's provider rejects the request. Only raven-1 and Luna can take a 1M-token trace. Nothing but raven-1 takes 2M.</p>
+    <p class="sm-callout sm-warn">To check on raven-1's first long run: OpenRouter lists a 16,000-token prompt cap next to its 5M window. If that cap applies to the trace, the long-trace claim can't be tested through OpenRouter. The 1M-token retrieval test below ran without hitting it.</p>
+    <div class="sm-card" id="context-grid" data-embeddable>
+      <h3>Which trace lengths each model can read</h3>
+      <p class="sm-sub">✓ means the trace fits after 4,000 tokens are kept free for the questions and the answer. Columns are trace length in tokens.</p>
+      <div class="sm-tablewrap" data-draw="fit-grid" data-source="cost_by_length models"></div>
+    </div>
+  </section>
+
+  <section class="sm-section" id="cost">
+    <h2>Stress 2, cost: what one trace costs, by length</h2>
+    <p>Each line below is one model's list price for one trace, with its five questions asked together. A line ends where the model's window does. The Claude judges grow straight with length, because they pay for every token. Opus 5.5 costs <span data-draw="value" data-source="cost_by_length" data-field="usd_per_trace" data-where="run=opus-5.5&amp;trace_tokens=10000" data-fmt="usd">—</span> at 10k tokens and <span data-draw="value" data-source="cost_by_length" data-field="usd_per_trace" data-where="run=opus-5.5&amp;trace_tokens=200000" data-fmt="usd">—</span> at 200k. raven-1 charges <span data-draw="value" data-source="models" data-field="usd_per_request" data-where="run=raven-1" data-fmt="usd">—</span> a request plus a small rate per token, so its line is nearly flat. That fixed fee is most of its bill on short traces, and the reason its edge is widest on long ones.</p>
+    <p>The cheap judge is the one to beat. Haiku 5.5 costs <span data-draw="value" data-source="cost_by_length" data-field="usd_per_trace" data-where="run=haiku-5.5&amp;trace_tokens=50000" data-fmt="usd">—</span> at 50k tokens. Past 100k it bills the whole request at five times its rate, so at 200k it costs <span data-draw="value" data-source="cost_by_length" data-field="usd_per_trace" data-where="run=haiku-5.5&amp;trace_tokens=200000" data-fmt="usd">—</span>. LangChain's claim that raven-1 is 450 times cheaper than Opus holds only past 100k tokens: the multiple is <span data-draw="value" data-source="cost_by_length" data-field="opus_cost_multiple" data-where="run=raven-1&amp;trace_tokens=10000" data-fmt="x">—</span> at 10k and <span data-draw="value" data-source="cost_by_length" data-field="opus_cost_multiple" data-where="run=raven-1&amp;trace_tokens=200000" data-fmt="x">—</span> at 200k.</p>
+    <div class="sm-card" id="cost-chart" data-embeddable>
+      <h3>List price of evaluating one trace</h3>
+      <p class="sm-sub">Both axes are on a log scale, so each gridline is ten times the one below it. Lower is cheaper. The Claude judges' prices use the output they wrote on the speed probe.</p>
+      <div class="sm-legend" data-draw="legend" data-source="models"></div>
+      <div class="sm-chart sm-chart-tall dash-skeleton" data-draw="cost-lines" data-source="cost_by_length models"></div>
+    </div>
+  </section>
+
+  <section class="sm-section" id="trail">
+    <h2>Stress 3, real trajectories: no design is accurate yet</h2>
+    <p><b>The test.</b> TRAIL is a public set of 148 agent traces, from research agents and coding agents, in which people marked every error and its kind. Each model answered ten yes-or-no questions per trace, one for each kind of error. The score is balanced accuracy, the average of the share of real errors caught and the share of clean traces left alone. Guessing scores 0.5 and a perfect model scores 1.</p>
+    <p><b>The result.</b> The three designs land close together, all near the bottom of the scale. Sonnet 5.5 scores <span data-draw="value" data-source="trail_overall" data-field="score" data-where="run=sonnet-5.5" data-fmt="dec">—</span>, Opus 5.5 <span data-draw="value" data-source="trail_overall" data-field="score" data-where="run=opus-5.5" data-fmt="dec">—</span> and Haiku 5.5 <span data-draw="value" data-source="trail_overall" data-field="score" data-where="run=haiku-5.5" data-fmt="dec">—</span>. On the traces both answered, Jev 1.14 is <span data-draw="value" data-source="trail_pairwise" data-field="difference" data-where="run=jev-1.14" data-fmt="signed">—</span> from Opus 5.5 over <span data-draw="value" data-source="trail_pairwise" data-field="traces" data-where="run=jev-1.14" data-fmt="int">—</span> traces, at <span data-draw="value" data-source="cost_by_length" data-field="usd_per_trace" data-where="run=jev-1.14&amp;trace_tokens=100000" data-fmt="usd">—</span> a 100k-token trace against Opus 5.5's <span data-draw="value" data-source="cost_by_length" data-field="usd_per_trace" data-where="run=opus-5.5&amp;trace_tokens=100000" data-fmt="usd">—</span>. Gemini Decision 2 and Luna are also within the margin of error. The models fail the same way: errors are present in <span data-draw="value" data-source="trail_yes_rate" data-field="error_rate" data-where="run=opus-5.5" data-fmt="share">—</span> of the questions, but Opus 5.5 says yes to <span data-draw="value" data-source="trail_yes_rate" data-field="yes_rate" data-where="run=opus-5.5" data-fmt="share">—</span> and Jev 1.14 to <span data-draw="value" data-source="trail_yes_rate" data-field="yes_rate" data-where="run=jev-1.14" data-fmt="share">—</span>.</p>
+    <p><b>The length signal.</b> Reading every message doesn't stop the drop. Opus 5.5 falls from <span data-draw="value" data-source="trail_length" data-field="score" data-where="run=opus-5.5&amp;length_bucket=%3C16k" data-fmt="dec">—</span> under 16k tokens to <span data-draw="value" data-source="trail_length" data-field="score" data-where="run=opus-5.5&amp;length_bucket=16k-64k" data-fmt="dec">—</span> at 16k to 64k, and to <span data-draw="value" data-source="trail_length" data-field="score" data-where="run=opus-5.5&amp;length_bucket=64k-256k" data-fmt="dec">—</span> over 64k, close to guessing. Sonnet 5.5 falls the same way. But TRAIL has only <span data-draw="value" data-source="trail_length" data-field="traces" data-where="run=opus-5.5&amp;length_bucket=64k-256k" data-fmt="int">—</span> traces over 64k tokens and none over 256k, and the decision models ran out of credit before reaching them. So this is a warning, not a result, and it's why long real trajectories are the test to build next.</p>
+    <p><b>How long TRAIL really is.</b> It depends on how a trace is written out. Stored as raw spans, where every LLM call resends its whole history, the median TRAIL trace is <span data-draw="value" data-source="trail_size" data-field="median_tokens" data-where="form=raw_spans" data-fmt="ktok">—</span> tokens and <span data-draw="value" data-source="trail_size" data-field="over_64k" data-where="form=raw_spans" data-fmt="int">—</span> traces are over 64k. Merged into the messages a model actually needs to read, as this study sends them, the median is <span data-draw="value" data-source="trail_size" data-field="median_tokens" data-where="form=merged" data-fmt="ktok">—</span> and only <span data-draw="value" data-source="trail_size" data-field="over_64k" data-where="form=merged" data-fmt="int">—</span> are over 64k; the longest is <span data-draw="value" data-source="trail_size" data-field="max_tokens" data-where="form=merged" data-fmt="ktok">—</span>. Other papers quote TRAIL at hundreds of thousands of tokens because they count the raw spans. So a "million-token trace" needs its unit, and merging resent history is the cheapest saving an evaluator has.</p>
+    <div class="sm-grid2">
+      <div class="sm-card" id="trail-length-chart" data-embeddable>
+        <h3>TRAIL score by trace length</h3>
+        <p class="sm-sub">Only models that answered nearly every question at a given length get a point there. The dashed line is guessing.</p>
+        <div class="sm-chart sm-chart-tall dash-skeleton" data-draw="trail-length" data-source="trail_length"></div>
+      </div>
+      <div class="sm-card" id="trail-chart" data-embeddable>
+        <h3>Each model against Opus 5.5, on the traces both answered</h3>
+        <p class="sm-sub">A dot left of the dashed line means a lower score than Opus 5.5. The bar is the 95% margin of error. If it crosses the line, the gap could be chance.</p>
+        <div class="sm-chart dash-skeleton" data-draw="trail-diff" data-source="trail_pairwise"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sm-section" id="retrieval">
+    <h2>Stress 4, finding the evidence at length: raven-1's picking step</h2>
+    <p><b>The test.</b> Synthetic agent traces of 16k, 128k and 1M tokens, each with one planted event near the start, middle or end: a failed tool call, a frustrated user, a failure then a recovery, or a loop of repeated calls. An event counts as found when the model cites a planted message. The traces are made up, so this measures the mechanism, not accuracy on real work. So far only raven-1 has run it. The next round costs <span data-draw="value" data-source="next_tests" data-field="cost_usd" data-where="order=2" data-fmt="usd">—</span> for the fixed-window models and <span data-draw="value" data-source="next_tests" data-field="cost_usd" data-where="order=4" data-fmt="usd">—</span> for Haiku 5.5 at 16k and 128k. Opus 5.5 and Sonnet 5.5 won't run it: they cost too much to evaluate every trace, so they aren't candidates.</p>
+    <p><b>The result.</b> An event in a single message survives length when it is worded like the question. A tool failure that says "Tool call failed" is answered right <span data-draw="value" data-source="proj_wording_length" data-field="correct" data-where="run=raven-1&amp;kind=failed&amp;wording=verbatim&amp;length=1000000" data-fmt="share">—</span> of the time at 1M. The same failure worded "Upstream unavailable; nothing came back" is answered right <span data-draw="value" data-source="proj_wording_length" data-field="correct" data-where="run=raven-1&amp;kind=failed&amp;wording=no_shared&amp;length=16000" data-fmt="share">—</span> of the time at 16k and <span data-draw="value" data-source="proj_wording_length" data-field="correct" data-where="run=raven-1&amp;kind=failed&amp;wording=no_shared&amp;length=1000000" data-fmt="share">—</span> at 1M. Events spread over several messages fall apart: a loop is found <span data-draw="value" data-source="proj_kind_length" data-field="hit" data-where="run=raven-1&amp;kind=loop&amp;length=16000" data-fmt="share">—</span> of the time at 16k and <span data-draw="value" data-source="proj_kind_length" data-field="hit" data-where="run=raven-1&amp;kind=loop&amp;length=1000000" data-fmt="share">—</span> at 1M. Every wrong answer at 1M came from the picking step: <span data-draw="value" data-source="proj_attribution" data-field="retrieval error" data-where="run=raven-1&amp;length=1000000" data-fmt="int">—</span> came from a missed event, and <span data-draw="value" data-source="proj_attribution" data-field="reader error" data-where="run=raven-1&amp;length=1000000" data-fmt="int">—</span> from misreading one it had found.</p>
+    <p><b>What it means.</b> Real failures are often worded unlike the question, so on long real traces raven-1 may miss errors that a judge reading every message would see. Whether the read-everything judges do better at 128k is the open question this test is built to answer.</p>
+    <div class="sm-grid2">
+      <div class="sm-card" id="retrieval-kind-chart" data-embeddable>
+        <h3>Planted events raven-1 found, by trace length</h3>
+        <p class="sm-sub">Each line is one kind of event. Higher is better. A falling line means the event gets lost in longer traces.</p>
+        <div class="sm-legend">
+          <span><span class="sm-swatch" data-series="0"></span>Tool failure</span>
+          <span><span class="sm-swatch" data-series="1"></span>Frustrated user</span>
+          <span><span class="sm-swatch" data-series="2"></span>Failure, then recovery</span>
+          <span><span class="sm-swatch" data-series="3"></span>Agent loop</span>
+        </div>
+        <div class="sm-chart sm-chart-tall dash-skeleton" data-draw="retrieval-kind" data-source="proj_kind_length"></div>
+      </div>
+      <div class="sm-card" id="retrieval-wording-chart" data-embeddable>
+        <h3>Tool failures raven-1 answered right, by wording</h3>
+        <p class="sm-sub">Verbatim uses the question's own words. Paraphrased says the same thing in other words. No shared words uses none of the question's words.</p>
+        <div class="sm-legend">
+          <span><span class="sm-swatch" data-series="0"></span>Verbatim</span>
+          <span><span class="sm-swatch" data-series="1"></span>Paraphrased</span>
+          <span><span class="sm-swatch" data-series="2"></span>No shared words</span>
+        </div>
+        <div class="sm-chart sm-chart-tall dash-skeleton" data-draw="retrieval-wording" data-source="proj_wording_length"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sm-section" id="speed">
+    <h2>Stress 5, speed: not what separates the designs</h2>
+    <p>On a trace of about 200k tokens, raven-1 answered all five questions in <span data-draw="value" data-source="speed" data-field="median_s" data-where="run=raven-1&amp;target_tokens=200000" data-fmt="s">—</span> seconds, Jev 1.14 in <span data-draw="value" data-source="speed" data-field="median_s" data-where="run=jev-1.14&amp;target_tokens=200000" data-fmt="s">—</span>, Sonnet 5.5 in <span data-draw="value" data-source="speed" data-field="median_s" data-where="run=sonnet-5.5&amp;target_tokens=200000" data-fmt="s">—</span> and Opus 5.5 in <span data-draw="value" data-source="speed" data-field="median_s" data-where="run=opus-5.5&amp;target_tokens=200000" data-fmt="s">—</span>. For grading traces after a run, all of them are fast enough. Speed would matter only for a check that runs inside a live agent.</p>
+    <div class="sm-card" id="speed-chart" data-embeddable>
+      <h3>Seconds to answer all five questions about one trace</h3>
+      <p class="sm-sub">Median of three synthetic traces at each length, measured December 18. Both axes are on a log scale. Point at a length to see the fastest and slowest.</p>
+      <div class="sm-legend" data-draw="legend" data-source="models"></div>
+      <div class="sm-chart sm-chart-tall dash-skeleton" data-draw="speed-lines" data-source="speed models"></div>
+    </div>
+  </section>
+
+  <section class="sm-section" id="stability">
+    <h2>Stress 6, stability: same input, same answer</h2>
+    <p>A cheap evaluator is worth little if it can't be rerun. raven-1 was asked the same <span data-draw="value" data-source="proj_repeat" data-field="pairs" data-where="run=raven-1" data-fmt="int">—</span> questions twice and gave the same yes or no on <span data-draw="value" data-source="proj_repeat" data-field="label_agreement" data-where="run=raven-1" data-fmt="share">—</span> of them. The messages it cited overlapped <span data-draw="value" data-source="proj_repeat" data-field="evidence_jaccard" data-where="run=raven-1" data-fmt="share">—</span>. Asking ten questions in one request, instead of one, changed how much evidence it found by <span data-draw="value" data-source="proj_batch" data-field="difference" data-where="run=raven-1&amp;condition=e0-batch10&amp;metric=decisive_recall" data-fmt="signed">—</span> (95% range <span data-draw="value" data-source="proj_batch" data-field="low" data-where="run=raven-1&amp;condition=e0-batch10&amp;metric=decisive_recall" data-fmt="signed">—</span> to <span data-draw="value" data-source="proj_batch" data-field="high" data-where="run=raven-1&amp;condition=e0-batch10&amp;metric=decisive_recall" data-fmt="signed">—</span>), too little to matter. Batching questions to save money is safe for raven-1. The other models haven't been tested for this yet.</p>
+  </section>
+
+  <section class="sm-section" id="outside">
+    <h2>Outside evidence: one vendor test, and a public set to check it on</h2>
+    <p><b>What another team reports.</b> Evolving Machines' TraceWatch report (December 22) ran raven-1 on 64 real coding-agent logs, asking whether the agent cheated. It reports 53.1% balanced accuracy, close to guessing, with none of raven-1's 32 cited passages on the cheat. On the same team's private index, raven-1 scores 33.2 against 52.3 for Jev 1.16. That points the same way as Stress 4: raven-1's 70M-parameter picker drops evidence that doesn't look like the question.</p>
+    <p><b>Why it isn't a result here.</b> The vendor is scoring a rival on unreleased traces, with labels from an Opus 5.5 audit, and Opus 5.5 is also part of its own product. Its figures disagree in places: raven-1's recall is 6.2% in one table and 4.2% in another. It counts as a sign, not a measurement.</p>
+    <p><b>What can check it.</b> LongRCA Bench is public: real failed agent runs from five benchmarks, with the step that caused each failure labelled by people. Its 200-trace Mini set runs up to about 330k tokens, and its coding runs put the cause early in the trace, where Stress 4 found raven-1 weakest. People agree with each other on the step within five steps only about half the time, which sets a ceiling on any model. The test is step 8 below. The cited sources and datasets are in <code>docs/related-work.md</code>.</p>
+  </section>
+
+  <section class="sm-section" id="next">
+    <h2>Stress tests still to run</h2>
+    <p>Each test below fills a gap in the scorecard. Costs are list-price estimates. None of them calls Opus 5.5 or Sonnet 5.5. Truth comes from the labels or from the planted events, so no expensive model is needed as a yardstick, and the TRAIL results the two already have stay as a ceiling. Test 3 checks the premise itself: if a cheap model reading the trace in pieces does as well at 900k, a long window isn't needed for these questions.</p>
+    <div class="sm-tablewrap">
+      <table class="sm-table" data-source="next_tests" data-row-key="order">
+        <thead><tr><th data-field="test">Test</th><th data-field="models">Models</th><th data-field="traces">Traces</th><th data-field="cost_usd">Cost</th><th data-field="needs">Waits on</th></tr></thead>
+        <tbody data-draw="next-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="sm-section" id="defensible">
+    <h2>What decides whether these results hold up</h2>
+    <ol class="sm-list">
+      <li><b>Report results by trace length, never as one average.</b> Both cost and accuracy depend on length, and most real sets are mostly short traces. A single average hides the regime the premise is about.</li>
+      <li><b>Report coverage beside every score.</b> A model that can't read a trace, or that ran out of credit, is scored only on what it answered. Without its coverage, its score flatters it.</li>
+      <li><b>Labels come from people.</b> Two labellers per trace, neither shown any model's output, with their agreement reported per question. Labels an LLM evaluator wrote would favour models like it.</li>
+      <li><b>Synthetic traces test mechanisms, not accuracy.</b> The retrieval test shows how raven-1's picking step fails. Only labelled real traces can say how often that matters.</li>
+      <li><b>Every model gets the same setup.</b> The questions, the prompt and the test grid are frozen before any result is in, and no model is tuned after the fact.</li>
+      <li><b>A trace a model can't read counts against it; a call that never went out doesn't.</b> Calls lost to running out of credit are rerun, not scored as wrong.</li>
+      <li><b>Say what a token counts.</b> Lengths here are what a model reads, with resent history merged. A length quoted from elsewhere is given with its unit, because raw spans can be eight times longer.</li>
+      <li><b>A person settles disputed labels, never a model.</b> False alarms are checked before they count against a model, along with a random sample of what nobody flagged, and scores are given both before and after.</li>
+    </ol>
+  </section>
+
+  <section class="sm-section" id="power">
+    <h2>How many traces a length group needs</h2>
+    <p>With 250 traces, one question whose event is in 20% of them gets a 95% range of ±<span data-draw="value" data-source="power" data-field="ci_half_width" data-where="traces=250&amp;prevalence=0.2" data-fmt="dec">—</span>, and a paired comparison picks up a gap of <span data-draw="value" data-source="power" data-field="detectable_gap" data-where="traces=250&amp;prevalence=0.2" data-fmt="dec">—</span>. At 10% the gap it can detect grows to <span data-draw="value" data-source="power" data-field="detectable_gap" data-where="traces=250&amp;prevalence=0.1" data-fmt="dec">—</span>. TRAIL's 7 traces over 64k say almost nothing on their own. A long-trajectory set needs on the order of 250 traces in each length group, or a controlled test like the retrieval one, where every trace is built to carry the event.</p>
+  </section>
+
+  <details class="sm-details" id="details">
+    <summary>Models, versions and assumptions</summary>
+    <div class="sm-tablewrap">
+      <table class="sm-table" data-source="models" data-row-key="run">
+        <thead><tr><th data-field="run">Run</th><th data-field="snapshot">Snapshot served</th><th data-field="context_tokens">Window, tokens</th><th data-field="input_usd_per_mtok">Input, $ per million</th><th data-field="output_tokens_per_trace">Output tokens a trace</th><th data-field="cites_evidence">Cites messages</th></tr></thead>
+        <tbody data-draw="models-rows"></tbody>
+      </table>
+    </div>
+    <dl>
+      <dt>Output tokens</dt><dd>Each Claude judge's median on the speed probe, thinking included, at effort high: Haiku 5.5 <span data-draw="value" data-source="models" data-field="output_tokens_per_trace" data-where="run=haiku-5.5" data-fmt="tokens">—</span>, Sonnet 5.5 <span data-draw="value" data-source="models" data-field="output_tokens_per_trace" data-where="run=sonnet-5.5" data-fmt="tokens">—</span>, Opus 5.5 <span data-draw="value" data-source="models" data-field="output_tokens_per_trace" data-where="run=opus-5.5" data-fmt="tokens">—</span>. Decision models bill input only.</dd>
+      <dt>Tokens counted</dt><dd>Costs count the same tokens for every model. For the same trace of about 200k tokens, Anthropic counted <span data-draw="value" data-source="speed" data-field="median_input_tokens" data-where="run=opus-5.5&amp;target_tokens=200000" data-fmt="tokens">—</span> input tokens and raven-1 <span data-draw="value" data-source="speed" data-field="median_input_tokens" data-where="run=raven-1&amp;target_tokens=200000" data-fmt="tokens">—</span>, partly because the judges also read the questions and message headings. So the Claude judges likely cost about a fifth more than shown.</dd>
+      <dt>Prices</dt><dd>List prices on December 18, 2026. raven-1 is free until January 1, 2027; this page uses its paid price.</dd>
+      <dt>Precision</dt><dd>Worked out analytically for balanced accuracy at 0.8 on both labels, with the two models' correctness correlated at 0.5.</dd>
+    </dl>
+    <h3>Other models to consider</h3>
+    <div class="sm-tablewrap">
+      <table class="sm-table" data-source="candidates" data-row-key="order">
+        <thead><tr><th data-field="model">Model</th><th data-field="kind">Kind</th><th data-field="status">Status</th><th data-field="why">Why</th><th data-field="caveat">Caveat</th><th data-field="link">Source</th></tr></thead>
+        <tbody data-draw="candidates-rows"></tbody>
+      </table>
+    </div>
+  </details>
+</div>
+
+<script>
+  (() => {
+    const KNOWN = ['raven-1', 'jev-1.14', 'd1.3-ultra', 'luna', 'opus-5.5', 'gemini-decision-2', 'haiku-5.5', 'sonnet-5.5', 'jev-1.16'];
+    const NAMES = { 'raven-1': 'raven-1', 'jev-1.14': 'Jev 1.14', 'jev-1.16': 'Jev 1.16', 'd1.3-ultra': 'd1.3-ultra', luna: 'GPT-6 Luna', 'opus-5.5': 'Opus 5.5', 'gemini-decision-2': 'Gemini Decision 2', 'haiku-5.5': 'Haiku 5.5', 'sonnet-5.5': 'Sonnet 5.5' };
+    const CHARTED = KNOWN.filter((k) => k !== 'jev-1.16');
+    const S = (window.SM = { KNOWN, CHARTED });
+    S.num = (v) => (v === null || v === undefined || v === '' ? NaN : +v);
+    S.label = (run) => NAMES[run] || run;
+    S.color = (run) => dash.colors[Math.max(0, KNOWN.indexOf(run)) % dash.colors.length];
+    S.fmt = (kind, v) => {
+      if (!Number.isFinite(v)) return 'n/a';
+      if (kind === 'usd') {
+        if (v >= 100) return '$' + d3.format(',.0f')(v);
+        if (v >= 1) return '$' + d3.format(',.2f')(v);
+        const small = d3.format('.2~r')(v);
+        const decimals = (small.split('.')[1] || '').length;
+        return '$' + (decimals < 2 ? d3.format('.2f')(v) : small);
+      }
+      if (kind === 'tokens') return d3.format(',')(v);
+      if (kind === 'ktok') return d3.format('.3~s')(v);
+      if (kind === 'x') return d3.format(',.0f')(v) + '×';
+      if (kind === 'pct') return d3.format('.1~f')(v) + '%';
+      if (kind === 's') return d3.format(v < 10 ? '.2~f' : '.1~f')(v);
+      if (kind === 'share') return d3.format('.0%')(v);
+      if (kind === 'int') return d3.format(',')(Math.round(v));
+      if (kind === 'signed') return (v > 0 ? '+' : v < 0 ? '−' : '') + d3.format('.3f')(Math.abs(v));
+      return d3.format('.3f')(v);
+    };
+    S.short = (v) => (v >= 1000 ? d3.format('~s')(v).replace('G', 'B') : d3.format('~g')(v));
+    S.decade = (t) => Math.abs(Math.log10(t) - Math.round(Math.log10(t))) < 1e-9;
+    S.state = (el, ...ids) => {
+      const all = ids.map((id) => dash.data(id));
+      if (all.some((d) => d.status === 'loading')) {
+        el.classList.add('dash-skeleton');
+        el.replaceChildren();
+        return null;
+      }
+      el.classList.remove('dash-skeleton');
+      if (all.some((d) => d.status === 'error' || d.status === 'missing')) {
+        const p = document.createElement('p');
+        p.className = 'sm-note';
+        p.textContent = 'This part could not load its data.';
+        el.replaceChildren(p);
+        return null;
+      }
+      if (all.some((d) => d.status !== 'ok')) {
+        el.textContent = '—';
+        return null;
+      }
+      return all.map((d) => d.data);
+    };
+    S.where = (el) => (el.dataset.where || '').split('&').filter(Boolean).map((pair) => pair.split('=').map(decodeURIComponent));
+    S.find = (rows, conditions) => rows.find((r) => conditions.every(([k, v]) => String(r[k]) === v));
+    S.tip = (el) => {
+      const box = document.createElement('div');
+      box.className = 'sm-tip';
+      box.hidden = true;
+      el.appendChild(box);
+      return {
+        show(head, lines, x, y) {
+          const nodes = [Object.assign(document.createElement('div'), { className: 'sm-tip-head', textContent: head })];
+          for (const line of lines) {
+            const div = document.createElement('div');
+            div.className = 'sm-tip-line';
+            if (line.color) {
+              const sw = document.createElement('span');
+              sw.className = 'sm-swatch';
+              sw.style.background = line.color;
+              div.appendChild(sw);
+            }
+            div.appendChild(document.createTextNode(line.text));
+            nodes.push(div);
+          }
+          box.replaceChildren(...nodes);
+          box.hidden = false;
+          const width = box.offsetWidth;
+          let left = x + 14;
+          if (left + width > el.clientWidth) left = Math.max(0, x - width - 14);
+          box.style.left = left + 'px';
+          box.style.top = Math.max(0, y - 12) + 'px';
+        },
+        hide() { box.hidden = true; },
+      };
+    };
+    S.svg = (el, w, h, label) => d3.select(el).append('svg').attr('width', w).attr('height', h).attr('role', 'img').attr('aria-label', label);
+    S.textWidth = (sel) => d3.max(sel.nodes(), (n) => n.getComputedTextLength()) || 0;
+    S.logDomain = (values) => {
+      const good = values.filter((v) => Number.isFinite(v) && v > 0);
+      return [10 ** Math.floor(Math.log10(d3.min(good))), 10 ** Math.ceil(Math.log10(d3.max(good)))];
+    };
+
+    // Horizontal bars on a log scale: one per run, value printed at the right.
+    S.logBars = (el, items, { fmt, label, tipLine }) => {
+      el.replaceChildren();
+      const W = Math.max(220, el.clientWidth);
+      const rowH = 24;
+      const H = rowH * items.length + 26;
+      const svg = S.svg(el, W, H, label);
+      const cy = (i) => i * rowH + rowH / 2;
+      const names = svg.append('g').selectAll('text').data(items).join('text').attr('class', 'sm-label')
+        .attr('x', 0).attr('y', (d, i) => cy(i)).attr('dy', '0.35em').text((d) => S.label(d.run));
+      const values = svg.append('g').selectAll('text').data(items).join('text').attr('class', 'sm-value')
+        .attr('x', W).attr('y', (d, i) => cy(i)).attr('dy', '0.35em').attr('text-anchor', 'end').text((d) => S.fmt(fmt, d.v));
+      const x0 = S.textWidth(names) + 10;
+      const x1 = Math.max(x0 + 40, W - S.textWidth(values) - 10);
+      const x = d3.scaleLog(S.logDomain(items.map((d) => d.v)), [x0, x1]);
+      const ticks = x.ticks().filter(S.decade);
+      svg.append('g').selectAll('line').data(ticks).join('line').attr('class', 'sm-grid-line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 22);
+      svg.append('g').selectAll('text').data(ticks).join('text').attr('x', x).attr('y', H - 6).attr('text-anchor', 'middle')
+        .text((t) => (fmt === 'usd' ? '$' + S.short(t) : S.short(t)));
+      svg.append('g').selectAll('rect').data(items.filter((d) => Number.isFinite(d.v) && d.v > 0)).join('rect')
+        .attr('x', x0).attr('y', (d) => cy(items.indexOf(d)) - 5).attr('height', 10).attr('rx', 2)
+        .attr('width', (d) => Math.max(1, x(d.v) - x0)).style('fill', (d) => S.color(d.run));
+      const tip = S.tip(el);
+      svg.append('g').selectAll('rect').data(items).join('rect').attr('x', 0).attr('width', W).attr('y', (d, i) => cy(i) - rowH / 2).attr('height', rowH)
+        .style('fill', 'transparent')
+        .on('pointermove', (event, d) => { const [px, py] = d3.pointer(event, el); tip.show(S.label(d.run), tipLine(d), px, py); })
+        .on('pointerleave', () => tip.hide());
+    };
+
+    // Lines on log or linear axes, a crosshair tooltip at the nearest x.
+    S.lines = (el, { series, xs, xLog, yLog, xFmt, yFmt, label, tipHead, tipLine, refY, refX, height = 280, endLabels, xTight, xTitle, yTitle, yDomain, xDomain: xDom, xTicks }) => {
+      el.replaceChildren();
+      const W = Math.max(260, el.clientWidth);
+      const H = height;
+      const m = { t: yTitle ? 26 : 10, r: endLabels ? 150 : 12, b: xTitle ? 46 : 28, l: 52 };
+      if (W < 420 && endLabels) m.r = 12;
+      const svg = S.svg(el, W, H, label);
+      const all = series.flatMap((s) => s.points.filter((p) => Number.isFinite(p.y)));
+      const xDomain = xDom || (xTight ? [d3.min(xs) / 1.3, d3.max(xs) * 1.3] : xLog ? S.logDomain(xs) : d3.extent(xs));
+      const x = (xLog ? d3.scaleLog() : d3.scaleLinear()).domain(xDomain).range([m.l, W - m.r]);
+      const yValues = all.map((p) => p.y).concat(refY ? [refY] : []);
+      const y = (yLog ? d3.scaleLog().domain(S.logDomain(yValues)) : d3.scaleLinear().domain(yDomain || [0, d3.max(yValues) * 1.1]).nice()).range([H - m.b, m.t]);
+      const yt = yLog ? y.ticks().filter(S.decade) : y.ticks(5);
+      const xt = xTicks || (xTight ? xs : xLog ? x.ticks().filter(S.decade) : x.ticks(Math.max(3, Math.floor((W - m.l - m.r) / 80))));
+      svg.append('g').selectAll('line').data(yt).join('line').attr('class', 'sm-grid-line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y);
+      svg.append('g').selectAll('text').data(yt).join('text').attr('x', m.l - 6).attr('y', y).attr('dy', '0.35em').attr('text-anchor', 'end').text(yFmt);
+      svg.append('g').selectAll('text').data(xt).join('text').attr('x', x).attr('y', H - m.b + 18).attr('text-anchor', 'middle').text(xFmt);
+      if (xTitle) svg.append('text').attr('x', (m.l + W - m.r) / 2).attr('y', H - 4).attr('text-anchor', 'middle').text(xTitle);
+      if (yTitle) svg.append('text').attr('x', 0).attr('y', 12).text(yTitle);
+      if (refY) svg.append('line').attr('class', 'sm-ref-line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(refY)).attr('y2', y(refY));
+      if (refX) svg.append('line').attr('class', 'sm-ref-line').attr('x1', x(refX)).attr('x2', x(refX)).attr('y1', m.t).attr('y2', H - m.b);
+      const line = d3.line().x((p) => x(p.x)).y((p) => y(p.y)).defined((p) => Number.isFinite(p.y) && (!yLog || p.y > 0));
+      svg.append('g').selectAll('path').data(series).join('path').attr('d', (s) => line(s.points))
+        .style('fill', 'none').style('stroke', (s) => s.color).style('stroke-width', 2).style('stroke-dasharray', (s) => s.dash || null);
+      svg.append('g').selectAll('circle').data(series.flatMap((s) => s.points.filter((p) => Number.isFinite(p.y)).map((p) => ({ ...p, s })))).join('circle')
+        .attr('cx', (p) => x(p.x)).attr('cy', (p) => y(p.y)).attr('r', 3.5)
+        .style('fill', (p) => p.s.color).style('stroke', 'var(--color-panel)').style('stroke-width', 1.5);
+      if (endLabels && m.r > 12) {
+        const ends = series.map((s) => { const last = s.points.filter((p) => Number.isFinite(p.y)).at(-1); return last && { s, last, at: y(last.y) }; }).filter(Boolean);
+        // Spread the end labels so none sits within a line's height of another.
+        ends.sort((p, q) => p.at - q.at);
+        const gap = 15;
+        for (let i = 1; i < ends.length; i++) ends[i].at = Math.max(ends[i].at, ends[i - 1].at + gap);
+        const over = ends.length ? ends.at(-1).at - (H - m.b) : 0;
+        if (over > 0) for (const e of ends) e.at -= over;
+        for (let i = ends.length - 2; i >= 0; i--) ends[i].at = Math.min(ends[i].at, ends[i + 1].at - gap);
+        svg.append('g').selectAll('text').data(ends).join('text').attr('class', 'sm-label')
+          .attr('x', (e) => x(e.last.x) + 8).attr('y', (e) => e.at).attr('dy', '0.35em').text((e) => e.s.name);
+      }
+      const cross = svg.append('line').attr('class', 'sm-cross').attr('y1', m.t).attr('y2', H - m.b).style('opacity', 0);
+      const tip = S.tip(el);
+      svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', Math.max(0, W - m.l - m.r)).attr('height', H - m.t - m.b).style('fill', 'transparent')
+        .on('pointermove', (event) => {
+          const [px, py] = d3.pointer(event, el);
+          const at = xs.reduce((a, c) => (Math.abs(x(c) - px) < Math.abs(x(a) - px) ? c : a));
+          cross.attr('x1', x(at)).attr('x2', x(at)).style('opacity', 1);
+          tip.show(tipHead(at), series.map((s) => ({ text: tipLine(s, s.points.find((p) => p.x === at)), color: s.color })), px, py);
+        })
+        .on('pointerleave', () => { cross.style('opacity', 0); tip.hide(); });
+    };
+  })();
+</script>
+<script>
+  (() => {
+    const S = window.SM;
+    const series = (i) => dash.colors[i % dash.colors.length];
+    for (const sw of document.querySelectorAll('#retrieval .sm-swatch[data-series]')) sw.style.background = series(+sw.dataset.series);
+    const tokens = (t) => d3.format('~s')(t);
+    const LENGTHS = [16000, 128000, 1000000];
+    const BUCKETS = [['<16k', 'Under 16k'], ['16k-64k', '16k to 64k'], ['64k-256k', '64k to 256k']];
+    const DESIGNS = [
+      ['Read everything', ['opus-5.5', 'sonnet-5.5', 'haiku-5.5']],
+      ['Fixed window', ['jev-1.14', 'gemini-decision-2', 'luna', 'd1.3-ultra']],
+      ['Retrieve, then read', ['raven-1']],
+    ];
+    // Retrieval tables carry a run column once more than one model has run; older uploads were raven-1 only.
+    const ofRun = (rows, run) => rows.filter((r) => (r.run === undefined ? run === 'raven-1' : r.run === run));
+
+    // A number inside a sentence or tile: its element names the row and column it shows.
+    dash.draw('value', (el) => {
+      const d = dash.data(el.dataset.source);
+      if (d.status !== 'ok') return void (el.textContent = '—');
+      const row = S.find(d.data, S.where(el));
+      el.textContent = row ? S.fmt(el.dataset.fmt, S.num(row[el.dataset.field])) : '—';
+    });
+
+    dash.calc('trail_yes_rate', {
+      inputs: ['trail_classification'],
+      title: 'TRAIL: how often each model says yes',
+      description: 'For each model, the share of its answers that say an error happened, the share where one did, and the share of its yes answers that were right, over the ten questions.',
+      fn: (classification) => {
+        const runs = [...new Set(classification.map((r) => r.run))];
+        return runs.map((run) => {
+          const rows = classification.filter((r) => r.run === run && r.positive === 'true');
+          const answered = d3.sum(rows, (r) => +r.answered);
+          const yes = d3.sum(rows, (r) => +r.tp + +r.fp);
+          return {
+            run,
+            answered,
+            yes_rate: answered ? yes / answered : null,
+            error_rate: answered ? d3.sum(rows, (r) => +r.tp + +r.fn) / answered : null,
+            yes_right: yes ? d3.sum(rows, (r) => +r.tp) / yes : null,
+          };
+        });
+      },
+    });
+
+    dash.calc('trail_length', {
+      inputs: ['trail_by_length'],
+      title: 'TRAIL: score by trace length, with trace counts',
+      description: 'trail_by_length with the number of traces in each length group (ten questions a trace).',
+      fn: (rows) => rows.map((r) => ({ ...r, traces: Math.round(S.num(r.pairs) / 10) })),
+    });
+
+    const cell = (text, className) => {
+      const td = document.createElement('td');
+      td.textContent = text ?? '';
+      if (className) td.className = className;
+      return td;
+    };
+
+    // Every model against every stress test run so far, grouped by design; the best value in each column in bold.
+    dash.draw('scorecard', (el) => {
+      const got = S.state(el, 'models', 'cost_by_length', 'speed', 'trail_overall', 'trail_yes_rate', 'proj_factor');
+      if (!got) return;
+      const [models, cost, speed, trail, yes, proj] = got;
+      const fits = (run, t) => { const r = cost.find((q) => q.run === run && S.num(q.trace_tokens) === t); return r && (r.fits === true || r.fits === 'true'); };
+      const CANT = { text: "can't read", muted: true };
+      const NOT_RUN = { text: 'not run', muted: true };
+      const columns = [
+        { title: 'Longest trace, tokens', best: 'max', get: (run) => {
+          const r = models.find((q) => q.run === run); const v = r ? S.num(r.context_tokens) : NaN;
+          return Number.isFinite(v) ? { v, text: S.fmt('ktok', v) } : NOT_RUN; } },
+        { title: 'Cost of a 100k-token trace', best: 'min', get: (run) => {
+          if (!fits(run, 100000)) return CANT;
+          const r = cost.find((q) => q.run === run && S.num(q.trace_tokens) === 100000); const v = S.num(r.usd_per_trace);
+          return { v, text: S.fmt('usd', v) }; } },
+        { title: 'Seconds on a 200k-token trace', best: 'min', get: (run) => {
+          if (!fits(run, 200000)) return CANT;
+          const r = speed.find((q) => q.run === run && S.num(q.target_tokens) === 200000); const v = r ? S.num(r.median_s) : NaN;
+          return Number.isFinite(v) ? { v, text: S.fmt('s', v) + ' s' } : NOT_RUN; } },
+        { title: 'TRAIL score (share answered)', best: 'max', get: (run) => {
+          const r = trail.find((q) => q.run === run); const v = r ? S.num(r.score_answered) : NaN;
+          return Number.isFinite(v) ? { v, text: `${S.fmt('dec', v)} (${S.fmt('share', S.num(r.coverage))})` } : NOT_RUN; } },
+        { title: 'Says yes', best: 'closest', get: (run) => {
+          const r = yes.find((q) => q.run === run); const v = r ? S.num(r.yes_rate) : NaN;
+          return Number.isFinite(v) ? { v, gap: Math.abs(v - S.num(r.error_rate)), text: S.fmt('share', v) } : NOT_RUN; } },
+        { title: 'Evidence found at 1M', best: 'max', get: (run) => {
+          const r = ofRun(proj, run).find((q) => q.factor === 'length' && S.num(q.level) === 1000000); const v = r ? S.num(r.hit) : NaN;
+          if (Number.isFinite(v)) return { v, text: S.fmt('share', v) };
+          return fits(run, 1000000) ? NOT_RUN : CANT; } },
+      ];
+      const runs = DESIGNS.flatMap(([, rs]) => rs);
+      const grid = runs.map((run) => columns.map((c) => c.get(run)));
+      const bestOf = columns.map((c, j) => {
+        const vals = grid.map((row) => row[j]).filter((x) => Number.isFinite(x.v));
+        if (!vals.length) return null;
+        if (c.best === 'closest') return d3.least(vals, (x) => x.gap);
+        return c.best === 'max' ? d3.greatest(vals, (x) => x.v) : d3.least(vals, (x) => x.v);
+      });
+      const table = document.createElement('table');
+      table.className = 'sm-table sm-scorecard';
+      const head = document.createElement('tr');
+      head.append(Object.assign(document.createElement('th'), { textContent: 'Model' }), ...columns.map((c) => Object.assign(document.createElement('th'), { textContent: c.title })));
+      const thead = document.createElement('thead');
+      thead.append(head);
+      const tbody = document.createElement('tbody');
+      for (const [design, rs] of DESIGNS) {
+        const g = document.createElement('tr');
+        g.className = 'sm-group';
+        const td = cell(design);
+        td.colSpan = columns.length + 1;
+        g.append(td);
+        tbody.append(g);
+        for (const run of rs) {
+          const tr = document.createElement('tr');
+          tr.setAttribute('data-key', run);
+          const row = grid[runs.indexOf(run)];
+          tr.append(cell(S.label(run)), ...row.map((x, j) => cell(x.text, x.muted ? 'sm-no' : x === bestOf[j] ? 'sm-best' : 'sm-yes')));
+          tbody.append(tr);
+        }
+      }
+      table.append(thead, tbody);
+      el.replaceChildren(table);
+    });
+
+    dash.draw('cost-lines', (el) => {
+      const got = S.state(el, 'cost_by_length', 'models');
+      if (!got) return;
+      const [rows] = got;
+      const fit = (r) => r && (r.fits === true || r.fits === 'true');
+      const all = [...new Set(rows.map((r) => S.num(r.trace_tokens)))].sort((a, b) => a - b);
+      const xs = all.filter((t) => rows.some((r) => S.num(r.trace_tokens) === t && fit(r)));
+      const lines = S.CHARTED.filter((run) => rows.some((r) => r.run === run)).map((run) => ({
+        run, name: S.label(run), color: S.color(run),
+        points: xs.map((t) => { const r = rows.find((q) => q.run === run && S.num(q.trace_tokens) === t); return { x: t, y: fit(r) ? S.num(r.usd_per_trace) : NaN, row: r }; }),
+      }));
+      S.lines(el, {
+        series: lines, xs, xLog: true, yLog: true, endLabels: true,
+        xTitle: 'Trace length, in tokens (log scale)', yTitle: 'List price of one trace, in dollars (log scale)',
+        xFmt: (t) => S.short(t), yFmt: (t) => '$' + d3.format('~g')(t),
+        label: 'List price of evaluating one trace, by trace length, for each model; lines end at each window',
+        tipHead: (t) => `Traces of ${S.short(t)} tokens`,
+        tipLine: (s, p) => `${s.name}: ${p && Number.isFinite(p.y) ? S.fmt('usd', p.y) : "can't read"}`,
+      });
+    });
+
+    dash.draw('trail-length', (el) => {
+      const got = S.state(el, 'trail_length');
+      if (!got) return;
+      const [rows] = got;
+      const xs = BUCKETS.map((b, i) => i + 1);
+      const lines = S.CHARTED.map((run) => ({
+        run, name: S.label(run), color: S.color(run),
+        points: BUCKETS.map(([key], i) => {
+          const r = rows.find((q) => q.run === run && q.length_bucket === key);
+          const ok = r && S.num(r.coverage) >= 0.95;
+          return { x: i + 1, y: ok ? S.num(r.score) : NaN, row: r };
+        }),
+      })).filter((s) => s.points.some((p) => Number.isFinite(p.y)));
+      S.lines(el, {
+        series: lines, xs, xDomain: [0.7, 3.3], xTicks: xs, yDomain: [0.4, 0.8], refY: 0.5, endLabels: true,
+        xTitle: 'Trace length, in tokens', yTitle: 'TRAIL score (0.5 = guessing, 1 = perfect)',
+        xFmt: (i) => BUCKETS[i - 1][1], yFmt: d3.format('.1f'),
+        label: 'TRAIL score by trace length, for the models that answered nearly every question at each length',
+        tipHead: (i) => `${BUCKETS[i - 1][1]} tokens`,
+        tipLine: (s, p) => (p && Number.isFinite(p.y) ? `${s.name}: ${S.fmt('dec', p.y)} (${p.row.traces} traces)` : `${s.name}: not answered`),
+      });
+    });
+
+    dash.draw('legend', (el) => {
+      const d = dash.data('models');
+      const runs = d.status === 'ok' ? S.CHARTED.filter((run) => d.data.some((r) => r.run === run)) : [];
+      el.replaceChildren(...runs.map((run) => {
+        const item = document.createElement('span');
+        const sw = document.createElement('span');
+        sw.className = 'sm-swatch';
+        sw.style.background = S.color(run);
+        item.append(sw, S.label(run));
+        return item;
+      }));
+    });
+
+    dash.draw('speed-lines', (el) => {
+      const got = S.state(el, 'speed', 'models');
+      if (!got) return;
+      const [rows] = got;
+      const xs = [...new Set(rows.map((r) => S.num(r.target_tokens)))].sort((a, b) => a - b);
+      const series = S.CHARTED.filter((run) => rows.some((r) => r.run === run)).map((run) => ({
+        run, name: S.label(run), color: S.color(run),
+        points: xs.map((t) => { const r = rows.find((q) => q.run === run && S.num(q.target_tokens) === t); return { x: t, y: r ? S.num(r.median_s) : NaN, row: r }; }),
+      }));
+      S.lines(el, {
+        series, xs, xLog: true, yLog: true, endLabels: true, xTight: true,
+        xTitle: 'Trace length, in tokens (log scale)', yTitle: 'Seconds to answer five questions (log scale)',
+        xFmt: (t) => S.short(t), yFmt: (t) => d3.format('~g')(t) + ' s',
+        label: 'Median seconds to answer all five questions about one trace, by trace length, log scales',
+        tipHead: (t) => `Traces of about ${S.short(t)} tokens`,
+        tipLine: (s, p) => {
+          if (!p || !Number.isFinite(p.y)) return `${s.name}: too long to read`;
+          return `${s.name}: ${d3.format('.2~f')(p.y)} s (${d3.format('.2~f')(S.num(p.row.min_s))}–${d3.format('.2~f')(S.num(p.row.max_s))})`;
+        },
+      });
+    });
+
+    // One row per model: its score minus Opus 5.5's, with the 95% interval, on a shared zero line.
+    dash.draw('trail-diff', (el) => {
+      const got = S.state(el, 'trail_pairwise');
+      if (!got) return;
+      const [rows] = got;
+      if (!rows.length) return void (el.textContent = 'No comparisons yet.');
+      el.replaceChildren();
+      const items = rows
+        .map((r) => ({ r, v: S.num(r.difference), low: S.num(r.difference_low), high: S.num(r.difference_high) }))
+        .sort((a, b) => b.v - a.v);
+      const W = Math.max(260, el.clientWidth);
+      const rowH = 28;
+      const plotH = rowH * items.length;
+      const H = plotH + 44;
+      const svg = S.svg(el, W, H, "Each model's TRAIL score minus Opus 5.5's on the traces both answered, with 95% intervals");
+      const cy = (i) => i * rowH + rowH / 2;
+      const names = svg.append('g').selectAll('text').data(items).join('text').attr('class', 'sm-label')
+        .attr('x', 0).attr('y', (d, i) => cy(i)).attr('dy', '0.35em').text((d) => `${S.label(d.r.run)} (${d.r.traces} traces)`);
+      const values = svg.append('g').selectAll('text').data(items).join('text').attr('class', 'sm-value')
+        .attr('x', W).attr('y', (d, i) => cy(i)).attr('dy', '0.35em').attr('text-anchor', 'end').text((d) => S.fmt('signed', d.v))
+        .each(function (d) {
+          this.setAttribute('data-source', 'trail_pairwise');
+          this.setAttribute('data-field', 'difference');
+          this.setAttribute('data-where', `run=${encodeURIComponent(d.r.run)}`);
+        });
+      const x0 = S.textWidth(names) + 14;
+      const x1 = Math.max(x0 + 80, W - S.textWidth(values) - 14);
+      const reach = Math.max(0.05, d3.max(items, (d) => Math.max(Math.abs(d.low), Math.abs(d.high)))) * 1.1;
+      const x = d3.scaleLinear([-reach, reach], [x0, x1]);
+      const ticks = x.ticks(W < 420 ? 3 : 5);
+      svg.append('g').selectAll('line').data(ticks).join('line').attr('class', (t) => (t === 0 ? 'sm-ref-line' : 'sm-grid-line'))
+        .attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', plotH);
+      svg.append('g').selectAll('text').data(ticks).join('text').attr('x', x).attr('y', plotH + 16).attr('text-anchor', 'middle')
+        .text((t) => (t === 0 ? '0' : (t > 0 ? '+' : '−') + d3.format('~g')(Math.abs(t))));
+      svg.append('text').attr('x', (x0 + x1) / 2).attr('y', H - 4).attr('text-anchor', 'middle').text('← lower than Opus 5.5 · score difference · higher →');
+      svg.append('g').selectAll('line').data(items).join('line')
+        .attr('x1', (d) => x(d.low)).attr('x2', (d) => x(d.high)).attr('y1', (d, i) => cy(i)).attr('y2', (d, i) => cy(i))
+        .style('stroke', (d) => S.color(d.r.run)).style('stroke-width', 2).style('stroke-linecap', 'round');
+      svg.append('g').selectAll('circle').data(items).join('circle').attr('cx', (d) => x(d.v)).attr('cy', (d, i) => cy(i)).attr('r', 5)
+        .style('fill', (d) => S.color(d.r.run)).style('stroke', 'var(--color-panel)').style('stroke-width', 2);
+      const tip = S.tip(el);
+      svg.append('g').selectAll('rect').data(items).join('rect').attr('x', 0).attr('width', W).attr('y', (d, i) => cy(i) - rowH / 2).attr('height', rowH)
+        .style('fill', 'transparent')
+        .on('pointermove', (event, d) => {
+          const [px, py] = d3.pointer(event, el);
+          tip.show(S.label(d.r.run), [
+            { text: `${S.fmt('signed', d.v)} against Opus 5.5 (95% range ${S.fmt('signed', d.low)} to ${S.fmt('signed', d.high)})`, color: S.color(d.r.run) },
+            { text: `Score ${S.fmt('dec', S.num(d.r.score))}, Opus 5.5 ${S.fmt('dec', S.num(d.r.versus_score))}, on ${d.r.traces} traces` },
+          ], px, py);
+        })
+        .on('pointerleave', () => tip.hide());
+    });
+
+    const shareLines = (el, rows, keys, pick, { label, yTitle, name }) => {
+      el.replaceChildren();
+      const lines = keys.map(([key, title], i) => ({
+        name: title, color: series(i),
+        points: LENGTHS.map((t) => { const r = pick(rows, key, t); return { x: t, y: r ? S.num(r.value) : NaN, row: r && r.row }; }),
+      }));
+      S.lines(el, {
+        series: lines, xs: LENGTHS, xLog: true, xTight: true, yDomain: [0, 1],
+        xFmt: tokens, yFmt: d3.format('.0%'), xTitle: 'Trace length, in tokens', yTitle, label,
+        tipHead: (t) => `About ${tokens(t)} tokens`,
+        tipLine: (s, p) => (p && Number.isFinite(p.y) ? `${s.name}: ${d3.format('.0%')(p.y)} (${p.row.n} traces)` : `${s.name}: n/a`),
+      });
+    };
+
+    dash.draw('retrieval-kind', (el) => {
+      const got = S.state(el, 'proj_kind_length');
+      if (!got) return;
+      const rows = ofRun(got[0], 'raven-1');
+      shareLines(el, rows, [['failed', 'Tool failure'], ['frustrated', 'Frustrated user'], ['recovery', 'Failure, then recovery'], ['loop', 'Agent loop']],
+        (all, kind, t) => { const r = all.find((q) => q.kind === kind && +q.length === t); return r && { value: r.hit, row: r }; },
+        { label: 'Share of planted events raven-1 found, by trace length, for each kind of event', yTitle: 'Share of planted events found' });
+    });
+
+    dash.draw('retrieval-wording', (el) => {
+      const got = S.state(el, 'proj_wording_length');
+      if (!got) return;
+      const rows = ofRun(got[0], 'raven-1');
+      shareLines(el, rows, [['verbatim', 'Verbatim'], ['paraphrased', 'Paraphrased'], ['no_shared', 'No shared words']],
+        (all, wording, t) => { const r = all.find((q) => q.kind === 'failed' && q.wording === wording && +q.length === t); return r && { value: r.correct, row: r }; },
+        { label: 'Share of tool failures raven-1 answered right, by trace length, for each wording', yTitle: 'Tool failures answered right' });
+    });
+
+    dash.draw('fit-grid', (el) => {
+      const got = S.state(el, 'cost_by_length', 'models');
+      if (!got) return;
+      const [rows] = got;
+      const lengths = [...new Set(rows.map((r) => S.num(r.trace_tokens)))].sort((a, b) => a - b);
+      const runs = S.KNOWN.filter((run) => rows.some((r) => r.run === run));
+      const table = document.createElement('table');
+      table.className = 'sm-table';
+      const head = document.createElement('tr');
+      head.append(cell('Model'), ...lengths.map((t) => cell(S.short(t))));
+      head.querySelectorAll('td').forEach((td) => { td.style.fontWeight = 'var(--cds-font-weight-medium)'; td.style.color = 'var(--color-fg-muted)'; });
+      const body = runs.map((run) => {
+        const tr = document.createElement('tr');
+        tr.append(cell(S.label(run)), ...lengths.map((t) => {
+          const r = rows.find((q) => q.run === run && S.num(q.trace_tokens) === t);
+          const fits = r && (r.fits === true || r.fits === 'true');
+          const td = cell(fits ? '✓' : '—', fits ? 'sm-yes' : 'sm-no');
+          td.setAttribute('aria-label', fits ? 'fits' : 'too long');
+          return td;
+        }));
+        return tr;
+      });
+      const thead = document.createElement('thead');
+      thead.append(head);
+      const tbody = document.createElement('tbody');
+      tbody.append(...body);
+      table.append(thead, tbody);
+      el.replaceChildren(table);
+    });
+
+    dash.draw('candidates-rows', (tbody) => {
+      const d = dash.data('candidates');
+      if (d.status !== 'ok') return void tbody.replaceChildren();
+      const rows = [...d.data].sort((a, b) => S.num(a.order) - S.num(b.order));
+      tbody.replaceChildren(...rows.map((r) => {
+        const tr = document.createElement('tr');
+        tr.setAttribute('data-key', r.order);
+        const source = document.createElement('td');
+        if (/^https?:\/\//.test(r.link || '')) {
+          const a = document.createElement('a');
+          a.href = r.link;
+          a.textContent = new URL(r.link).hostname;
+          source.appendChild(a);
+        } else source.textContent = r.link || '';
+        tr.append(cell(r.model), cell(r.kind), cell(r.status), cell(r.why), cell(r.caveat), source);
+        return tr;
+      }));
+    });
+
+
+
+    dash.draw('models-rows', (tbody) => {
+      const d = dash.data('models');
+      if (d.status !== 'ok') return void tbody.replaceChildren();
+      const rows = S.KNOWN.map((run) => d.data.find((r) => r.run === run)).filter(Boolean);
+      tbody.replaceChildren(...rows.map((r) => {
+        const tr = document.createElement('tr');
+        const outTokens = S.num(r.output_tokens_per_trace);
+        tr.append(cell(r.run), cell(r.snapshot), cell(S.fmt('tokens', S.num(r.context_tokens))),
+          cell(S.fmt('usd', S.num(r.input_usd_per_mtok))), cell(Number.isFinite(outTokens) ? S.fmt('tokens', outTokens) : 'none billed'),
+          cell(r.cites_evidence ? 'yes' : 'no'));
+        return tr;
+      }));
+    });
+
+    dash.draw('next-rows', (tbody) => {
+      const d = dash.data('next_tests');
+      if (d.status !== 'ok') return void tbody.replaceChildren();
+      const rows = [...d.data].sort((a, b) => S.num(a.order) - S.num(b.order));
+      tbody.replaceChildren(...rows.map((r) => {
+        const tr = document.createElement('tr');
+        tr.setAttribute('data-key', r.order);
+        const usd = S.num(r.cost_usd);
+        tr.append(cell(r.test), cell(r.models), cell(r.traces), cell(Number.isFinite(usd) ? S.fmt('usd', usd) : 'not estimated', Number.isFinite(usd) ? '' : 'sm-no'), cell(r.needs));
+        return tr;
+      }));
+    });
+  })();
+</script>

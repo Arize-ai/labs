@@ -1,0 +1,5 @@
+run,model,context_tokens,traces,coverage,score,score_low,score_high,score_answered,score_common,auroc,ece,brier,ece_refit,truncated_traces,cost_per_1k_traces,list_cost_per_1k_traces,median_latency_s
+d1.3-ultra,liquid/d1.3-ultra,65536,12,0.4167,0.4307,0.1944,0.6405,0.9167,0.9167,0.9667,0.0568,0.1372,0.1037,0,0.001,0.3745,0.948
+opus-5.5,claude-opus-5-5,1000000,12,0.8333,0.733,0.5596,0.894,0.8455,0.7917,0.9744,0.1122,0.1664,0.0617,0,865.6667,532.3333,1.1425
+raven-1,langchain/raven-1:free,5000000,12,1.0,0.6827,0.5778,0.7925,0.6827,0.76,0.9174,0.2595,0.3438,0.0825,0,0.0,1.2202,1.0245
+raven-1-repeat,langchain/raven-1:free,5000000,12,0.5,0.3047,0.1108,0.4609,0.5881,,0.8907,0.2543,0.4032,0.1856,0,0.0,1.12,0.999

@@ -1,0 +1,1581 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  .tdm { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+  .tdm-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+  .tdm h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+  .tdm h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; }
+  .tdm-takeaway { font-size: var(--cds-font-size-body); margin: var(--cds-gap-sm) 0 0; max-width: 60em; }
+  .tdm-takeaway [data-draw] { font-variant-numeric: tabular-nums; font-weight: var(--cds-font-weight-medium); }
+  .tdm-banner { border: 1px solid var(--color-warn); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-md) 0 0; max-width: 60em; }
+  .tdm-sub, .tdm-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-xs) 0 0; max-width: 60em; }
+  .tdm-section { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+  .tdm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--cds-gap-md); }
+  .tdm-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--cds-gap-md); }
+  .tdm-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+  .tdm-chart { position: relative; min-height: 120px; margin-top: var(--cds-gap-sm); }
+  .tdm-chart-tall { min-height: 260px; }
+  .tdm-chart svg { display: block; overflow: visible; }
+  .tdm-chart text { font-size: var(--cds-font-size-caption); fill: var(--cds-text-secondary); font-family: var(--font-anthropic-sans); }
+  .tdm-chart text.tdm-label { fill: var(--color-fg); }
+  .tdm-chart text.tdm-strong { fill: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+  .tdm-chart text.tdm-value { fill: var(--color-fg); font-variant-numeric: tabular-nums; }
+  .tdm-axis-line { stroke: var(--cds-chart-axis); }
+  .tdm-grid-line { stroke: var(--cds-chart-grid); }
+  .tdm-ref-line { stroke: var(--cds-chart-reference); stroke-dasharray: 4 4; }
+  .tdm-cross { stroke: var(--cds-chart-reference); }
+  .tdm-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 2; font-variant-numeric: tabular-nums; }
+  .tdm-tip-head { font-weight: var(--cds-font-weight-medium); color: var(--color-fg); }
+  .tdm-tip-line { color: var(--cds-text-secondary); }
+  .tdm-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: var(--cds-gap-sm); }
+  .tdm-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+  .tdm-key { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: var(--cds-gap-xs); }
+  .tdm-key svg { vertical-align: -2px; margin-right: 4px; }
+  .tdm-key-mark { fill: var(--color-fg-muted); stroke: var(--color-panel); stroke-width: 1.5; }
+  .tdm-empty { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); padding: var(--cds-pad-md) 0; margin: 0; }
+  .tdm-tablewrap { overflow-x: auto; margin-top: var(--cds-gap-sm); }
+  .tdm-table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+  .tdm-table th, .tdm-table td { text-align: left; padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+  .tdm-table th { font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); white-space: nowrap; }
+  .tdm-details summary { cursor: pointer; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .tdm-details dl { font-size: var(--cds-font-size-caption); margin: var(--cds-gap-sm) 0 0; max-width: 60em; }
+  .tdm-details dt { font-weight: var(--cds-font-weight-medium); margin-top: var(--cds-gap-sm); }
+  .tdm-details dd { margin: 0; color: var(--color-fg-muted); }
+  .tdm-control { display: flex; align-items: center; gap: var(--cds-gap-sm); margin-top: var(--cds-gap-sm); }
+  .tdm-confusion td { text-align: right; font-variant-numeric: tabular-nums; }
+  .tdm-confusion td.tdm-diagonal { font-weight: var(--cds-font-weight-medium); }
+  .tdm-stat { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; margin: var(--cds-gap-sm) 0 0; }
+  #sample-banner { margin-top: var(--cds-gap-lg); }
+</style>
+
+<div class="tdm">
+  <header id="top">
+    <h1 class="tdm-title">Trajectory evaluators under stress: the detail</h1>
+    <p class="tdm-note">The detail behind the stress-test report. A trajectory evaluator has to read long agent traces and cost little enough to run on every one, so each section below pushes LLM judges, decision models and raven-1 on one of those demands.</p>
+    <p class="tdm-takeaway" id="real-takeaway">Real trajectories: on TRAIL's 148 human-labelled traces, Opus 5.5 scores <span data-draw="r-opus-trail">—</span>, and Jev 1.14 differs from it by <span data-draw="r-jev-diff">—</span> on the traces both answered. Finding evidence at length: raven-1's retrieval step cites a planted event for <span data-draw="r-hit-16k">—</span> of synthetic traces at 16k tokens and <span data-draw="r-hit-1m">—</span> at 1M.</p>
+    <p class="tdm-note">The first two sections come from real model runs; the cost, reach and speed results are in the report. raven-1 has not run on TRAIL yet: until 2027-01-01 its only endpoint is a free tier whose provider may keep prompts, and TRAIL's terms forbid resharing its traces.</p>
+  </header>
+
+  <section class="tdm-section" id="trail">
+    <h2>Stress: real trajectories (TRAIL, labelled by people)</h2>
+    <p class="tdm-note">148 traces of GAIA and SWE-Bench agents from TRAIL, each asked ten yes/no questions, one for each error category in TRAIL's taxonomy. Score is balanced accuracy, averaged over the questions. The four decision models ran out of OpenRouter credit part way through, so each answered only some of the traces. Compare them on the traces both models answered, as the first chart does.</p>
+    <div class="tdm-grid2">
+      <div class="tdm-card" id="trail-paired" data-embeddable>
+        <h3>Score against Opus 5.5 on the same traces</h3>
+        <p class="tdm-sub">Each model's score minus Opus 5.5's, on the traces both answered. Lines are 95% intervals; a line that crosses 0 shows no clear difference.</p>
+        <div class="tdm-chart dash-skeleton" data-draw="trail-paired" data-source="trail_pairwise"></div>
+      </div>
+      <div class="tdm-card" id="trail-yes" data-embeddable>
+        <h3>How often each model says an error happened</h3>
+        <p class="tdm-sub">The share of a model's answers that say yes (dot), beside the share where the error really is there (gray tick), over the traces it answered. <span data-draw="trail-yes-over">—</span></p>
+        <div class="tdm-chart dash-skeleton" data-draw="trail-yes" data-source="trail_yes_rate"></div>
+      </div>
+    </div>
+    <div class="tdm-card" id="trail-models" data-embeddable>
+      <h3>Each model on TRAIL</h3>
+      <p class="tdm-sub">Coverage is the share of trace questions a model answered. Score here counts only the questions it answered; the paired chart above is the fair comparison.</p>
+      <div class="tdm-tablewrap">
+        <table class="tdm-table" data-source="trail_overall" data-row-key="run">
+          <thead><tr><th>Model</th><th data-field="coverage">Coverage</th><th data-field="score_answered">Score when answering</th><th data-field="auroc">AUROC</th><th data-field="ece">Calibration error</th><th data-field="cost_per_1k_traces">Cost per 1,000 traces</th><th data-field="median_latency_s">Median latency</th></tr></thead>
+          <tbody data-draw="trail-rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="tdm-section" id="projection">
+    <h2>Stress: finding the evidence at length (raven-1 so far)</h2>
+    <p class="tdm-note">Before it answers, raven-1 picks which messages to read. To test that step on its own, one event is planted in a synthetic agent trace of 16k, 128k or 1M tokens, at a depth of 0.1, 0.5 or 0.9, and raven-1 is asked about it. 378 traces hold an event and 60 hold none. An event is found when raven-1 cites at least one of its planted messages. Only raven-1 has run this test so far; any other model can run it with <code>make projection-run CONDITIONS=e4 MODEL=&lt;model&gt;</code>.</p>
+    <div class="tdm-grid">
+      <div class="tdm-card" id="proj-repeat" data-embeddable>
+        <h3>Asked the same thing twice</h3>
+        <p class="tdm-stat" data-draw="proj-repeat-agree">—</p>
+        <p class="tdm-sub">of labels match over <span data-draw="proj-repeat-pairs">—</span> pairs, and the cited messages overlap by <span data-draw="proj-repeat-jaccard">—</span> (Jaccard).</p>
+      </div>
+      <div class="tdm-card" id="proj-batch" data-embeddable>
+        <h3>1, 5 or 10 questions a request</h3>
+        <p class="tdm-stat" data-draw="proj-batch-diff">—</p>
+        <p class="tdm-sub">the largest change in the share of planted messages cited, against one question a request (95% interval <span data-draw="proj-batch-low">—</span> to <span data-draw="proj-batch-high">—</span>). Asking several at once is safe.</p>
+      </div>
+      <div class="tdm-card" id="proj-clean" data-embeddable>
+        <h3>False alarms with nothing planted</h3>
+        <p class="tdm-stat" data-draw="proj-clean-alarms">—</p>
+        <p class="tdm-sub">of <span data-draw="proj-clean-traces">—</span> traces with no event or only decoys. Two repeats at 16k were called a loop <span data-draw="proj-loop2-alarms">—</span> times in <span data-draw="proj-loop2-traces">—</span>; the study counts a loop from three repeats.</p>
+      </div>
+    </div>
+    <div class="tdm-grid2">
+      <div class="tdm-card" id="proj-kind" data-embeddable>
+        <h3>Planted events found, by trace length</h3>
+        <p class="tdm-sub">Single-message events hold up; events in several parts, a loop or a failure and its recovery, fall away past 16k.</p>
+        <div class="tdm-legend">
+          <span><span class="tdm-swatch" data-series="0"></span>Tool failure</span>
+          <span><span class="tdm-swatch" data-series="1"></span>Frustrated user</span>
+          <span><span class="tdm-swatch" data-series="2"></span>Failure, then recovery</span>
+          <span><span class="tdm-swatch" data-series="3"></span>Agent loop</span>
+        </div>
+        <div class="tdm-chart tdm-chart-tall dash-skeleton" data-draw="proj-kind" data-source="proj_kind_length"></div>
+      </div>
+      <div class="tdm-card" id="proj-wording" data-embeddable>
+        <h3>Right answers, by how the event is worded</h3>
+        <p class="tdm-sub">Verbatim uses the question's own words, paraphrased uses others with the same meaning, and no shared words uses none of them. Past 16k raven-1 misses failures that share no words with the question, and the answer turns wrong with it.</p>
+        <div class="tdm-legend">
+          <span><span class="tdm-swatch" data-series="0"></span>Verbatim</span>
+          <span><span class="tdm-swatch" data-series="1"></span>Paraphrased</span>
+          <span><span class="tdm-swatch" data-series="2"></span>No shared words</span>
+        </div>
+        <div class="tdm-chart dash-skeleton" data-draw="proj-wording" data-source="proj_wording_length"></div>
+      </div>
+    </div>
+    <div class="tdm-grid2">
+      <div class="tdm-card" id="proj-attribution" data-embeddable>
+        <h3>Where answers go wrong</h3>
+        <p class="tdm-sub">Each trace with an event, by whether raven-1 cited a planted message and whether its answer was right. A wrong answer without the event cited is a retrieval error; one with it is a reader error. Nearly every wrong answer is a retrieval error.</p>
+        <div class="tdm-legend">
+          <span><span class="tdm-swatch" data-series="0"></span>Found and right</span>
+          <span><span class="tdm-swatch" data-series="1"></span>Right without citing it</span>
+          <span><span class="tdm-swatch" data-series="2"></span>Retrieval error</span>
+          <span><span class="tdm-swatch" data-series="3"></span>Reader error</span>
+        </div>
+        <div class="tdm-chart dash-skeleton" data-draw="proj-attribution" data-source="proj_attribution"></div>
+      </div>
+      <div class="tdm-card" id="proj-odds" data-embeddable>
+        <h3>What makes complete retrieval less likely</h3>
+        <p class="tdm-sub">Odds of citing every planted message, from logistic models with errors clustered by trace. Below 1 is less likely than the reference: 16k tokens, depth 0.1, no decoys, no shared words, parts far apart, and a tool failure (a loop in the distance model).</p>
+        <div class="tdm-tablewrap">
+          <table class="tdm-table" data-source="proj_model" data-row-key="model,term">
+            <thead><tr><th>Model</th><th>Factor</th><th data-field="odds_ratio">Odds ratio</th><th data-field="low">Low</th><th data-field="high">High</th></tr></thead>
+            <tbody data-draw="proj-odds-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <p class="tdm-note">Recovery answers are right whenever raven-1 finds the failure, but past 16k it cites the trace's closing message ("All orders are noted") as the evidence of recovery, not the retry that succeeded: it infers recovery from the run finishing.</p>
+  </section>
+
+  <p class="tdm-banner" id="sample-banner">Sample data from here down. No model has run on the study's own labelled traces yet, so every number below comes from its 12 synthetic test traces. They show how these charts read, not how the models compare.</p>
+  <p class="tdm-takeaway" id="takeaway">raven-1 scores <span data-draw="t-raven-score">—</span> against Opus 5.5's <span data-draw="t-opus-score">—</span>, answers <span data-draw="t-raven-coverage">—</span> of trace questions and costs <span data-draw="t-raven-cost">—</span> per 1,000 traces. The highest score is <span data-draw="t-leader">—</span>.</p>
+
+  <section class="tdm-section" id="axes">
+    <h2>Every model on every measure</h2>
+    <p class="tdm-note">Longer bars are better in the first five cards and worse in the last five. Score is the mean across questions of balanced accuracy (yes/no questions) or macro-F1 (multiple choice).</p>
+    <div class="tdm-legend" data-draw="legend" data-source="overall"></div>
+    <div class="tdm-grid">
+      <div class="tdm-card" id="axis-score" data-embeddable>
+        <h3>Score</h3>
+        <p class="tdm-sub">Unanswered questions count as wrong. The line is the 95% interval.</p>
+        <div class="tdm-chart dash-skeleton" data-draw="axis" data-metric="score" data-source="overall"></div>
+      </div>
+      <div class="tdm-card" id="axis-coverage" data-embeddable>
+        <h3>Coverage</h3>
+        <p class="tdm-sub">Share of trace questions answered. Traces longer than the context window go unanswered.</p>
+        <div class="tdm-chart dash-skeleton" data-draw="axis" data-metric="coverage" data-source="overall"></div>
+      </div>
+      <div class="tdm-card" id="axis-head-to-head" data-embeddable>
+        <h3>Head-to-head score</h3>
+        <p class="tdm-sub">Only the questions that every model answered.</p>
+        <div class="tdm-chart dash-skeleton" data-draw="axis" data-metric="score_common" data-source="overall"></div>
+      </div>
+      <div class="tdm-card" id="axis-answered" data-embeddable>
+        <h3>Score when answering</h3>
+        <p class="tdm-sub">Unanswered questions left out.</p>
+        <div class="tdm-chart dash-skeleton" data-draw="axis" data-metric="score_answered" data-source="overall"></div>
+      </div>
+      <div class="tdm-card" id="axis-auroc" data-embeddable>
+        <h3>Ranking (AUROC)</h3>
+        <p class="tdm-sub">How well stated probabilities rank right answers over wrong ones, whatever the cutoff. 0.5 is chance.</p>
+        <div class="tdm-chart dash-skeleton" data-draw="axis" data-metric="auroc" data-source="overall"></div>
+      </div>
+      <div class="tdm-card" id="axis-ece" data-embeddable>
+        <h3>Calibration error</h3>
+        <p class="tdm-sub">Expected calibration error: the average gap between stated confidence and accuracy.</p>
+        <div class="tdm-chart dash-skeleton" data-draw="axis" data-metric="ece" data-source="overall"></div>
+      </div>
+      <div class="tdm-card" id="axis-ece-refit" data-embeddable>
+        <h3>Calibration error after a refit</h3>
+        <p class="tdm-sub">After rescaling confidences fitted on the other half of the traces. Low here but high before means a cheap fix works.</p>
+        <div class="tdm-chart dash-skeleton" data-draw="axis" data-metric="ece_refit" data-source="overall"></div>
+      </div>
+      <div class="tdm-card" id="axis-brier" data-embeddable>
+        <h3>Brier score</h3>
+        <p class="tdm-sub">Squared error of the stated probabilities.</p>
+        <div class="tdm-chart dash-skeleton" data-draw="axis" data-metric="brier" data-source="overall"></div>
+      </div>
+      <div class="tdm-card" id="axis-cost" data-embeddable>
+        <h3>Cost per 1,000 traces</h3>
+        <p class="tdm-sub">US dollars, all questions included. raven-1 is free until January 1, 2027.</p>
+        <div class="tdm-chart dash-skeleton" data-draw="axis" data-metric="cost_per_1k_traces" data-source="overall"></div>
+      </div>
+      <div class="tdm-card" id="axis-latency" data-embeddable>
+        <h3>Median latency</h3>
+        <p class="tdm-sub">Seconds to answer every question about one trace.</p>
+        <div class="tdm-chart dash-skeleton" data-draw="axis" data-metric="median_latency_s" data-source="overall"></div>
+      </div>
+    </div>
+    <details class="tdm-details" id="axes-table">
+      <summary>Every measure as a table</summary>
+      <div class="tdm-tablewrap">
+        <table class="tdm-table" data-source="overall" data-row-key="run">
+          <thead><tr>
+            <th data-field="run">Run</th><th data-field="model">Model</th><th data-field="context_tokens">Context (tokens)</th><th data-field="traces">Traces</th><th data-field="coverage">Coverage</th><th data-field="score">Score</th><th data-field="score_low">95% low</th><th data-field="score_high">95% high</th><th data-field="score_common">Head-to-head</th><th data-field="score_answered">When answering</th><th data-field="auroc">AUROC</th><th data-field="ece">Calibration error</th><th data-field="ece_refit">After refit</th><th data-field="brier">Brier</th><th data-field="truncated_traces">Truncated traces</th><th data-field="cost_per_1k_traces">$ per 1k traces</th><th data-field="median_latency_s">Median latency (s)</th>
+          </tr></thead>
+          <tbody data-draw="overall-rows"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <section class="tdm-section" id="length">
+    <h2>How score holds up as traces get longer</h2>
+    <p class="tdm-note">Traces are grouped by estimated length (characters ÷ 4). A model scores 0 in a group of traces longer than its context window, because it answers nothing there. Hollow points mark those groups.</p>
+    <div class="tdm-grid2">
+      <div class="tdm-card" id="length-score" data-embeddable>
+        <h3>Score by trace length</h3>
+        <div class="tdm-legend" data-draw="legend" data-source="overall"></div>
+        <div class="tdm-chart tdm-chart-tall dash-skeleton" data-draw="length" data-metric="score" data-source="by_length overall"></div>
+      </div>
+      <div class="tdm-card" id="length-coverage" data-embeddable>
+        <h3>Coverage by trace length</h3>
+        <div class="tdm-legend" data-draw="legend" data-source="overall"></div>
+        <div class="tdm-chart tdm-chart-tall dash-skeleton" data-draw="length" data-metric="coverage" data-source="by_length overall"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tdm-section" id="questions">
+    <h2>Localized and global questions</h2>
+    <p class="tdm-note">One part of a trace answers a localized question; a global question needs the whole trace. LangChain claims raven-1 holds up on global questions where other decision models fall off.</p>
+    <div class="tdm-card" id="question-score" data-embeddable>
+      <h3>Score by question</h3>
+      <div class="tdm-legend" data-draw="legend" data-source="overall"></div>
+      <div class="tdm-chart tdm-chart-tall dash-skeleton" data-draw="question" data-source="by_question by_scope overall"></div>
+    </div>
+  </section>
+
+  <section class="tdm-section" id="precision-recall">
+    <h2>Precision and recall, question by question</h2>
+    <p class="tdm-sub">Each question's event, or each choice, scored against the rest on the traces a model answered. Precision is the share of a model's "yes" answers that were right; recall is the share of real events it caught. Lines are 95% intervals. The gray tick is how common the event is, which is what a model that guesses would get for precision. The labelled set oversamples events, so precision here runs higher than it would on all traces.</p>
+    <div class="tdm-grid2">
+      <div class="tdm-card" id="precision-card" data-embeddable>
+        <h3>Precision: how often a "yes" is right</h3>
+        <div class="tdm-legend" data-draw="legend" data-source="overall"></div>
+        <div class="tdm-chart dash-skeleton" data-draw="pr-forest" data-metric="precision" data-source="classification overall"></div>
+      </div>
+      <div class="tdm-card" id="recall-card" data-embeddable>
+        <h3>Recall: how many real events it catches</h3>
+        <div class="tdm-legend" data-draw="legend" data-source="overall"></div>
+        <div class="tdm-chart dash-skeleton" data-draw="pr-forest" data-metric="recall" data-source="classification overall"></div>
+      </div>
+    </div>
+    <div class="tdm-grid2">
+      <div class="tdm-card" id="measure-card" data-embeddable>
+        <h3>Every other measure, by question</h3>
+        <p class="tdm-sub">MCC is 0 for guessing and 1 for perfect, whatever the prevalence. Average precision ranks by stated probability; its guessing level is the gray tick. "Recall, counting skips" treats traces a model didn't answer as missed events.</p>
+        <div class="tdm-control">
+          <select class="dash-select" id="pr-metric" aria-label="Measure">
+            <option value="f1">F1</option>
+            <option value="mcc">MCC</option>
+            <option value="average_precision">Average precision</option>
+            <option value="specificity">Specificity</option>
+            <option value="accuracy">Accuracy</option>
+            <option value="recall_all">Recall, counting skips</option>
+          </select>
+        </div>
+        <div class="tdm-legend" data-draw="legend" data-source="overall"></div>
+        <div class="tdm-chart dash-skeleton" data-draw="pr-forest" data-metric-from="pr-metric" data-source="classification overall"></div>
+      </div>
+      <div class="tdm-card" id="confusion-card" data-embeddable>
+        <h3>What each model answered, against the label</h3>
+        <p class="tdm-sub">Rows are the labelled answer, columns what the model gave. The diagonal is correct.</p>
+        <div class="tdm-control">
+          <select class="dash-select" id="confusion-run" data-draw="confusion-run" data-source="confusion overall" aria-label="Model"></select>
+          <select class="dash-select" id="confusion-question" data-draw="confusion-question" data-source="confusion" aria-label="Question"></select>
+        </div>
+        <div class="tdm-chart tdm-tablewrap dash-skeleton" data-draw="confusion" data-source="confusion overall"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tdm-section" id="trust">
+    <h2>Can its confidence and evidence be trusted?</h2>
+    <div class="tdm-grid2">
+      <div class="tdm-card" id="reliability" data-embeddable>
+        <h3>Stated confidence against accuracy</h3>
+        <p class="tdm-sub">Answers grouped by stated confidence. Points on the dashed line are well calibrated; points below it are overconfident.</p>
+        <div class="tdm-legend" data-draw="legend" data-source="overall"></div>
+        <div class="tdm-chart tdm-chart-tall dash-skeleton" data-draw="reliability" data-source="calibration overall"></div>
+      </div>
+      <div class="tdm-card" id="evidence-card" data-embeddable>
+        <h3>Cited messages against labelled evidence</h3>
+        <p class="tdm-sub">Precision is the share of cited messages a labeller marked as evidence; recall is the share of marked messages cited. Only raven-1 and Opus 5.5 cite messages.</p>
+        <div class="tdm-control">
+          <select class="dash-select" id="evidence-answers" aria-label="Which answers">
+            <option value="all">All answers</option>
+            <option value="correct">Correct answers only</option>
+          </select>
+        </div>
+        <div class="tdm-chart dash-skeleton" data-draw="evidence" data-source="evidence overall"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tdm-section" id="position">
+    <h2>Does an event get lost in a long trace?</h2>
+    <p class="tdm-note">The position test hides a short labelled trace, the needle, inside clean traces padded to a set length, at depths from the start (0) to the end (1). Half the needles hold an event and half hold nothing. Hit rate is the share of events found; false alarms are events reported in a needle with nothing in it. Both count answered questions only.</p>
+    <div class="tdm-grid2">
+      <div class="tdm-card" id="position-hits" data-embeddable>
+        <h3>Hit rate by padded length</h3>
+        <div class="tdm-legend" data-draw="legend" data-source="overall"></div>
+        <div class="tdm-chart tdm-chart-tall dash-skeleton" data-draw="position-length" data-metric="hit_rate" data-source="position_by_length overall"></div>
+      </div>
+      <div class="tdm-card" id="position-false-alarms" data-embeddable>
+        <h3>False alarms by padded length</h3>
+        <div class="tdm-legend" data-draw="legend" data-source="overall"></div>
+        <div class="tdm-chart tdm-chart-tall dash-skeleton" data-draw="position-length" data-metric="false_alarm" data-source="position_by_length overall"></div>
+      </div>
+    </div>
+    <div class="tdm-card" id="position-depth" data-embeddable>
+      <h3>Hit rate by depth, at each padded length</h3>
+      <p class="tdm-sub">A dip in the middle of a panel means the model misses events in the middle of long traces.</p>
+      <div class="tdm-legend" data-draw="legend" data-source="overall"></div>
+      <div class="tdm-chart tdm-chart-tall dash-skeleton" data-draw="position-depth" data-source="position_by_cell overall"></div>
+    </div>
+  </section>
+
+  <section class="tdm-section" id="cascade">
+    <h2>Cheap model first, Opus 5.5 when it is unsure</h2>
+    <div class="tdm-card" id="cascade-card" data-embeddable>
+      <h3>Score against cost for a cascade</h3>
+      <p class="tdm-sub">Each line keeps a decision model's answer when its confidence reaches a cutoff, from 0.6 to 0.99, and asks Opus 5.5 otherwise. Higher cutoffs send more to Opus 5.5, so they cost more.</p>
+      <div class="tdm-key">
+        <span><svg width="10" height="10" aria-hidden="true"><circle class="tdm-key-mark" cx="5" cy="5" r="4"></circle></svg>Cascade at one cutoff</span>
+        <span><svg width="10" height="10" aria-hidden="true"><rect class="tdm-key-mark" x="1" y="1" width="8" height="8"></rect></svg>Model on its own</span>
+      </div>
+      <div class="tdm-legend" data-draw="legend" data-source="overall"></div>
+      <div class="tdm-chart tdm-chart-tall dash-skeleton" data-draw="cascade" data-source="cascade overall"></div>
+    </div>
+  </section>
+
+  <section class="tdm-section" id="findings">
+    <h2>Findings log</h2>
+    <p class="tdm-note">Dated notes on what the study has found and what is still open, newest first.</p>
+    <div class="tdm-tablewrap">
+      <table class="tdm-table" data-source="findings" data-row-key="date,finding">
+        <thead><tr><th data-field="date">Date</th><th data-field="status">Status</th><th data-field="axis">Measure</th><th data-field="finding">Finding</th></tr></thead>
+        <tbody data-draw="findings-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details class="tdm-details" id="definitions">
+    <summary>How each measure is worked out</summary>
+    <dl>
+      <dt>Score</dt><dd>For each question, balanced accuracy on yes/no questions or macro-F1 on multiple choice, against the human labels; then the mean across questions. A question a model did not answer counts as wrong. The 95% interval resamples whole traces 1,000 times.</dd>
+      <dt>Coverage</dt><dd>The share of (trace, question) pairs the model answered. A trace longer than the model's context window is skipped unless the run truncates it, and a refusal or an API error also leaves a pair unanswered.</dd>
+      <dt>Calibration error and Brier score</dt><dd>Calibration error groups answers into ten bins by stated confidence and averages the gap between confidence and accuracy, weighted by bin size. The Brier score is the mean squared error of the stated probabilities over every label.</dd>
+      <dt>Evidence precision and recall</dt><dd>Compared at the level of message indices: which messages a model cites against which messages a labeller marked as evidence. Neither checks that a quoted passage supports the answer.</dd>
+      <dt>AUROC</dt><dd>For each label, the chance that a pair with that answer gets a higher stated probability for it than a pair without; averaged over labels, then over questions. It ignores the 0.5 cutoff, so a model can rank well and still score low.</dd>
+      <dt>Calibration error after a refit</dt><dd>Platt scaling of the stated confidence, fitted on one half of the traces and applied to the other, both ways; then the calibration error as above.</dd>
+      <dt>Position test</dt><dd>Each needle is asked about on its own and padded to each length, at each depth. The padding for one needle and length is the same at every depth, so only the needle's place changes. Only questions with a clear "nothing happened" answer are asked: frustration, tool failure, looping and recovery.</dd>
+      <dt>Cascade</dt><dd>Simulated from the runs already made: no extra calls. A trace is billed for Opus 5.5 when any of its questions is escalated.</dd>
+    </dl>
+  </details>
+</div>
+
+<script>
+  (() => {
+    // Append new models at the end so that existing ones keep their colors.
+    const KNOWN = ['raven-1', 'jev-1.14', 'd1.3-ultra', 'luna', 'opus-5.5', 'gemini-decision-2', 'jev-1.16', 'haiku-5.5', 'sonnet-5.5'];
+    const NAMES = { 'raven-1': 'raven-1', 'jev-1.14': 'Jev 1.14', 'd1.3-ultra': 'd1.3-ultra', luna: 'GPT-6 Luna', 'opus-5.5': 'Opus 5.5', 'gemini-decision-2': 'Gemini Decision 2', 'jev-1.16': 'Jev 1.16', 'haiku-5.5': 'Haiku 5.5', 'sonnet-5.5': 'Sonnet 5.5' };
+    const T = (window.TDM = {});
+
+    T.num = (v) => (v === null || v === undefined || v === '' ? NaN : +v);
+    T.enc = (v) => String(v).replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D');
+    T.base = (run) => KNOWN.filter((k) => run === k || run.startsWith(k + '-')).sort((a, b) => b.length - a.length)[0];
+    T.label = (run) => {
+      const base = T.base(run);
+      if (!base) return run;
+      const rest = run.slice(base.length + 1);
+      return rest ? `${NAMES[base]} (${rest.replace(/-/g, ', ')})` : NAMES[base];
+    };
+    T.runs = () => {
+      const o = dash.data('overall');
+      if (o.status !== 'ok') return [];
+      const rank = (run) => {
+        const base = T.base(run);
+        return base ? KNOWN.indexOf(base) * 2 + (run === base ? 0 : 1) : 99;
+      };
+      return o.data.map((r) => r.run).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+    };
+    // Known models keep their own color slot; other runs take the slots after them, in name order.
+    T.color = (run) => {
+      const n = dash.colors.length;
+      const i = KNOWN.indexOf(run);
+      if (i >= 0) return dash.colors[i % n];
+      const extra = T.runs().filter((r) => !KNOWN.includes(r));
+      return dash.colors[(KNOWN.length + Math.max(0, extra.indexOf(run))) % n];
+    };
+    T.fmt = (kind, v) => {
+      if (!Number.isFinite(v)) return 'n/a';
+      if (kind === 'pct') return d3.format('.0%')(v);
+      if (kind === 'usd') return v === 0 ? '$0' : v < 1 ? '$' + d3.format('.3f')(v) : '$' + d3.format(',.0f')(v);
+      if (kind === 'sec') return d3.format('.2f')(v) + ' s';
+      return d3.format('.3f')(v);
+    };
+    T.empty = (el, text) => {
+      const p = document.createElement('p');
+      p.className = 'tdm-empty';
+      p.textContent = text;
+      el.replaceChildren(p);
+    };
+    // Returns each source's rows, or null after drawing the loading, failed or waiting state.
+    T.state = (el, ...ids) => {
+      const all = ids.map((id) => dash.data(id));
+      if (all.some((d) => d.status === 'loading')) {
+        el.classList.add('dash-skeleton');
+        el.replaceChildren();
+        return null;
+      }
+      el.classList.remove('dash-skeleton');
+      if (all.some((d) => d.status === 'error' || d.status === 'missing')) {
+        T.empty(el, 'This chart could not load its data.');
+        return null;
+      }
+      if (all.some((d) => d.status !== 'ok')) {
+        el.textContent = '—';
+        return null;
+      }
+      return all.map((d) => d.data);
+    };
+    T.mark = (node, source, field, where) => {
+      node.setAttribute('data-source', source);
+      node.setAttribute('data-field', field);
+      node.setAttribute('data-where', where);
+    };
+    T.svg = (el, width, height, label) =>
+      d3.select(el).append('svg').attr('width', width).attr('height', height).attr('role', 'img').attr('aria-label', label);
+    T.textWidth = (selection) => d3.max(selection.nodes(), (n) => n.getComputedTextLength()) || 0;
+    T.tip = (el) => {
+      const box = document.createElement('div');
+      box.className = 'tdm-tip';
+      box.hidden = true;
+      el.appendChild(box);
+      return {
+        show(head, lines, x, y) {
+          const nodes = [Object.assign(document.createElement('div'), { className: 'tdm-tip-head', textContent: head })];
+          for (const line of lines) {
+            const div = document.createElement('div');
+            div.className = 'tdm-tip-line';
+            if (line.color) {
+              const sw = document.createElement('span');
+              sw.className = 'tdm-swatch';
+              sw.style.background = line.color;
+              div.appendChild(sw);
+            }
+            div.appendChild(document.createTextNode(line.text));
+            nodes.push(div);
+          }
+          box.replaceChildren(...nodes);
+          box.hidden = false;
+          const width = box.offsetWidth;
+          let left = x + 14;
+          if (left + width > el.clientWidth) left = Math.max(0, x - width - 14);
+          box.style.left = left + 'px';
+          box.style.top = Math.max(0, y - 12) + 'px';
+        },
+        hide() {
+          box.hidden = true;
+        },
+      };
+    };
+    T.axisTitle = (svg, text, x, y, anchor = 'start') =>
+      svg.append('text').attr('x', x).attr('y', y).attr('text-anchor', anchor).text(text);
+  })();
+</script>
+
+<script>
+  (() => {
+    const T = window.TDM;
+
+    const takeaway = (name, run, field, kind) =>
+      dash.draw(name, (el) => {
+        const o = dash.data('overall');
+        if (o.status !== 'ok') return void (el.textContent = '—');
+        const row = o.data.find((r) => r.run === run);
+        if (!row) return void (el.textContent = 'not run yet');
+        const span = document.createElement('span');
+        T.mark(span, 'overall', field, 'run=' + T.enc(run));
+        span.textContent = T.fmt(kind, T.num(row[field]));
+        el.replaceChildren(span);
+      });
+    takeaway('t-raven-score', 'raven-1', 'score', 'dec');
+    takeaway('t-opus-score', 'opus-5.5', 'score', 'dec');
+    takeaway('t-raven-coverage', 'raven-1', 'coverage', 'pct');
+    takeaway('t-raven-cost', 'raven-1', 'cost_per_1k_traces', 'usd');
+    dash.draw('t-leader', (el) => {
+      const o = dash.data('overall');
+      if (o.status !== 'ok' || !o.data.length) return void (el.textContent = '—');
+      const best = o.data.reduce((a, b) => (T.num(b.score) > T.num(a.score) ? b : a));
+      const span = document.createElement('span');
+      T.mark(span, 'overall', 'score', 'run=' + T.enc(best.run));
+      span.textContent = T.fmt('dec', T.num(best.score));
+      el.replaceChildren(document.createTextNode(T.label(best.run) + "'s, at "), span);
+    });
+
+    dash.draw('legend', (el) => {
+      const runs = T.runs();
+      el.replaceChildren(
+        ...runs.map((run) => {
+          const item = document.createElement('span');
+          const sw = document.createElement('span');
+          sw.className = 'tdm-swatch';
+          sw.style.background = T.color(run);
+          item.append(sw, T.label(run));
+          return item;
+        }),
+      );
+    });
+
+    const METRICS = {
+      score: { title: 'Score', fmt: 'dec', max: 1, ci: true, axis: 'Score (1 = perfect)' },
+      coverage: { title: 'Coverage', fmt: 'pct', max: 1, axis: 'Share of trace questions answered' },
+      score_common: { title: 'Head-to-head score', fmt: 'dec', max: 1, axis: 'Score on questions every model answered' },
+      score_answered: { title: 'Score when answering', fmt: 'dec', max: 1, axis: 'Score on the questions it answered' },
+      auroc: { title: 'AUROC', fmt: 'dec', max: 1, axis: 'AUROC (0.5 = chance, 1 = perfect)' },
+      ece: { title: 'Calibration error', fmt: 'dec', axis: 'Calibration error (0 = perfect)' },
+      ece_refit: { title: 'Calibration error after a refit', fmt: 'dec', axis: 'Calibration error after a refit (0 = perfect)' },
+      brier: { title: 'Brier score', fmt: 'dec', axis: 'Brier score (0 = perfect)' },
+      cost_per_1k_traces: { title: 'Cost per 1,000 traces', fmt: 'usd', axis: 'US dollars per 1,000 traces' },
+      median_latency_s: { title: 'Median latency', fmt: 'sec', axis: 'Median seconds per trace' },
+    };
+
+    // One horizontal bar per run, with its value printed at the right.
+    dash.draw('axis', (el) => {
+      const got = T.state(el, 'overall');
+      if (!got) return;
+      const [rows] = got;
+      const metric = el.dataset.metric;
+      const spec = METRICS[metric] || { title: metric, fmt: 'dec' };
+      const runs = T.runs();
+      if (!runs.length) return T.empty(el, 'No runs yet.');
+      const data = runs.map((run) => {
+        const r = rows.find((x) => x.run === run) || {};
+        return { run, row: r, v: T.num(r[metric]), lo: spec.ci ? T.num(r.score_low) : NaN, hi: spec.ci ? T.num(r.score_high) : NaN };
+      });
+      el.replaceChildren();
+      const W = Math.max(200, el.clientWidth);
+      const rowH = 26;
+      const plotH = rowH * data.length + 4;
+      const H = plotH + 36;
+      const svg = T.svg(el, W, H, `${spec.title} for each run`);
+      const cy = (i) => 2 + i * rowH + rowH / 2;
+      const names = svg.append('g').selectAll('text').data(data).join('text')
+        .attr('class', 'tdm-label').attr('x', 0).attr('y', (d, i) => cy(i)).attr('dy', '0.35em').text((d) => T.label(d.run));
+      const values = svg.append('g').selectAll('text').data(data).join('text')
+        .attr('class', 'tdm-value').attr('x', W).attr('y', (d, i) => cy(i)).attr('dy', '0.35em').attr('text-anchor', 'end')
+        .text((d) => T.fmt(spec.fmt, d.v))
+        .each(function (d) { if (Number.isFinite(d.v)) T.mark(this, 'overall', metric, 'run=' + T.enc(d.run)); });
+      const x0 = T.textWidth(names) + 10;
+      const x1 = Math.max(x0 + 24, W - T.textWidth(values) - 10);
+      const top = spec.max ?? (d3.max(data, (d) => (Number.isFinite(d.v) ? d.v : 0)) || 1);
+      const x = d3.scaleLinear([0, top], [x0, x1]);
+      svg.append('line').attr('class', 'tdm-axis-line').attr('x1', x0).attr('x2', x0).attr('y1', 2).attr('y2', plotH - 2);
+      const xt = [0, top / 2, top];
+      const tickText = (t) => (spec.fmt === 'dec' ? d3.format('.2~f')(t) : T.fmt(spec.fmt, t));
+      svg.append('g').selectAll('line').data(xt).join('line').attr('class', 'tdm-grid-line').attr('x1', x).attr('x2', x).attr('y1', 2).attr('y2', plotH - 2);
+      svg.append('g').selectAll('text').data(xt).join('text').attr('x', x).attr('y', plotH + 12)
+        .attr('text-anchor', (t, i) => (i === 0 ? 'start' : i === 2 ? 'end' : 'middle')).text(tickText);
+      T.axisTitle(svg, spec.axis || spec.title, (x0 + x1) / 2, plotH + 30, 'middle');
+      const bars = svg.append('g');
+      bars.selectAll('rect').data(data.filter((d) => Number.isFinite(d.v))).join('rect')
+        .attr('x', x0).attr('y', (d) => cy(data.indexOf(d)) - 5).attr('height', 10).attr('rx', 2)
+        .attr('width', (d) => Math.max(0, x(d.v) - x0)).style('fill', (d) => T.color(d.run));
+      if (spec.ci) {
+        const ci = data.filter((d) => Number.isFinite(d.lo) && Number.isFinite(d.hi));
+        const g = bars.append('g').style('stroke', 'var(--color-fg)').style('stroke-width', 1.5);
+        g.selectAll('line.ci').data(ci).join('line').attr('class', 'ci')
+          .attr('x1', (d) => x(d.lo)).attr('x2', (d) => x(d.hi)).attr('y1', (d) => cy(data.indexOf(d))).attr('y2', (d) => cy(data.indexOf(d)));
+        for (const end of ['lo', 'hi'])
+          g.selectAll(`line.${end}`).data(ci).join('line').attr('class', end)
+            .attr('x1', (d) => x(d[end])).attr('x2', (d) => x(d[end]))
+            .attr('y1', (d) => cy(data.indexOf(d)) - 4).attr('y2', (d) => cy(data.indexOf(d)) + 4);
+      }
+      const tip = T.tip(el);
+      svg.append('g').selectAll('rect').data(data).join('rect')
+        .attr('x', 0).attr('width', W).attr('y', (d, i) => cy(i) - rowH / 2).attr('height', rowH).style('fill', 'transparent')
+        .on('pointermove', (event, d) => {
+          const [px, py] = d3.pointer(event, el);
+          const lines = [{ text: `${spec.title}: ${T.fmt(spec.fmt, d.v)}`, color: T.color(d.run) }];
+          if (spec.ci && Number.isFinite(d.lo)) lines.push({ text: `95% interval: ${T.fmt('dec', d.lo)} to ${T.fmt('dec', d.hi)}` });
+          if (d.row.model) lines.push({ text: d.row.model });
+          tip.show(T.label(d.run), lines, px, py);
+        })
+        .on('pointerleave', () => tip.hide());
+    });
+
+    dash.draw('overall-rows', (tbody) => {
+      const o = dash.data('overall');
+      if (o.status !== 'ok') return void tbody.replaceChildren();
+      const cols = ['run', 'model', 'context_tokens', 'traces', 'coverage', 'score', 'score_low', 'score_high', 'score_common', 'score_answered', 'auroc', 'ece', 'ece_refit', 'brier', 'truncated_traces', 'cost_per_1k_traces', 'median_latency_s'];
+      const order = T.runs();
+      const rows = [...o.data].sort((a, b) => order.indexOf(a.run) - order.indexOf(b.run));
+      tbody.replaceChildren(
+        ...rows.map((r) => {
+          const tr = document.createElement('tr');
+          for (const c of cols) {
+            const td = document.createElement('td');
+            td.textContent = r[c] ?? '';
+            tr.appendChild(td);
+          }
+          return tr;
+        }),
+      );
+    });
+  })();
+</script>
+
+<script>
+  (() => {
+    const T = window.TDM;
+    const BUCKETS = ['<16k', '16k-64k', '64k-256k', '256k-1M', '>1M'];
+
+    dash.draw('length', (el) => {
+      const got = T.state(el, 'by_length', 'overall');
+      if (!got) return;
+      const [rows] = got;
+      const metric = el.dataset.metric;
+      const kind = metric === 'coverage' ? 'pct' : 'dec';
+      const runs = T.runs().filter((run) => rows.some((r) => r.run === run));
+      const buckets = BUCKETS.filter((b) => rows.some((r) => r.length_bucket === b));
+      if (!runs.length || !buckets.length) return T.empty(el, 'No runs yet.');
+      el.replaceChildren();
+      const W = Math.max(240, el.clientWidth);
+      const H = 240;
+      const m = { t: 22, r: 8, b: 42, l: 40 };
+      const svg = T.svg(el, W, H, `${metric === 'coverage' ? 'Coverage' : 'Score'} by trace length for each run`);
+      const x = d3.scalePoint(buckets, [m.l, W - m.r]).padding(0.45);
+      const y = d3.scaleLinear([0, 1], [H - m.b, m.t]);
+      const ticks = [0, 0.25, 0.5, 0.75, 1];
+      svg.append('g').selectAll('line').data(ticks).join('line').attr('class', 'tdm-grid-line')
+        .attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y);
+      svg.append('g').selectAll('text').data(ticks).join('text').attr('x', m.l - 6).attr('y', y).attr('dy', '0.35em')
+        .attr('text-anchor', 'end').text((t) => (kind === 'pct' ? d3.format('.0%')(t) : d3.format('.2f')(t)));
+      T.axisTitle(svg, 'Trace length, in tokens', (m.l + W - m.r) / 2, H - 4, 'middle');
+      T.axisTitle(svg, metric === 'coverage' ? 'Share of trace questions answered' : 'Score (1 = perfect)', 0, 10);
+      svg.append('g').selectAll('text').data(buckets).join('text').attr('x', (b) => x(b)).attr('y', H - m.b + 16)
+        .attr('text-anchor', 'middle').text((b) => b);
+      const series = runs.map((run) => ({
+        run,
+        points: buckets
+          .map((b) => rows.find((r) => r.run === run && r.length_bucket === b))
+          .filter(Boolean)
+          .map((r) => ({ run, b: r.length_bucket, v: T.num(r[metric]), coverage: T.num(r.coverage), pairs: r.pairs })),
+      }));
+      const cross = svg.append('line').attr('class', 'tdm-cross').attr('y1', m.t).attr('y2', H - m.b).style('opacity', 0);
+      const line = d3.line().x((d) => x(d.b)).y((d) => y(d.v)).defined((d) => Number.isFinite(d.v));
+      svg.append('g').selectAll('path').data(series).join('path')
+        .attr('d', (s) => line(s.points)).style('fill', 'none').style('stroke', (s) => T.color(s.run)).style('stroke-width', 2);
+      svg.append('g').selectAll('circle').data(series.flatMap((s) => s.points.filter((p) => Number.isFinite(p.v)))).join('circle')
+        .attr('cx', (p) => x(p.b)).attr('cy', (p) => y(p.v)).attr('r', 4)
+        .style('fill', (p) => (metric === 'score' && p.coverage === 0 ? 'var(--color-panel)' : T.color(p.run)))
+        .style('stroke', (p) => (metric === 'score' && p.coverage === 0 ? T.color(p.run) : 'var(--color-panel)'))
+        .style('stroke-width', 2);
+      const tip = T.tip(el);
+      svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b)
+        .style('fill', 'transparent')
+        .on('pointermove', (event) => {
+          const [px, py] = d3.pointer(event, el);
+          const b = buckets.reduce((a, c) => (Math.abs(x(c) - px) < Math.abs(x(a) - px) ? c : a));
+          cross.attr('x1', x(b)).attr('x2', x(b)).style('opacity', 1);
+          const lines = series.map((s) => {
+            const p = s.points.find((q) => q.b === b);
+            const text = !p ? `${T.label(s.run)}: n/a`
+              : metric === 'score' && p.coverage === 0 ? `${T.label(s.run)}: 0 (nothing answered)`
+              : `${T.label(s.run)}: ${T.fmt(kind, p.v)}`;
+            return { text, color: T.color(s.run) };
+          });
+          tip.show(`Traces ${b} tokens`, lines, px, py);
+        })
+        .on('pointerleave', () => { cross.style('opacity', 0); tip.hide(); });
+    });
+
+    // One row per question, grouped under its scope; a dot per run on a shared 0-1 scale.
+    dash.draw('question', (el) => {
+      const got = T.state(el, 'by_question', 'by_scope', 'overall');
+      if (!got) return;
+      const [questions, scopes] = got;
+      const runs = T.runs();
+      const spec = [];
+      for (const scope of ['localized', 'global']) {
+        const agg = scopes.filter((r) => r.scope === scope);
+        if (agg.length) spec.push({ label: scope === 'localized' ? 'All localized' : 'All global', strong: true, rows: agg, source: 'by_scope', where: (r) => `run=${T.enc(r.run)}&scope=${scope}` });
+        const ids = [...new Set(questions.filter((r) => r.scope === scope).map((r) => r.question))].sort();
+        for (const id of ids)
+          spec.push({ label: id.replace(/_/g, ' '), rows: questions.filter((r) => r.question === id), source: 'by_question', where: (r) => `run=${T.enc(r.run)}&question=${T.enc(id)}` });
+      }
+      if (!spec.length || !runs.length) return T.empty(el, 'No runs yet.');
+      el.replaceChildren();
+      const W = Math.max(260, el.clientWidth);
+      const rowH = 30;
+      const m = { t: 4, b: 40 };
+      const H = m.t + rowH * spec.length + m.b;
+      const svg = T.svg(el, W, H, 'Score by question and by question scope for each run');
+      const cy = (i) => m.t + i * rowH + rowH / 2;
+      const names = svg.append('g').selectAll('text').data(spec).join('text')
+        .attr('class', (s) => (s.strong ? 'tdm-strong' : 'tdm-label')).attr('x', 0).attr('y', (s, i) => cy(i)).attr('dy', '0.35em')
+        .text((s) => s.label);
+      const x0 = T.textWidth(names) + 16;
+      const x = d3.scaleLinear([0, 1], [x0, Math.max(x0 + 60, W - 12)]);
+      const ticks = W - x0 < 220 ? [0, 0.5, 1] : [0, 0.25, 0.5, 0.75, 1];
+      svg.append('g').selectAll('line').data(ticks).join('line').attr('class', 'tdm-grid-line')
+        .attr('x1', x).attr('x2', x).attr('y1', m.t).attr('y2', H - m.b);
+      T.axisTitle(svg, 'Score (1 = perfect)', (x.range()[0] + x.range()[1]) / 2, H - 4, 'middle');
+      svg.append('g').selectAll('text').data(ticks).join('text').attr('x', x).attr('y', H - m.b + 16).attr('text-anchor', 'middle')
+        .text((t) => d3.format('.2f')(t));
+      const offset = (run) => (runs.indexOf(run) - (runs.length - 1) / 2) * 4;
+      const dots = spec.flatMap((s, i) => s.rows.map((r) => ({ s, i, r, v: T.num(r.score) })));
+      svg.append('g').selectAll('circle').data(dots.filter((d) => Number.isFinite(d.v))).join('circle')
+        .attr('cx', (d) => x(d.v)).attr('cy', (d) => cy(d.i) + offset(d.r.run)).attr('r', 5)
+        .style('fill', (d) => T.color(d.r.run)).style('stroke', 'var(--color-panel)').style('stroke-width', 2)
+        .each(function (d) { T.mark(this, d.s.source, 'score', d.s.where(d.r)); });
+      const tip = T.tip(el);
+      svg.append('g').selectAll('rect').data(spec).join('rect')
+        .attr('x', 0).attr('width', W).attr('y', (s, i) => cy(i) - rowH / 2).attr('height', rowH).style('fill', 'transparent')
+        .on('pointermove', (event, s) => {
+          const [px, py] = d3.pointer(event, el);
+          const lines = runs.map((run) => {
+            const r = s.rows.find((q) => q.run === run);
+            return { text: r ? `${T.label(run)}: ${T.fmt('dec', T.num(r.score))} (answered ${T.fmt('pct', T.num(r.coverage))})` : `${T.label(run)}: n/a`, color: T.color(run) };
+          });
+          tip.show(s.label, lines, px, py);
+        })
+        .on('pointerleave', () => tip.hide());
+    });
+  })();
+</script>
+
+<script>
+  (() => {
+    const T = window.TDM;
+    const MEASURES = {
+      precision: { name: 'Precision', ci: true, chance: true },
+      recall: { name: 'Recall', ci: true },
+      f1: { name: 'F1' },
+      mcc: { name: 'MCC', signed: true },
+      average_precision: { name: 'Average precision', chance: true },
+      specificity: { name: 'Specificity', ci: true },
+      accuracy: { name: 'Accuracy', ci: true },
+      recall_all: { name: 'Recall, counting skips' },
+    };
+    const questionName = (q) => q.replace(/_/g, ' ');
+    const groupName = (r) => (r.positive === 'true' ? questionName(r.question) : `${questionName(r.question)}: ${r.positive.replace(/_/g, ' ')}`);
+
+    for (const sel of document.querySelectorAll('#pr-metric')) sel.addEventListener('change', () => dash.draw('pr-forest'));
+
+    // One row per model inside a group per question and label: a dot for the value, a line for its interval.
+    dash.draw('pr-forest', (el) => {
+      const got = T.state(el, 'classification', 'overall');
+      if (!got) return;
+      const [rows] = got;
+      const picker = el.dataset.metricFrom ? document.getElementById(el.dataset.metricFrom) : null;
+      const metric = el.dataset.metric || (picker && picker.value) || 'f1';
+      const spec = MEASURES[metric] || { name: metric };
+      const order = T.runs();
+      const groups = [];
+      for (const r of rows) {
+        const key = `${r.question}|${r.positive}`;
+        let g = groups.find((x) => x.key === key);
+        if (!g) groups.push((g = { key, name: groupName(r), rows: [] }));
+        g.rows.push(r);
+      }
+      for (const g of groups) g.rows.sort((a, b) => order.indexOf(a.run) - order.indexOf(b.run));
+      if (!groups.length) return T.empty(el, 'No answers to score yet.');
+      el.replaceChildren();
+      const items = [];
+      for (const g of groups) {
+        items.push({ head: g.name });
+        for (const r of g.rows) items.push({ r, v: T.num(r[metric]), low: T.num(r[`${metric}_low`]), high: T.num(r[`${metric}_high`]), chance: T.num(r.prevalence) });
+      }
+      const W = Math.max(240, el.clientWidth);
+      const rowH = 22;
+      const top = 4;
+      const H = top + rowH * items.length + 38;
+      const svg = T.svg(el, W, H, `${spec.name} for each model on each question, with 95% intervals`);
+      const cy = (i) => top + i * rowH + rowH / 2;
+      const indexed = items.map((d, i) => ({ ...d, i }));
+      svg.append('g').selectAll('text').data(indexed.filter((d) => d.head)).join('text').attr('class', 'tdm-strong')
+        .attr('x', 0).attr('y', (d) => cy(d.i)).attr('dy', '0.35em').text((d) => d.head);
+      const lines = indexed.filter((d) => !d.head);
+      const names = svg.append('g').selectAll('text').data(lines).join('text').attr('class', 'tdm-label')
+        .attr('x', 12).attr('y', (d) => cy(d.i)).attr('dy', '0.35em').text((d) => T.label(d.r.run));
+      const values = svg.append('g').selectAll('text').data(lines).join('text').attr('class', 'tdm-value')
+        .attr('x', W).attr('y', (d) => cy(d.i)).attr('dy', '0.35em').attr('text-anchor', 'end').text((d) => T.fmt('num', d.v))
+        .each(function (d) {
+          if (Number.isFinite(d.v)) T.mark(this, 'classification', metric, `run=${T.enc(d.r.run)}&question=${T.enc(d.r.question)}&positive=${T.enc(d.r.positive)}`);
+        });
+      const x0 = 12 + T.textWidth(names) + 12;
+      const x1 = Math.max(x0 + 40, W - T.textWidth(values) - 12);
+      const lowest = d3.min(lines, (d) => (Number.isFinite(d.low) ? d.low : d.v));
+      const x = d3.scaleLinear([spec.signed && lowest < 0 ? -1 : 0, 1], [x0, x1]);
+      const ticks = spec.signed && lowest < 0 ? [-1, 0, 1] : [0, 0.5, 1];
+      svg.append('g').selectAll('line').data(ticks).join('line').attr('class', 'tdm-grid-line')
+        .attr('x1', x).attr('x2', x).attr('y1', top).attr('y2', H - 36);
+      svg.append('g').selectAll('text').data(ticks).join('text').attr('x', x).attr('y', H - 22).attr('text-anchor', 'middle').text((t) => d3.format('~g')(t));
+      T.axisTitle(svg, spec.chance ? `${spec.name} (gray tick: what guessing gets)` : spec.name, (x0 + x1) / 2, H - 4, 'middle');
+      if (spec.chance) {
+        svg.append('g').selectAll('line').data(lines.filter((d) => Number.isFinite(d.chance))).join('line').attr('class', 'tdm-ref-solid')
+          .attr('x1', (d) => x(d.chance)).attr('x2', (d) => x(d.chance)).attr('y1', (d) => cy(d.i) - 7).attr('y2', (d) => cy(d.i) + 7)
+          .style('stroke', 'var(--cds-chart-reference)').style('stroke-width', 2);
+      }
+      if (spec.ci) {
+        svg.append('g').selectAll('line').data(lines.filter((d) => Number.isFinite(d.low) && Number.isFinite(d.high))).join('line')
+          .attr('x1', (d) => x(d.low)).attr('x2', (d) => x(d.high)).attr('y1', (d) => cy(d.i)).attr('y2', (d) => cy(d.i))
+          .style('stroke', (d) => T.color(d.r.run)).style('stroke-width', 2).style('stroke-linecap', 'round');
+      }
+      svg.append('g').selectAll('circle').data(lines.filter((d) => Number.isFinite(d.v))).join('circle')
+        .attr('cx', (d) => x(d.v)).attr('cy', (d) => cy(d.i)).attr('r', 4.5)
+        .style('fill', (d) => T.color(d.r.run)).style('stroke', 'var(--color-panel)').style('stroke-width', 2);
+      const tip = T.tip(el);
+      svg.append('g').selectAll('rect').data(lines).join('rect').attr('x', 0).attr('width', W).attr('y', (d) => cy(d.i) - rowH / 2).attr('height', rowH)
+        .style('fill', 'transparent')
+        .on('pointermove', (event, d) => {
+          const [px, py] = d3.pointer(event, el);
+          const r = d.r;
+          const out = [{ text: `${spec.name}: ${T.fmt('num', d.v)}${spec.ci && Number.isFinite(d.low) ? ` (${T.fmt('num', d.low)}–${T.fmt('num', d.high)})` : ''}`, color: T.color(r.run) }];
+          out.push({ text: `Right "yes" ${r.tp} · wrong "yes" ${r.fp} · missed ${r.fn} · right "no" ${r.tn}` });
+          out.push({ text: `${r.answered} of ${r.pairs} traces answered; event in ${T.fmt('pct', T.num(r.prevalence))}` });
+          tip.show(`${T.label(r.run)}, ${groupName(r)}`, out, px, py);
+        })
+        .on('pointerleave', () => tip.hide());
+    });
+
+    const keepChoice = (sel, values, fallback) => {
+      const before = sel.value;
+      sel.replaceChildren(...values.map(([value, text]) => new Option(text, value)));
+      sel.value = values.some(([value]) => value === before) ? before : fallback;
+      sel.onchange = () => dash.draw('confusion');
+    };
+
+    dash.draw('confusion-run', (sel) => {
+      const d = dash.data('confusion');
+      const runs = d.status === 'ok' ? T.runs().filter((run) => d.data.some((r) => r.run === run)) : [];
+      keepChoice(sel, runs.map((run) => [run, T.label(run)]), runs.includes('raven-1') ? 'raven-1' : runs[0]);
+    });
+
+    dash.draw('confusion-question', (sel) => {
+      const d = dash.data('confusion');
+      const questions = d.status === 'ok' ? [...new Set(d.data.map((r) => r.question))] : [];
+      keepChoice(sel, questions.map((q) => [q, questionName(q)]), questions[0]);
+    });
+
+    dash.draw('confusion', (el) => {
+      const got = T.state(el, 'confusion', 'overall');
+      if (!got) return;
+      const [rows] = got;
+      const pick = (id) => { const sel = document.getElementById(id); return sel ? sel.value : ''; };
+      const runs = T.runs().filter((run) => rows.some((r) => r.run === run));
+      const run = runs.includes(pick('confusion-run')) ? pick('confusion-run') : runs.includes('raven-1') ? 'raven-1' : runs[0];
+      const questions = [...new Set(rows.map((r) => r.question))];
+      const question = questions.includes(pick('confusion-question')) ? pick('confusion-question') : questions[0];
+      const cells = rows.filter((r) => r.run === run && r.question === question);
+      if (!cells.length) return T.empty(el, 'No answers to show yet.');
+      const rank = (label) => (label === 'true' ? 0 : label === 'false' ? 1 : label === 'unanswered' ? 3 : 2);
+      const sorted = (labels) => [...new Set(labels)].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+      const expected = sorted(cells.map((r) => r.expected));
+      const given = sorted([...expected, ...cells.map((r) => r.predicted)]);
+      const most = d3.max(cells, (r) => T.num(r.count)) || 1;
+      const nice = (label) => label.replace(/_/g, ' ');
+      const table = document.createElement('table');
+      table.className = 'tdm-table tdm-confusion';
+      const head = document.createElement('tr');
+      const corner = document.createElement('th');
+      corner.textContent = 'Labelled \u2193 · Given \u2192';
+      head.append(corner, ...given.map((label) => Object.assign(document.createElement('th'), { textContent: nice(label) })));
+      const body = expected.map((label) => {
+        const tr = document.createElement('tr');
+        tr.append(Object.assign(document.createElement('th'), { textContent: nice(label) }));
+        for (const answer of given) {
+          const td = document.createElement('td');
+          const cell = cells.find((r) => r.expected === label && r.predicted === answer);
+          const count = cell ? T.num(cell.count) : 0;
+          td.textContent = d3.format(',')(count);
+          if (cell) T.mark(td, 'confusion', 'count', `run=${T.enc(run)}&question=${T.enc(question)}&expected=${T.enc(label)}&predicted=${T.enc(answer)}`);
+          const share = Math.round((count / most) * 45);
+          if (count) td.style.background = `color-mix(in srgb, ${answer === 'unanswered' ? 'var(--cds-chart-muted)' : T.color(run)} ${share}%, transparent)`;
+          if (answer === label) td.classList.add('tdm-diagonal');
+          tr.append(td);
+        }
+        return tr;
+      });
+      const thead = document.createElement('thead');
+      thead.append(head);
+      const tbody = document.createElement('tbody');
+      tbody.append(...body);
+      table.append(thead, tbody);
+      el.replaceChildren(table);
+    });
+  })();
+</script>
+
+<script>
+  (() => {
+    const T = window.TDM;
+
+    dash.draw('reliability', (el) => {
+      const got = T.state(el, 'calibration', 'overall');
+      if (!got) return;
+      const [rows] = got;
+      const runs = T.runs().filter((run) => rows.some((r) => r.run === run));
+      if (!runs.length) return T.empty(el, 'No runs yet.');
+      el.replaceChildren();
+      const W = Math.max(240, el.clientWidth);
+      const H = Math.min(320, Math.max(220, W * 0.75));
+      const m = { t: 18, r: 10, b: 34, l: 40 };
+      const pts = rows.map((r) => ({ run: r.run, conf: T.num(r.mean_confidence), acc: T.num(r.accuracy), n: r.n, low: T.num(r.bin_low) }))
+        .filter((p) => Number.isFinite(p.conf) && Number.isFinite(p.acc));
+      const lo = Math.min(0.5, Math.floor(d3.min(pts, (p) => p.conf) * 10) / 10);
+      const svg = T.svg(el, W, H, 'Accuracy against stated confidence for each run');
+      const x = d3.scaleLinear([lo, 1], [m.l, W - m.r]);
+      const y = d3.scaleLinear([0, 1], [H - m.b, m.t]);
+      const xt = x.ticks(W < 320 ? 3 : 5);
+      const yt = [0, 0.25, 0.5, 0.75, 1];
+      svg.append('g').selectAll('line').data(yt).join('line').attr('class', 'tdm-grid-line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y);
+      svg.append('g').selectAll('text').data(yt).join('text').attr('x', m.l - 6).attr('y', y).attr('dy', '0.35em').attr('text-anchor', 'end').text((t) => d3.format('.0%')(t));
+      svg.append('g').selectAll('text').data(xt).join('text').attr('x', x).attr('y', H - m.b + 14).attr('text-anchor', 'middle').text((t) => d3.format('.0%')(t));
+      T.axisTitle(svg, 'Stated confidence', (m.l + W - m.r) / 2, H - 4, 'middle');
+      T.axisTitle(svg, 'Accuracy', 0, 8);
+      svg.append('line').attr('class', 'tdm-ref-line').attr('x1', x(lo)).attr('y1', y(lo)).attr('x2', x(1)).attr('y2', y(1));
+      const series = runs.map((run) => ({ run, points: pts.filter((p) => p.run === run).sort((a, b) => a.conf - b.conf) }));
+      const line = d3.line().x((p) => x(p.conf)).y((p) => y(p.acc));
+      svg.append('g').selectAll('path').data(series).join('path').attr('d', (s) => line(s.points))
+        .style('fill', 'none').style('stroke', (s) => T.color(s.run)).style('stroke-width', 2);
+      const flat = series.flatMap((s) => s.points);
+      svg.append('g').selectAll('circle').data(flat).join('circle').attr('cx', (p) => x(p.conf)).attr('cy', (p) => y(p.acc)).attr('r', 4)
+        .style('fill', (p) => T.color(p.run)).style('stroke', 'var(--color-panel)').style('stroke-width', 2);
+      const delaunay = d3.Delaunay.from(flat, (p) => x(p.conf), (p) => y(p.acc));
+      const tip = T.tip(el);
+      svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
+        .on('pointermove', (event) => {
+          const [px, py] = d3.pointer(event, el);
+          const p = flat[delaunay.find(px, py)];
+          if (!p) return tip.hide();
+          tip.show(T.label(p.run), [
+            { text: `Stated confidence: ${T.fmt('pct', p.conf)}`, color: T.color(p.run) },
+            { text: `Accuracy: ${T.fmt('pct', p.acc)}` },
+            { text: `${p.n} answers in this bin` },
+          ], px, py);
+        })
+        .on('pointerleave', () => tip.hide());
+    });
+
+    for (const sel of document.querySelectorAll('#evidence-answers')) sel.addEventListener('change', () => dash.draw('evidence'));
+
+    dash.draw('evidence', (el) => {
+      const got = T.state(el, 'evidence', 'overall');
+      if (!got) return;
+      const [rows] = got;
+      const sel = document.getElementById('evidence-answers');
+      const which = sel ? sel.value : 'all';
+      const order = T.runs();
+      const subset = rows.filter((r) => r.answers === which).sort((a, b) => order.indexOf(a.run) - order.indexOf(b.run));
+      if (!subset.length) return T.empty(el, 'No cited evidence yet.');
+      el.replaceChildren();
+      const groups = [
+        { field: 'precision', label: 'Precision' },
+        { field: 'recall', label: 'Recall' },
+        { field: 'uncited', label: 'Answers citing nothing' },
+      ];
+      const items = [];
+      for (const g of groups) {
+        items.push({ head: g.label });
+        for (const r of subset) items.push({ g, r, v: T.num(r[g.field]) });
+      }
+      const W = Math.max(220, el.clientWidth);
+      const rowH = 22;
+      const plotH = rowH * items.length + 4;
+      const H = plotH + 36;
+      const svg = T.svg(el, W, H, `Evidence precision, recall and uncited share, ${which === 'all' ? 'all answers' : 'correct answers only'}`);
+      const cy = (i) => 2 + i * rowH + rowH / 2;
+      svg.append('g').selectAll('text').data(items.map((d, i) => ({ d, i })).filter((o) => o.d.head)).join('text')
+        .attr('class', 'tdm-strong').attr('x', 0).attr('y', (o) => cy(o.i)).attr('dy', '0.35em').text((o) => o.d.head);
+      const bars = items.map((d, i) => ({ ...d, i })).filter((d) => !d.head);
+      const names = svg.append('g').selectAll('text').data(bars).join('text').attr('class', 'tdm-label')
+        .attr('x', 12).attr('y', (d) => cy(d.i)).attr('dy', '0.35em').text((d) => T.label(d.r.run));
+      const values = svg.append('g').selectAll('text').data(bars).join('text').attr('class', 'tdm-value')
+        .attr('x', W).attr('y', (d) => cy(d.i)).attr('dy', '0.35em').attr('text-anchor', 'end').text((d) => T.fmt('pct', d.v))
+        .each(function (d) { if (Number.isFinite(d.v)) T.mark(this, 'evidence', d.g.field, `run=${T.enc(d.r.run)}&answers=${which}`); });
+      const x0 = 12 + T.textWidth(names) + 10;
+      const x = d3.scaleLinear([0, 1], [x0, Math.max(x0 + 24, W - T.textWidth(values) - 10)]);
+      svg.append('g').selectAll('rect').data(bars.filter((d) => Number.isFinite(d.v))).join('rect')
+        .attr('x', x0).attr('y', (d) => cy(d.i) - 5).attr('height', 10).attr('rx', 2).attr('width', (d) => Math.max(0, x(d.v) - x0))
+        .style('fill', (d) => T.color(d.r.run));
+      svg.append('g').selectAll('text').data([0, 0.5, 1]).join('text').attr('x', x).attr('y', plotH + 12)
+        .attr('text-anchor', (t) => (t === 0 ? 'start' : t === 1 ? 'end' : 'middle')).text((t) => d3.format('.0%')(t));
+      T.axisTitle(svg, 'Share, from 0% to 100%', (x.range()[0] + x.range()[1]) / 2, plotH + 30, 'middle');
+      const tip = T.tip(el);
+      svg.append('g').selectAll('rect').data(bars).join('rect').attr('x', 0).attr('width', W).attr('y', (d) => cy(d.i) - rowH / 2).attr('height', rowH)
+        .style('fill', 'transparent')
+        .on('pointermove', (event, d) => {
+          const [px, py] = d3.pointer(event, el);
+          tip.show(T.label(d.r.run), [{ text: `${d.g.label}: ${T.fmt('pct', d.v)}`, color: T.color(d.r.run) }, { text: `${d.r.n} answers` }], px, py);
+        })
+        .on('pointerleave', () => tip.hide());
+    });
+
+    dash.draw('cascade', (el) => {
+      const got = T.state(el, 'cascade', 'overall');
+      if (!got) return;
+      const [rows, overall] = got;
+      const runs = T.runs();
+      const steps = rows.map((r) => ({ run: r.run, t: T.num(r.threshold), score: T.num(r.score), cost: T.num(r.cost_per_1k_traces), share: T.num(r.escalated_pairs) }))
+        .filter((p) => Number.isFinite(p.score) && Number.isFinite(p.cost));
+      const alone = overall.map((r) => ({ run: r.run, alone: true, score: T.num(r.score), cost: T.num(r.cost_per_1k_traces) }))
+        .filter((p) => Number.isFinite(p.score) && Number.isFinite(p.cost));
+      if (!steps.length) return T.empty(el, 'No cascade yet: it needs a decision model run and an Opus 5.5 run.');
+      el.replaceChildren();
+      const all = steps.concat(alone);
+      const W = Math.max(260, el.clientWidth);
+      const H = 280;
+      const m = { t: 18, r: 12, b: 36, l: 44 };
+      const svg = T.svg(el, W, H, 'Score against cost per 1,000 traces for each cascade cutoff');
+      const maxCost = d3.max(all, (p) => p.cost) || 1;
+      const x = d3.scaleLinear([0, maxCost * 1.04], [m.l, W - m.r]).nice();
+      const [s0, s1] = d3.extent(all, (p) => p.score);
+      const y = d3.scaleLinear([Math.max(0, s0 - 0.05), Math.min(1, s1 + 0.05)], [H - m.b, m.t]).nice();
+      const xt = x.ticks(Math.max(2, Math.floor((W - m.l - m.r) / 90)));
+      const yt = y.ticks(5);
+      const money = maxCost < 10 ? (v) => '$' + d3.format('.2f')(v) : (v) => '$' + d3.format(',.0f')(v);
+      svg.append('g').selectAll('line').data(yt).join('line').attr('class', 'tdm-grid-line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y);
+      svg.append('g').selectAll('text').data(yt).join('text').attr('x', m.l - 6).attr('y', y).attr('dy', '0.35em').attr('text-anchor', 'end').text((t) => d3.format('.2f')(t));
+      svg.append('g').selectAll('text').data(xt).join('text').attr('x', x).attr('y', H - m.b + 14).attr('text-anchor', 'middle').text(money);
+      T.axisTitle(svg, 'Cost per 1,000 traces', (m.l + W - m.r) / 2, H - 4, 'middle');
+      T.axisTitle(svg, 'Score (1 = perfect)', 0, 8);
+      const series = runs.map((run) => ({ run, points: steps.filter((p) => p.run === run).sort((a, b) => a.t - b.t) })).filter((s) => s.points.length);
+      const line = d3.line().x((p) => x(p.cost)).y((p) => y(p.score));
+      svg.append('g').selectAll('path').data(series).join('path').attr('d', (s) => line(s.points))
+        .style('fill', 'none').style('stroke', (s) => T.color(s.run)).style('stroke-width', 2);
+      svg.append('g').selectAll('circle').data(steps).join('circle').attr('cx', (p) => x(p.cost)).attr('cy', (p) => y(p.score)).attr('r', 4)
+        .style('fill', (p) => T.color(p.run)).style('stroke', 'var(--color-panel)').style('stroke-width', 2);
+      svg.append('g').selectAll('rect').data(alone).join('rect')
+        .attr('x', (p) => x(p.cost) - 5).attr('y', (p) => y(p.score) - 5).attr('width', 10).attr('height', 10)
+        .style('fill', (p) => T.color(p.run)).style('stroke', 'var(--color-panel)').style('stroke-width', 2);
+      const delaunay = d3.Delaunay.from(all, (p) => x(p.cost), (p) => y(p.score));
+      const tip = T.tip(el);
+      svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
+        .on('pointermove', (event) => {
+          const [px, py] = d3.pointer(event, el);
+          const p = all[delaunay.find(px, py)];
+          if (!p) return tip.hide();
+          const lines = [{ text: p.alone ? 'On its own' : `Cutoff ${p.t}: ${T.fmt('pct', p.share)} of questions sent to Opus 5.5`, color: T.color(p.run) },
+            { text: `Score: ${T.fmt('dec', p.score)}` }, { text: `Cost per 1,000 traces: ${T.fmt('usd', p.cost)}` }];
+          tip.show(p.alone ? T.label(p.run) : `${T.label(p.run)} then Opus 5.5`, lines, px, py);
+        })
+        .on('pointerleave', () => tip.hide());
+    });
+
+    // A line per run over ordered x values, with a crosshair tooltip. Used by the position charts.
+    T.lines = (el, { xs, xLabel, series, yFmt, label, tipHead, tipLine, height = 240, colorOf = T.color, xTitle, yTitle }) => {
+      const W = Math.max(200, el.clientWidth);
+      const H = height;
+      const m = { t: yTitle ? 22 : 8, r: 10, b: xTitle ? 42 : 26, l: 38 };
+      const svg = T.svg(el, W, H, label);
+      const x = d3.scalePoint(xs, [m.l, W - m.r]).padding(0.35);
+      const y = d3.scaleLinear([0, 1], [H - m.b, m.t]);
+      const ticks = H < 200 ? [0, 0.5, 1] : [0, 0.25, 0.5, 0.75, 1];
+      svg.append('g').selectAll('line').data(ticks).join('line').attr('class', 'tdm-grid-line')
+        .attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y);
+      svg.append('g').selectAll('text').data(ticks).join('text').attr('x', m.l - 6).attr('y', y).attr('dy', '0.35em')
+        .attr('text-anchor', 'end').text(yFmt);
+      svg.append('g').selectAll('text').data(xs).join('text').attr('x', x).attr('y', H - m.b + 16).attr('text-anchor', 'middle').text(xLabel);
+      if (xTitle) T.axisTitle(svg, xTitle, (m.l + W - m.r) / 2, H - 4, 'middle');
+      if (yTitle) T.axisTitle(svg, yTitle, 0, 10);
+      const cross = svg.append('line').attr('class', 'tdm-cross').attr('y1', m.t).attr('y2', H - m.b).style('opacity', 0);
+      const line = d3.line().x((p) => x(p.x)).y((p) => y(p.v)).defined((p) => Number.isFinite(p.v));
+      svg.append('g').selectAll('path').data(series).join('path').attr('d', (s) => line(s.points))
+        .style('fill', 'none').style('stroke', (s) => colorOf(s.run)).style('stroke-width', 2);
+      svg.append('g').selectAll('circle').data(series.flatMap((s) => s.points.filter((p) => Number.isFinite(p.v)))).join('circle')
+        .attr('cx', (p) => x(p.x)).attr('cy', (p) => y(p.v)).attr('r', 4)
+        .style('fill', (p) => colorOf(p.run)).style('stroke', 'var(--color-panel)').style('stroke-width', 2);
+      const tip = T.tip(el);
+      svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
+        .on('pointermove', (event) => {
+          const [px, py] = d3.pointer(event, el);
+          const at = xs.reduce((a, c) => (Math.abs(x(c) - px) < Math.abs(x(a) - px) ? c : a));
+          cross.attr('x1', x(at)).attr('x2', x(at)).style('opacity', 1);
+          tip.show(tipHead(at), series.map((s) => ({ text: tipLine(s.run, s.points.find((p) => p.x === at)), color: colorOf(s.run) })), px, py);
+        })
+        .on('pointerleave', () => { cross.style('opacity', 0); tip.hide(); });
+    };
+    const tokens = (t) => (t === 0 ? 'Alone' : d3.format('~s')(t));
+
+    dash.draw('position-length', (el) => {
+      const got = T.state(el, 'position_by_length', 'overall');
+      if (!got) return;
+      const [rows] = got;
+      const metric = el.dataset.metric;
+      const runs = T.runs().filter((run) => rows.some((r) => r.run === run));
+      const xs = [...new Set(rows.map((r) => T.num(r.target_tokens)))].sort((a, b) => a - b);
+      if (!runs.length || !xs.length) return T.empty(el, 'No position test runs yet.');
+      el.replaceChildren();
+      const series = runs.map((run) => ({
+        run,
+        points: xs.map((t) => {
+          const r = rows.find((q) => q.run === run && T.num(q.target_tokens) === t);
+          return { run, x: t, v: r ? T.num(r[metric]) : NaN, row: r };
+        }),
+      }));
+      const name = metric === 'hit_rate' ? 'Hit rate' : 'False alarms';
+      T.lines(el, {
+        xs, xLabel: tokens, series, yFmt: d3.format('.0%'),
+        xTitle: 'Length the needle was padded to, in tokens', yTitle: metric === 'hit_rate' ? 'Share of needles found' : 'Share of clean traces flagged',
+        label: `${name} by padded length for each run`,
+        tipHead: (t) => (t === 0 ? 'Needle on its own' : `Padded to about ${tokens(t)} tokens`),
+        tipLine: (run, p) => !p || !p.row ? `${T.label(run)}: n/a`
+          : T.num(p.row.coverage) === 0 ? `${T.label(run)}: nothing answered (too long)`
+          : `${T.label(run)}: ${T.fmt('pct', p.v)} (answered ${T.fmt('pct', T.num(p.row.coverage))})`,
+      });
+    });
+
+    // One small panel per padded length: hit rate against depth, a line per run.
+    dash.draw('position-depth', (el) => {
+      const got = T.state(el, 'position_by_cell', 'overall');
+      if (!got) return;
+      const [rows] = got;
+      const cells = rows.filter((r) => T.num(r.target_tokens) > 0 && r.depth !== null && r.depth !== '');
+      const runs = T.runs().filter((run) => cells.some((r) => r.run === run));
+      const lengths = [...new Set(cells.map((r) => T.num(r.target_tokens)))].sort((a, b) => a - b);
+      const depths = [...new Set(cells.map((r) => T.num(r.depth)))].sort((a, b) => a - b);
+      if (!runs.length || !lengths.length) return T.empty(el, 'No position test runs yet.');
+      el.replaceChildren();
+      const grid = document.createElement('div');
+      grid.style.display = 'grid';
+      grid.style.gridTemplateColumns = 'repeat(auto-fit, minmax(220px, 1fr))';
+      grid.style.gap = 'var(--cds-gap-md)';
+      el.appendChild(grid);
+      const panels = lengths.map((t) => {
+        const panel = document.createElement('div');
+        panel.style.position = 'relative';
+        const head = document.createElement('div');
+        head.className = 'tdm-sub';
+        head.textContent = `Padded to about ${tokens(t)} tokens`;
+        panel.appendChild(head);
+        grid.appendChild(panel);
+        return { t, panel };
+      });
+      for (const { t, panel } of panels) {
+        const series = runs.map((run) => ({
+          run,
+          points: depths.map((d) => {
+            const r = cells.find((q) => q.run === run && T.num(q.target_tokens) === t && T.num(q.depth) === d);
+            return { run, x: d, v: r ? T.num(r.hit_rate) : NaN, row: r };
+          }),
+        }));
+        T.lines(panel, {
+          xs: depths, xLabel: (d) => d3.format('.2~f')(d), series, yFmt: d3.format('.0%'), height: 200,
+          xTitle: 'Depth (0 = start, 1 = end)', yTitle: 'Needles found',
+          label: `Hit rate by depth at about ${tokens(t)} tokens for each run`,
+          tipHead: (d) => `Depth ${d3.format('.2~f')(d)}, about ${tokens(t)} tokens`,
+          tipLine: (run, p) => !p || !p.row ? `${T.label(run)}: n/a`
+            : T.num(p.row.coverage) === 0 ? `${T.label(run)}: nothing answered (too long)`
+            : `${T.label(run)}: ${T.fmt('pct', p.v)} found, ${T.fmt('pct', T.num(p.row.false_alarm))} false alarms`,
+        });
+      }
+    });
+
+    dash.draw('findings-rows', (tbody) => {
+      const f = dash.data('findings');
+      if (f.status === 'loading') return void tbody.replaceChildren();
+      const row = (cells) => {
+        const tr = document.createElement('tr');
+        for (const c of cells) {
+          const td = document.createElement('td');
+          td.textContent = c ?? '';
+          tr.appendChild(td);
+        }
+        return tr;
+      };
+      if (f.status !== 'ok') return void tbody.replaceChildren(row(['', '', '', 'The findings log could not load.']));
+      const rows = [...f.data].reverse().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      tbody.replaceChildren(...rows.map((r) => row([r.date, r.status, r.axis, r.finding])));
+    });
+  })();
+</script>
+
+<script>
+  (() => {
+    const T = window.TDM;
+    const series = (i) => dash.colors[i % dash.colors.length];
+    for (const sw of document.querySelectorAll('#projection .tdm-swatch[data-series]')) sw.style.background = series(+sw.dataset.series);
+
+    const signed = (v) => (Number.isFinite(v) ? (v > 0 ? '+' : v < 0 ? '−' : '') + d3.format('.3f')(Math.abs(v)) : 'n/a');
+    const tokens = (t) => d3.format('~s')(t);
+    // One marked value from one row of a source, or a dash while it loads.
+    const value = (name, source, where, field, format) =>
+      dash.draw(name, (el) => {
+        const d = dash.data(source);
+        if (d.status !== 'ok') return void (el.textContent = '—');
+        const keys = Object.entries(where || {});
+        const row = where ? d.data.find((r) => keys.every(([k, v]) => String(r[k]) === String(v))) : d.data[0];
+        if (!row) return void (el.textContent = 'n/a');
+        const span = document.createElement('span');
+        if (where) T.mark(span, source, field, keys.map(([k, v]) => `${k}=${T.enc(v)}`).join('&'));
+        else for (const [k, v] of [['data-source', source], ['data-field', field], ['data-row', '0']]) span.setAttribute(k, v);
+        span.textContent = format(T.num(row[field]));
+        el.replaceChildren(span);
+      });
+
+    value('r-opus-trail', 'trail_overall', { run: 'opus-5.5' }, 'score', (v) => T.fmt('dec', v));
+    value('r-jev-diff', 'trail_pairwise', { run: 'jev-1.14' }, 'difference', signed);
+    value('r-hit-16k', 'proj_factor', { factor: 'length', level: 16000 }, 'hit', (v) => T.fmt('pct', v));
+    value('r-hit-1m', 'proj_factor', { factor: 'length', level: 1000000 }, 'hit', (v) => T.fmt('pct', v));
+    value('proj-repeat-agree', 'proj_repeat', null, 'label_agreement', (v) => T.fmt('pct', v));
+    value('proj-repeat-pairs', 'proj_repeat', null, 'pairs', (v) => d3.format(',')(v));
+    value('proj-repeat-jaccard', 'proj_repeat', null, 'evidence_jaccard', (v) => d3.format('.2f')(v));
+
+    // The batch size with the largest change in decisive recall.
+    const batchRow = (rows) =>
+      rows.filter((r) => r.metric === 'decisive_recall').sort((a, b) => Math.abs(T.num(b.difference)) - Math.abs(T.num(a.difference)))[0];
+    for (const [name, field] of [['proj-batch-diff', 'difference'], ['proj-batch-low', 'low'], ['proj-batch-high', 'high']]) {
+      dash.draw(name, (el) => {
+        const d = dash.data('proj_batch');
+        if (d.status !== 'ok') return void (el.textContent = '—');
+        const row = batchRow(d.data);
+        if (!row) return void (el.textContent = 'n/a');
+        const span = document.createElement('span');
+        T.mark(span, 'proj_batch', field, `condition=${T.enc(row.condition)}&metric=decisive_recall`);
+        span.textContent = signed(T.num(row[field]));
+        el.replaceChildren(span);
+      });
+    }
+
+    dash.calc('proj_clean', {
+      inputs: ['proj_negatives'],
+      title: 'Projection: false alarms without a planted event',
+      description: 'False alarms on traces with no event or only decoys, and on loops of two repeats at 16k tokens.',
+      fn: (negatives) => {
+        const count = (rows) => rows.reduce((s, r) => s + Math.round(+r.false_alarm * +r.n), 0);
+        const total = (rows) => rows.reduce((s, r) => s + +r.n, 0);
+        const clean = negatives.filter((r) => r.kind === 'none');
+        const loop2 = negatives.filter((r) => r.kind === 'loop' && +r.repeats === 2 && +r.length === 16000);
+        return [{ clean_false_alarms: count(clean), clean_traces: total(clean), loop2_false_alarms: count(loop2), loop2_traces: total(loop2) }];
+      },
+    });
+    for (const [name, field] of [['proj-clean-alarms', 'clean_false_alarms'], ['proj-clean-traces', 'clean_traces'], ['proj-loop2-alarms', 'loop2_false_alarms'], ['proj-loop2-traces', 'loop2_traces']]) {
+      dash.draw(name, (el) => {
+        const d = dash.data('proj_clean');
+        if (d.status !== 'ok' || !d.data || !d.data.length) return void (el.textContent = '—');
+        const span = document.createElement('span');
+        span.setAttribute('data-source', 'proj_clean');
+        span.setAttribute('data-field', field);
+        span.setAttribute('data-row', '0');
+        span.textContent = d3.format(',')(d.data[0][field]);
+        el.replaceChildren(span);
+      });
+    }
+
+    dash.calc('trail_yes_rate', {
+      inputs: ['trail_classification'],
+      title: 'TRAIL: how often each model says yes',
+      description: 'For each model, its yes answers and the real errors as shares of the question answers it gave, over the ten questions.',
+      fn: (classification) => {
+        const runs = [...new Set(classification.map((r) => r.run))];
+        return runs.map((run) => {
+          const rows = classification.filter((r) => r.run === run && r.positive === 'true');
+          const answered = d3.sum(rows, (r) => +r.answered);
+          return {
+            run,
+            answered,
+            yes_rate: answered ? d3.sum(rows, (r) => +r.tp + +r.fp) / answered : null,
+            error_rate: answered ? d3.sum(rows, (r) => +r.tp + +r.fn) / answered : null,
+          };
+        });
+      },
+    });
+
+    // Horizontal rows, one per run: a dot, an optional interval and an optional reference tick.
+    const rowsChart = (el, { items, domain, ticks, tickFmt, zero, label, source, field, valueText, tip: tipLines, xTitle }) => {
+      el.replaceChildren();
+      const W = Math.max(240, el.clientWidth);
+      const rowH = 26;
+      const H = rowH * items.length + 40;
+      const svg = T.svg(el, W, H, label);
+      const cy = (i) => i * rowH + rowH / 2;
+      const names = svg.append('g').selectAll('text').data(items).join('text').attr('class', 'tdm-label')
+        .attr('x', 0).attr('y', (d, i) => cy(i)).attr('dy', '0.35em').text((d) => d.name);
+      const values = svg.append('g').selectAll('text').data(items).join('text').attr('class', 'tdm-value')
+        .attr('x', W).attr('y', (d, i) => cy(i)).attr('dy', '0.35em').attr('text-anchor', 'end').text(valueText)
+        .each(function (d) { if (Number.isFinite(d.v)) T.mark(this, source, field, `run=${T.enc(d.run)}`); });
+      const x0 = T.textWidth(names) + 14;
+      const x1 = Math.max(x0 + 60, W - T.textWidth(values) - 14);
+      const x = d3.scaleLinear(domain, [x0, x1]);
+      svg.append('g').selectAll('line').data(ticks).join('line').attr('class', (t) => (t === zero ? 'tdm-ref-line' : 'tdm-grid-line'))
+        .attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 36);
+      svg.append('g').selectAll('text').data(ticks).join('text').attr('x', x).attr('y', H - 22).attr('text-anchor', 'middle').text(tickFmt);
+      if (xTitle) T.axisTitle(svg, xTitle, (x0 + x1) / 2, H - 4, 'middle');
+      svg.append('g').selectAll('line').data(items.filter((d) => Number.isFinite(d.low) && Number.isFinite(d.high))).join('line')
+        .attr('x1', (d) => x(d.low)).attr('x2', (d) => x(d.high)).attr('y1', (d) => cy(items.indexOf(d))).attr('y2', (d) => cy(items.indexOf(d)))
+        .style('stroke', (d) => T.color(d.run)).style('stroke-width', 2).style('stroke-linecap', 'round');
+      svg.append('g').selectAll('line').data(items.filter((d) => Number.isFinite(d.ref))).join('line')
+        .attr('x1', (d) => x(d.ref)).attr('x2', (d) => x(d.ref)).attr('y1', (d) => cy(items.indexOf(d)) - 8).attr('y2', (d) => cy(items.indexOf(d)) + 8)
+        .style('stroke', 'var(--cds-chart-reference)').style('stroke-width', 2);
+      svg.append('g').selectAll('circle').data(items.filter((d) => Number.isFinite(d.v))).join('circle')
+        .attr('cx', (d) => x(d.v)).attr('cy', (d) => cy(items.indexOf(d))).attr('r', 5)
+        .style('fill', (d) => T.color(d.run)).style('stroke', 'var(--color-panel)').style('stroke-width', 2);
+      const tip = T.tip(el);
+      svg.append('g').selectAll('rect').data(items).join('rect').attr('x', 0).attr('width', W).attr('y', (d, i) => cy(i) - rowH / 2).attr('height', rowH)
+        .style('fill', 'transparent')
+        .on('pointermove', (event, d) => {
+          const [px, py] = d3.pointer(event, el);
+          tip.show(d.name, tipLines(d).map((text, i) => (i === 0 ? { text, color: T.color(d.run) } : { text })), px, py);
+        })
+        .on('pointerleave', () => tip.hide());
+    };
+
+    dash.draw('trail-paired', (el) => {
+      const got = T.state(el, 'trail_pairwise');
+      if (!got) return;
+      const [rows] = got;
+      if (!rows.length) return T.empty(el, 'No paired comparisons yet.');
+      const items = rows
+        .map((r) => ({ r, run: r.run, name: `${T.label(r.run)} · ${r.traces} traces`, v: T.num(r.difference), low: T.num(r.difference_low), high: T.num(r.difference_high) }))
+        .sort((a, b) => b.v - a.v);
+      const reach = Math.max(0.05, d3.max(items, (d) => Math.max(Math.abs(d.low), Math.abs(d.high)))) * 1.1;
+      const step = reach > 0.12 ? 0.1 : 0.05;
+      const ticks = d3.range(-Math.floor(reach / step) * step, reach + 1e-9, step).map((t) => +t.toFixed(2));
+      rowsChart(el, {
+        items, domain: [-reach, reach], ticks, zero: 0, tickFmt: (t) => (t === 0 ? '0' : signed(t).replace(/0+$/, '').replace(/\.$/, '')),
+        label: 'Each model\'s TRAIL score minus Opus 5.5\'s on the traces both answered, with 95% intervals',
+        xTitle: '← worse than Opus 5.5 · score difference · better →',
+        source: 'trail_pairwise', field: 'difference', valueText: (d) => signed(d.v),
+        tip: (d) => [
+          `Difference: ${signed(d.v)} (${signed(d.low)} to ${signed(d.high)})`,
+          `Score ${T.fmt('dec', T.num(d.r.score))} against Opus 5.5's ${T.fmt('dec', T.num(d.r.versus_score))}`,
+          `${d.r.traces} traces, ${d.r.pairs} trace questions`,
+        ],
+      });
+    });
+
+    dash.draw('trail-yes', (el) => {
+      const got = T.state(el, 'trail_yes_rate');
+      if (!got) return;
+      const [rows] = got;
+      if (!rows || !rows.length) return T.empty(el, 'No answers yet.');
+      const items = rows
+        .map((r) => ({ r, run: r.run, name: T.label(r.run), v: r.yes_rate, ref: r.error_rate }))
+        .sort((a, b) => b.v - a.v);
+      rowsChart(el, {
+        items, domain: [0, 1], ticks: [0, 0.25, 0.5, 0.75, 1], tickFmt: d3.format('.0%'),
+        label: 'Share of answers that say an error happened, beside the share where it did, for each model on TRAIL',
+        xTitle: 'Share of answers that say yes (gray tick: share where the error is there)',
+        source: 'trail_yes_rate', field: 'yes_rate', valueText: (d) => T.fmt('pct', d.v),
+        tip: (d) => [
+          `Says yes: ${T.fmt('pct', d.v)} of answers`,
+          `Error really there: ${T.fmt('pct', d.ref)}`,
+          `${d3.format(',')(d.r.answered)} trace questions answered`,
+        ],
+      });
+    });
+
+    dash.draw('trail-yes-over', (el) => {
+      const d = dash.data('trail_yes_rate');
+      if (d.status !== 'ok' || !d.data || !d.data.length) return void (el.textContent = '—');
+      const over = d.data.filter((r) => r.yes_rate > r.error_rate).length;
+      const all = d.data.length;
+      el.textContent = over === all ? `All ${all} models say yes more often than the error occurs.`
+        : `${over} of ${all} models say yes more often than the error occurs.`;
+    });
+
+    dash.draw('trail-rows', (tbody) => {
+      const d = dash.data('trail_overall');
+      if (d.status === 'loading') return void tbody.replaceChildren();
+      const cell = (text) => Object.assign(document.createElement('td'), { textContent: text });
+      if (d.status !== 'ok') {
+        const tr = document.createElement('tr');
+        const td = cell('This table could not load its data.');
+        td.colSpan = 7;
+        tr.appendChild(td);
+        return void tbody.replaceChildren(tr);
+      }
+      const rows = [...d.data].sort((a, b) => T.num(b.score_answered) - T.num(a.score_answered));
+      tbody.replaceChildren(
+        ...rows.map((r) => {
+          const tr = document.createElement('tr');
+          tr.setAttribute('data-key', T.enc(r.run));
+          tr.append(
+            cell(T.label(r.run)),
+            cell(T.fmt('pct', T.num(r.coverage))),
+            cell(T.fmt('dec', T.num(r.score_answered))),
+            cell(T.fmt('dec', T.num(r.auroc))),
+            cell(T.fmt('dec', T.num(r.ece))),
+            cell(T.fmt('usd', T.num(r.cost_per_1k_traces))),
+            cell(T.fmt('sec', T.num(r.median_latency_s))),
+          );
+          return tr;
+        }),
+      );
+    });
+
+    const LENGTHS = [16000, 128000, 1000000];
+    const KINDS = [['failed', 'Tool failure'], ['frustrated', 'Frustrated user'], ['recovery', 'Failure, then recovery'], ['loop', 'Agent loop']];
+    const WORDINGS = [['verbatim', 'Verbatim'], ['paraphrased', 'Paraphrased'], ['no_shared', 'No shared words']];
+    const colorOfKey = (keys) => (key) => series(keys.findIndex(([k]) => k === key));
+
+    dash.draw('proj-kind', (el) => {
+      const got = T.state(el, 'proj_kind_length');
+      if (!got) return;
+      const [rows] = got;
+      if (!rows.length) return T.empty(el, 'No projection runs yet.');
+      el.replaceChildren();
+      const lines = KINDS.map(([kind]) => ({
+        run: kind,
+        points: LENGTHS.map((t) => {
+          const r = rows.find((q) => q.kind === kind && +q.length === t);
+          return { run: kind, x: t, v: r ? T.num(r.hit) : NaN, row: r };
+        }),
+      }));
+      const name = Object.fromEntries(KINDS);
+      T.lines(el, {
+        xs: LENGTHS, xLabel: tokens, series: lines, yFmt: d3.format('.0%'), colorOf: colorOfKey(KINDS),
+        xTitle: 'Trace length, in tokens', yTitle: 'Share of planted events found',
+        label: 'Share of planted events raven-1 cites, by trace length, for each kind of event',
+        tipHead: (t) => `About ${tokens(t)} tokens`,
+        tipLine: (kind, p) => (!p || !p.row ? `${name[kind]}: n/a`
+          : `${name[kind]}: ${T.fmt('pct', p.v)} found, ${T.fmt('pct', T.num(p.row.complete))} in full, answer right ${T.fmt('pct', T.num(p.row.correct))} (${p.row.n} traces)`),
+      });
+    });
+
+    dash.draw('proj-wording', (el) => {
+      const got = T.state(el, 'proj_wording_length');
+      if (!got) return;
+      const [rows] = got;
+      if (!rows.length) return T.empty(el, 'No projection runs yet.');
+      el.replaceChildren();
+      const grid = document.createElement('div');
+      grid.style.display = 'grid';
+      grid.style.gridTemplateColumns = 'repeat(auto-fit, minmax(170px, 1fr))';
+      grid.style.gap = 'var(--cds-gap-md)';
+      el.appendChild(grid);
+      const name = Object.fromEntries(WORDINGS);
+      const panels = KINDS.filter(([kind]) => kind !== 'loop' && rows.some((r) => r.kind === kind)).map(([kind, title]) => {
+        const panel = document.createElement('div');
+        panel.style.position = 'relative';
+        const head = document.createElement('div');
+        head.className = 'tdm-sub';
+        head.textContent = title;
+        panel.appendChild(head);
+        grid.appendChild(panel);
+        return { kind, title, panel };
+      });
+      for (const { kind, title, panel } of panels) {
+        const lines = WORDINGS.map(([wording]) => ({
+          run: wording,
+          points: LENGTHS.map((t) => {
+            const r = rows.find((q) => q.kind === kind && q.wording === wording && +q.length === t);
+            return { run: wording, x: t, v: r ? T.num(r.correct) : NaN, row: r };
+          }),
+        }));
+        T.lines(panel, {
+          xs: LENGTHS, xLabel: tokens, series: lines, yFmt: d3.format('.0%'), height: 200, colorOf: colorOfKey(WORDINGS),
+          xTitle: 'Trace length, in tokens', yTitle: 'Right answers',
+          label: `Share of right answers by trace length for each wording, ${title.toLowerCase()}`,
+          tipHead: (t) => `${title}, about ${tokens(t)} tokens`,
+          tipLine: (wording, p) => (!p || !p.row ? `${name[wording]}: n/a`
+            : `${name[wording]}: right ${T.fmt('pct', p.v)}, found ${T.fmt('pct', T.num(p.row.hit))} (${p.row.n} traces)`),
+        });
+      }
+    });
+
+    const CELLS = [['success', 'Found and right'], ['right without evidence', 'Right without citing it'], ['retrieval error', 'Retrieval error'], ['reader error', 'Reader error']];
+    dash.draw('proj-attribution', (el) => {
+      const got = T.state(el, 'proj_attribution');
+      if (!got) return;
+      const [rows] = got;
+      if (!rows.length) return T.empty(el, 'No projection runs yet.');
+      el.replaceChildren();
+      const items = LENGTHS.map((t) => rows.find((r) => +r.length === t)).filter(Boolean);
+      const W = Math.max(240, el.clientWidth);
+      const rowH = 34;
+      const H = rowH * items.length + 40;
+      const svg = T.svg(el, W, H, 'Traces with an event at each length, split by whether raven-1 cited it and answered right');
+      const labels = svg.append('g').selectAll('text').data(items).join('text').attr('class', 'tdm-label')
+        .attr('x', 0).attr('y', (d, i) => i * rowH + rowH / 2).attr('dy', '0.35em').text((d) => `${tokens(+d.length)} tokens`);
+      const x0 = T.textWidth(labels) + 12;
+      const x = d3.scaleLinear([0, 1], [x0, W]);
+      svg.append('g').selectAll('line').data([0, 0.5, 1]).join('line').attr('class', 'tdm-grid-line')
+        .attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 36);
+      T.axisTitle(svg, 'Share of the traces with an event at that length', (x0 + W) / 2, H - 4, 'middle');
+      svg.append('g').selectAll('text').data([0, 0.5, 1]).join('text').attr('x', x).attr('y', H - 22)
+        .attr('text-anchor', (t) => (t === 0 ? 'start' : t === 1 ? 'end' : 'middle')).text(d3.format('.0%'));
+      const tip = T.tip(el);
+      items.forEach((r, i) => {
+        const total = d3.sum(CELLS, ([k]) => T.num(r[k]));
+        let at = 0;
+        const g = svg.append('g');
+        CELLS.forEach(([key, title], j) => {
+          const count = T.num(r[key]);
+          const share = total ? count / total : 0;
+          const left = x(at);
+          const width = Math.max(0, x(at + share) - left - (share > 0 ? 2 : 0));
+          at += share;
+          if (!count) return;
+          const rect = g.append('rect').attr('x', left).attr('y', i * rowH + 6).attr('width', width).attr('height', rowH - 12).attr('rx', 3)
+            .style('fill', series(j)).node();
+          T.mark(rect, 'proj_attribution', key, `length=${T.enc(r.length)}`);
+          if (width > 28) {
+            g.append('text').attr('class', 'tdm-value').attr('x', left + width / 2).attr('y', i * rowH + rowH / 2).attr('dy', '0.35em')
+              .attr('text-anchor', 'middle').style('fill', 'var(--color-bg)').text(d3.format(',')(count))
+              .each(function () { T.mark(this, 'proj_attribution', key, `length=${T.enc(r.length)}`); });
+          }
+        });
+        g.append('rect').attr('x', 0).attr('y', i * rowH).attr('width', W).attr('height', rowH).style('fill', 'transparent')
+          .on('pointermove', (event) => {
+            const [px, py] = d3.pointer(event, el);
+            tip.show(`About ${tokens(+r.length)} tokens, ${total} traces`,
+              CELLS.map(([key, title], j) => ({ text: `${title}: ${T.num(r[key])} (${T.fmt('pct', total ? T.num(r[key]) / total : NaN)})`, color: series(j) })), px, py);
+          })
+          .on('pointerleave', () => tip.hide());
+      });
+    });
+
+    const MODELS = { all: 'All factors', wording: 'Wording, without loops', distance: 'Distance, recovery and loops' };
+    const factor = (term) => {
+      const m = /^C\((\w+)\)\[T\.(.+)\]$/.exec(term);
+      if (!m) return term;
+      const [, name, level] = m;
+      if (name === 'length') return `${tokens(+level)} tokens`;
+      if (name === 'depth') return `Depth ${level}`;
+      if (name === 'decoys') return `${level} decoy${level === '1' ? '' : 's'}`;
+      if (name === 'wording') return Object.fromEntries(WORDINGS)[level] || level;
+      if (name === 'distance') return level === 'near' ? 'Parts near each other' : level;
+      if (name === 'kind') return Object.fromEntries(KINDS)[level] || level;
+      return `${name} ${level}`;
+    };
+    dash.draw('proj-odds-rows', (tbody) => {
+      const d = dash.data('proj_model');
+      if (d.status === 'loading') return void tbody.replaceChildren();
+      const cell = (text) => Object.assign(document.createElement('td'), { textContent: text });
+      if (d.status !== 'ok') {
+        const tr = document.createElement('tr');
+        const td = cell('This table could not load its data.');
+        td.colSpan = 5;
+        tr.appendChild(td);
+        return void tbody.replaceChildren(tr);
+      }
+      const odds = (v) => (Number.isFinite(v) ? (v < 0.01 ? d3.format('.4f')(v) : v < 10 ? d3.format('.2f')(v) : d3.format(',.0f')(v)) : '');
+      tbody.replaceChildren(
+        ...d.data.filter((r) => r.term && r.term !== 'not estimable').map((r) => {
+          const tr = document.createElement('tr');
+          tr.setAttribute('data-key', `${T.enc(r.model)},${T.enc(r.term)}`);
+          const v = T.num(r.odds_ratio);
+          tr.append(
+            cell(MODELS[r.model] || r.model),
+            cell(factor(r.term)),
+            cell(Number.isFinite(v) ? odds(v) : 'none: one level all failed or all succeeded'),
+            cell(odds(T.num(r.low))),
+            cell(odds(T.num(r.high))),
+          );
+          return tr;
+        }),
+      );
+    });
+  })();
+</script>

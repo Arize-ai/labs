@@ -1,0 +1,4 @@
+run,versus,pairs,traces,score,versus_score,difference,difference_low,difference_high,share,share_low,share_high,chance_score,skill_share,skill_share_low,skill_share_high,claim
+raven-1,d1.3-ultra,25,5,0.76,0.9167,-0.1567,-0.295,-0.065,0.8291,0.6895,0.9235,0.475,0.6453,-0.6552,0.8267,
+raven-1,opus-5.5,50,10,0.6757,0.8455,-0.1698,-0.3026,-0.0865,0.7992,0.6562,0.9013,0.45,0.5707,0.1596,0.78,unresolved
+d1.3-ultra,opus-5.5,25,5,0.9167,0.7917,0.125,-0.015,0.25,1.1579,0.9829,1.3448,0.475,1.3947,0.9476,3.75,holds

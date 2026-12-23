@@ -1,0 +1,4 @@
+run,condition,questions_per_request,n,answered,hit,hit_low,hit_high,decisive_recall,decisive_recall_low,decisive_recall_high,complete,complete_low,complete_high,correct,correct_low,correct_high,rr,ndcg10,empty_evidence,false_alarm
+raven-1,e0-batch1,1,24.0,24.0,0.6667,0.5417,0.8333,0.6042,0.5139,0.7153,0.5417,0.5,0.625,0.875,0.7917,0.9583,0.6389,0.5293,0.0417,0.0
+raven-1,e0-base,5,24.0,24.0,0.625,0.5417,0.7083,0.5972,0.5278,0.6806,0.5417,0.5,0.625,0.875,0.7917,0.9583,0.625,0.529,0.0417,0.0
+raven-1,e0-batch10,10,24.0,24.0,0.625,0.5417,0.7083,0.5694,0.5139,0.625,0.5,0.5,0.5,0.875,0.7917,0.9583,0.625,0.5218,0.0,0.0
