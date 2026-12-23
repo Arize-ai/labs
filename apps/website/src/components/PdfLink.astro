@@ -1,0 +1,40 @@
+---
+/**
+ * Download a post as a PDF: the post typeset like a paper by the print
+ * stylesheet (src/styles/print.css) and printed at build time by
+ * src/integrations/post-pdf.mjs. A plain link, so it works without
+ * JavaScript; `download` saves it under a readable name.
+ *
+ *   compact  the meta line's square-edged chip, sized like the share buttons
+ *   button   a labelled button, as under "Cite this post"
+ */
+import { postPdfFilename, postPdfUrl, type Post } from "../lib/content";
+
+export interface Props {
+  post: Post;
+  variant?: "compact" | "button";
+}
+const { post, variant = "compact" } = Astro.props;
+---
+
+<a
+  class:list={["pdf-link", variant === "button" ? "button" : "chip"]}
+  href={postPdfUrl(post)}
+  download={postPdfFilename(post)}
+  type="application/pdf"
+  title="Download this post as a PDF"
+  aria-label={variant === "compact" ? "Download PDF" : undefined}
+  data-markdown-ignore
+>
+  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v7.5M4.75 6.75 8 10l3.25-3.25M3 13.25h10" /></svg>
+  <span>{variant === "compact" ? "PDF" : "Download PDF"}</span>
+</a>
+
+<style>
+  .pdf-link { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+  svg { flex: none; width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  /* Square-edged like the share buttons beside it, with its label inside. */
+  .chip { height: 26px; padding: 0 var(--space-2); border: 1px solid var(--rule); color: var(--fg); }
+  .chip:hover, .chip:focus-visible { border-color: var(--fg); background: var(--fg); color: var(--bg); }
+  .button { gap: var(--space-2); }
+</style>

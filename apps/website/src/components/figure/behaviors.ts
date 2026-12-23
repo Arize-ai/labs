@@ -132,6 +132,8 @@ function wireEntrances(figs: NodeListOf<HTMLElement>) {
     fig.dataset.armed = "";
     io.observe(fig.querySelector(".fig-frame") ?? fig);
   });
+  // Paper shows every mark grown in, scrolled into view or not.
+  window.addEventListener("beforeprint", () => figs.forEach((fig) => fig.querySelectorAll("[data-grow]").forEach((el) => el.setAttribute("data-in", ""))));
 }
 
 let wired = false;

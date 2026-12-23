@@ -1,7 +1,8 @@
 ---
 /**
- * How to cite a post, at the end of every post: a reference line and a
- * BibTeX entry with a Copy button (from CodeCopy, as it's in .prose).
+ * How to cite a post, at the end of every post: a reference line, a
+ * BibTeX entry with a Copy button (from CodeCopy, as it's in .prose) and,
+ * for a post with one, a link to download its PDF.
  */
 import { Code } from "astro:components";
 import { getEntries } from "astro:content";
@@ -9,13 +10,16 @@ import pierreLight from "@pierre/theme/pierre-light";
 import pierreDark from "@pierre/theme/pierre-dark";
 import { citationAuthor, citationBibtex, citationText } from "../lib/citation";
 import type { Post } from "../lib/content";
+import PdfLink from "./PdfLink.astro";
 
 export interface Props {
   post: Post;
   /** The post's absolute URL. */
   url: string;
+  /** Offer the post's PDF. */
+  pdf?: boolean;
 }
-const { post, url } = Astro.props;
+const { post, url, pdf = false } = Astro.props;
 const authors = (await getEntries(post.data.authors)).map(citationAuthor);
 const text = citationText(post, authors, url);
 const bibtex = citationBibtex(post, authors, url);
@@ -28,6 +32,7 @@ const themes = { light: pierreLight, dark: pierreDark } as unknown as NonNullabl
   <blockquote><p>{text}</p></blockquote>
   <p class="or">Or in BibTeX:</p>
   <Code code={bibtex} lang="bibtex" themes={themes} />
+  {pdf && <p class="download"><PdfLink post={post} variant="button" /></p>}
 </section>
 
 <style>

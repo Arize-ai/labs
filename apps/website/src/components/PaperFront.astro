@@ -1,0 +1,49 @@
+---
+/**
+ * A post's title block on paper, shown only in print and the post's PDF
+ * (src/styles/print.css), where it replaces the screen's title block and
+ * hero: a masthead with the post's address, then, centred as in a preprint,
+ * the title, the authors and their affiliation, the dates, an abstract (the
+ * post's `abstract`, or its description) and its tags as keywords.
+ *
+ * Left out of the markdown copy, which has the screen's title block.
+ */
+import { getEntries } from "astro:content";
+import FormattedDate from "./FormattedDate.astro";
+import { memberUrl, type Post } from "../lib/content";
+import { site } from "../site.config";
+
+export interface Props {
+  post: Post;
+  /** The post's absolute URL. */
+  url: string;
+}
+const { post, url } = Astro.props;
+const { title, description, abstract, pubDate, updatedDate, authors, tags } = post.data;
+const members = await getEntries(authors);
+const abs = (path: string) => new URL(path, Astro.site).href;
+const display = url.replace(/^https?:\/\//, "");
+---
+
+<header class="paper-front" data-markdown-ignore>
+  <p class="paper-masthead">
+    <span>{site.name}</span>
+    <a href={url}>{display}</a>
+  </p>
+  <p class="paper-title" role="heading" aria-level="1">{title}</p>
+  <div class="paper-authors">
+    <p class="paper-names">
+      {members.map((m) => <a href={abs(memberUrl(m))}>{m.data.name}</a>)}
+    </p>
+    <p class="paper-affiliation">{site.name}, {site.parent.name}</p>
+  </div>
+  <p class="paper-dates">
+    <FormattedDate date={pubDate} />
+    {updatedDate && <> · Updated <FormattedDate date={updatedDate} /></>}
+  </p>
+  <section class="paper-abstract" aria-label="Abstract">
+    <p class="paper-abstract-title">Abstract</p>
+    <p>{abstract ?? description}</p>
+    {tags.length > 0 && <p class="paper-keywords"><span>Keywords:</span> {tags.join(", ")}</p>}
+  </section>
+</header>
