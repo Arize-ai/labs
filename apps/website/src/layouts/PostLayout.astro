@@ -11,8 +11,11 @@ import CoverArt from "../components/art/CoverArt.astro";
 import TagList from "../components/TagList.astro";
 import Citation from "../components/Citation.astro";
 import PostOutline from "../components/PostOutline.astro";
+import PaperFront from "../components/PaperFront.astro";
 import type { Author, SocialVideo } from "../components/BaseHead.astro";
-import { memberUrl, postArtSeed, postUrl, type Post } from "../lib/content";
+import { memberUrl, postArtSeed, postHasPdf, postPdfUrl, postUrl, type Post } from "../lib/content";
+import { citationAuthor } from "../lib/citation";
+import { printCss } from "../lib/print";
 import { postSocialImage } from "../lib/og/cards";
 import { site } from "../site.config";
 
@@ -24,7 +27,7 @@ export interface Props {
   header?: Post["data"]["header"];
 }
 const { post, headings = [] } = Astro.props;
-const { title, description, pubDate, updatedDate, authors, tags, cover, outline, art } = post.data;
+const { title, description, abstract, pubDate, updatedDate, authors, tags, cover, outline, art } = post.data;
 // A cover image or a video always opens under a plain title block.
 const header = post.data.video || cover ? "media" : (Astro.props.header ?? post.data.header);
 const artSeed = postArtSeed(post);
@@ -42,6 +45,23 @@ const people: Author[] = members.map((m) => ({ name: m.data.name, url: memberUrl
 
 const abs = (url: string) => new URL(url, Astro.site).href;
 const image = postSocialImage(post);
+const pdf = postHasPdf(post) ? abs(postPdfUrl(post)) : undefined;
+// Google Scholar's tags, which Zotero and other reference managers read too.
+// citation_pdf_url also tells src/integrations/post-pdf.mjs to print the page.
+const ymd = (d: Date) => d.toISOString().slice(0, 10).replaceAll("-", "/");
+const scholar: [string, string][] = [
+  ["citation_title", title],
+  ...members.map((m): [string, string] => ["citation_author", citationAuthor(m).inverted]),
+  ["citation_publication_date", ymd(pubDate)],
+  ["citation_online_date", ymd(updatedDate ?? pubDate)],
+  ["citation_journal_title", site.name],
+  ["citation_publisher", site.parent.name],
+  ["citation_abstract", abstract ?? description],
+  ["citation_language", site.locale],
+  ["citation_abstract_html_url", abs(postUrl(post))],
+  ...(tags.length ? [["citation_keywords", tags.join("; ")] as [string, string]] : []),
+  ...(pdf ? [["citation_pdf_url", pdf] as [string, string]] : []),
+];
 
 // Video posts: the video takes the cover's place. YouTube plays in its
 // privacy-enhanced embed; MP4s play in the browser's own player.
@@ -69,6 +89,7 @@ const jsonLd = {
   publisher: { "@type": "Organization", name: site.name, url: abs(withBase("/")), logo: abs(withBase("/apple-touch-icon.png")) },
   image: abs(image.url),
   keywords: tags.length ? tags.join(", ") : undefined,
+  ...(abstract ? { abstract } : {}),
   ...(video && poster
     ? {
         video: {
@@ -95,7 +116,13 @@ const jsonLd = {
   jsonLd={jsonLd}
   markdown
 >
+  <Fragment slot="head">
+    {scholar.map(([name, content]) => <meta name={name} content={content} />)}
+    {pdf && <link rel="alternate" type="application/pdf" href={pdf} title="PDF" />}
+    <style is:inline set:html={printCss({ title, headings })} />
+  </Fragment>
   <article class="post" data-markdown data-header={header}>
+    <PaperFront post={post} url={abs(postUrl(post))} />
     {header === "beside" ? (
       <PostHero heading={title} intro={description} seed={artSeed} kind={art}>
         <Fragment slot="meta"><PostMeta post={post} /></Fragment>
@@ -144,7 +171,7 @@ const jsonLd = {
     </div>
 
     <footer class="post-footer reading-column">
-      <Citation post={post} url={abs(postUrl(post))} />
+      <Citation post={post} url={abs(postUrl(post))} pdf={postHasPdf(post)} />
       <TagList tags={tags} />
     </footer>
   </article>

@@ -1,13 +1,14 @@
 ---
 /**
  * A post's meta line items: date (and "Updated" date), author, reading time
- * or running time, and share links. The caller supplies the `.meta-line`
- * wrapper.
+ * or running time, the PDF download (not on video posts) and share links.
+ * The caller supplies the `.meta-line` wrapper.
  */
 import Byline from "./Byline.astro";
 import FormattedDate from "./FormattedDate.astro";
 import ShareLinks from "./ShareLinks.astro";
-import { readingMinutes, type Post } from "../lib/content";
+import PdfLink from "./PdfLink.astro";
+import { postHasPdf, readingMinutes, type Post } from "../lib/content";
 import { formatDuration } from "../lib/og/render";
 
 export interface Props {
@@ -23,4 +24,5 @@ const { title, pubDate, updatedDate, authors, video } = post.data;
 </span>
 <span>By <Byline authors={authors} /></span>
 <span>{video ? `${formatDuration(video.duration)} video` : `${readingMinutes(post)} min read`}</span>
+{postHasPdf(post) && <PdfLink post={post} />}
 <ShareLinks title={title} />

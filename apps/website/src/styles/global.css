@@ -136,13 +136,16 @@ a { color: inherit; }
 .prose figure img { width: 100%; }
 .prose figcaption { margin-top: var(--space-2); font-size: var(--text-small); line-height: 1.5; color: var(--soft); }
 /* Code blocks: the Pierre theme's dark colors, with the site's dark theme
-   (an explicit choice, or the system preference when none is set). */
-:root[data-theme="dark"] .astro-code,
-:root[data-theme="dark"] .astro-code span {
-  color: var(--shiki-dark) !important;
-  background-color: var(--shiki-dark-bg) !important;
+   (an explicit choice, or the system preference when none is set). Screens
+   only, like the dark tokens: print keeps the light colors. */
+@media screen {
+  :root[data-theme="dark"] .astro-code,
+  :root[data-theme="dark"] .astro-code span {
+    color: var(--shiki-dark) !important;
+    background-color: var(--shiki-dark-bg) !important;
+  }
 }
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme]) .astro-code,
   :root:not([data-theme]) .astro-code span {
     color: var(--shiki-dark) !important;

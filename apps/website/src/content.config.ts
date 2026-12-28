@@ -33,6 +33,11 @@ const posts = defineCollection({
     z.object({
       title: z.string(),
       description: z.string(),
+      /**
+       * The abstract at the top of the post's PDF and printed copy, for a
+       * post written as a paper. Defaults to `description`.
+       */
+      abstract: z.string().optional(),
       pubDate: z.coerce.date(),
       updatedDate: z.coerce.date().optional(),
       authors: z.array(reference("team")).min(1),

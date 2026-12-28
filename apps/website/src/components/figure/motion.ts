@@ -453,6 +453,9 @@ function watch(frame: Element, scene: Scene, stop: () => void) {
   if (!observer) {
     observer = new IntersectionObserver((entries) => entries.forEach((e) => scenes.get(e.target)?.scene.setOffscreen(!e.isIntersecting)), { threshold: 0.45 });
     reduceQuery().addEventListener("change", (e) => e.matches && scenes.forEach((s) => s.stop()));
+    // Paper shows the finished state: settle any scene that's armed or playing
+    // (one that hasn't scrolled into view is still on its first frame).
+    window.addEventListener("beforeprint", () => scenes.forEach(({ scene }) => scene.settle()));
   }
   scenes.set(frame, { scene, stop });
   observer.observe(frame);

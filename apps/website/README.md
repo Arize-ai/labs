@@ -74,7 +74,14 @@ its **Checks** tab. A failed build or deploy posts no comment.
   `role`, then write the bio in the body.
 - To add a post, create `src/content/posts/SLUG.md` or use `.mdx` for components.
   Set `title`, `description`, `pubDate`, and `authors`. Each author ID must
-  match a team member's filename without the extension.
+  match a team member's filename without the extension. A post written as a
+  paper can also set `abstract`, the abstract its PDF opens with.
+
+Every post but a video post gets a PDF at `/blog/SLUG.pdf`, printed by
+Google Chrome at the end of `build` (see "Print and PDF" in the design
+guide). Without Chrome, run `pnpm exec playwright-core install chromium`, or
+set `PDF_BROWSER` to a Chrome or Chromium binary. Set `SITE_PDF=false` to
+build without PDFs. Under `dev`, `/blog/SLUG.pdf` prints the post on request.
 
 A post without a `cover` image gets generated cover art. Set `art` to pick
 a style or a drawing from [`src/components/art/drawings`](src/components/art/drawings/README.md),

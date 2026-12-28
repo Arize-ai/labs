@@ -1,0 +1,248 @@
+/*
+ * Print, and the PDF of every post (src/integrations/post-pdf.mjs), set like
+ * a preprint: ink on white, serif text in one justified column, the title
+ * block centred over an abstract, numbered sections, captions under figures
+ * ("Figure 1:"), booktabs tables, page numbers and a running head. See
+ * DESIGN.md, "Print and PDF".
+ *
+ * What's only for the screen (the nav, the hero art, the outline, buttons,
+ * the full screen viewer) is left out. Figures print in their finished state:
+ * the figure scripts settle them on `beforeprint` (figure/motion.ts,
+ * figure/behaviors.ts), and the PDF is printed with reduced motion.
+ *
+ * The per-post rules (the running head's title, back matter left
+ * unnumbered) come from src/lib/print.ts.
+ *
+ * Loaded after global.css (BaseLayout), so a rule here wins a tie with the
+ * screen rule it replaces. Overrides of a component's scoped styles, and of
+ * figure.css, which loads later, start with `html:root` to outrank them.
+ * Sizes are in points, as on paper.
+ */
+@import "@fontsource-variable/source-serif-4/opsz.css";
+@import "@fontsource-variable/source-serif-4/opsz-italic.css";
+
+/* The paper's title block and print-only notes stay off screens. */
+@media screen {
+  .paper-front, .print-only { display: none !important; }
+}
+
+/* Margin boxes don't see custom properties, so their values are spelled out:
+   --dim, --font-mono and the serif below. */
+@page {
+  margin: 20mm 21mm 19mm;
+
+  @top-left {
+    content: "Arize Labs";
+    font: 500 6.5pt "Geist Mono Variable", ui-monospace, monospace;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #6f6b66;
+    vertical-align: bottom;
+    padding-bottom: 5mm;
+  }
+  @top-right {
+    font: italic 400 8pt "Source Serif 4 Variable", Georgia, serif;
+    color: #6f6b66;
+    vertical-align: bottom;
+    padding-bottom: 5mm;
+  }
+  @bottom-center {
+    content: counter(page);
+    font: 400 8.5pt "Source Serif 4 Variable", Georgia, serif;
+    color: #6f6b66;
+    vertical-align: top;
+    padding-top: 5mm;
+  }
+}
+/* The first page has the masthead and title block instead. */
+@page :first {
+  @top-left { content: none; }
+  @top-right { content: none; }
+}
+
+@media print {
+  :root {
+    --print-serif: "Source Serif 4 Variable", "Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif;
+    --print-text: 10.5pt;
+    --print-small: 8.5pt;
+    --print-micro: 6.5pt;
+    /* White paper, not the screen's warm ground. */
+    --bg: #fff;
+    --surface: #fff;
+    --fig-ground: #fff;
+  }
+
+  html { scroll-behavior: auto; }
+  body { display: block; min-height: 0; background: #fff; font: 400 var(--print-text) / 1.45 var(--print-serif); }
+  /* Figure fills, chart bars and code grounds are backgrounds: print them. */
+  .fig, .callout, .prose code, .prose pre, .paper-front { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+
+  /* ---- What paper leaves out ------------------------------------------ */
+
+  :root :is(
+    .skip-link, .site-header, .site-footer, .page-markings,
+    .lb, .lb-expand, .fig-tip, .fig-controls, .code-copy,
+    .pdf-link, .social-links,
+    .post > .post-hero, .post > .page-header, .post > .cover.art, .post > .outline,
+    .post-footer .tags, iframe
+  ) { display: none !important; }
+
+  /* ---- One column ----------------------------------------------------- */
+
+  html:root main.page-grid, html:root .post { display: block; }
+  html:root .post .reading-column, html:root .post .prose { width: auto; max-width: none; margin-inline: 0; }
+  /* A cover image is the paper's teaser figure. */
+  html:root .post > .cover { margin: 0 0 1.4em; border: 0.5pt solid var(--rule); break-inside: avoid; }
+  html:root .post > .cover img { width: 100%; max-height: 3.6in; object-fit: contain; }
+
+  /* ---- Title block (PaperFront) --------------------------------------- */
+
+  .paper-front { display: block; margin: 0 0 1.8em; text-align: center; }
+  .paper-masthead {
+    display: flex;
+    justify-content: space-between;
+    gap: 12pt;
+    margin-bottom: 26pt;
+    padding-bottom: 4pt;
+    border-bottom: 0.75pt solid var(--fg);
+    font: 500 var(--print-micro) / 1.3 var(--font-mono);
+    letter-spacing: var(--tracking-micro);
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+  .paper-masthead a { color: inherit; text-decoration: none; text-transform: none; letter-spacing: 0; }
+  .paper-title {
+    max-width: 5.4in;
+    margin: 0 auto;
+    font: 600 19pt / 1.2 var(--print-serif);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .paper-authors { margin-top: 14pt; }
+  .paper-names { display: flex; flex-wrap: wrap; justify-content: center; gap: 2pt 20pt; font-size: 11pt; }
+  .paper-names a { color: inherit; text-decoration: none; }
+  .paper-affiliation { margin-top: 3pt; font-size: 9.5pt; font-style: italic; color: var(--soft); }
+  .paper-dates { margin-top: 6pt; font-size: 9pt; color: var(--soft); }
+  .paper-abstract { margin: 22pt 0.45in 0; font-size: 9.5pt; line-height: 1.45; text-align: justify; hyphens: auto; }
+  .paper-abstract-title { margin-bottom: 4pt; font-size: 10pt; font-weight: 600; text-align: center; }
+  .paper-keywords { margin-top: 6pt; text-align: left; }
+  .paper-keywords span { font-style: italic; }
+
+  /* ---- Running text --------------------------------------------------- */
+
+  .post { counter-reset: section subsection; }
+  html:root .prose {
+    font: 400 var(--print-text) / 1.45 var(--print-serif);
+    font-optical-sizing: auto;
+    text-align: justify;
+    hyphens: auto;
+  }
+  .prose > * + * { margin-top: 0.7em; }
+  .prose p, .prose li { orphans: 3; widows: 3; }
+  .prose h2, .prose h3, .prose h4 { text-align: left; text-wrap: wrap; break-after: avoid; }
+  .prose h2 { margin-top: 1.7em; font: 600 12.5pt / 1.3 var(--print-serif); letter-spacing: 0; }
+  .prose h3 { margin-top: 1.35em; font: 600 var(--print-text) / 1.35 var(--print-serif); }
+  .prose h4 { margin-top: 1.2em; font: italic 600 var(--print-text) / 1.35 var(--print-serif); }
+  .prose h2 + *, .prose h3 + * { margin-top: 0.45em; }
+
+  /* Numbered sections, 1 and 1.1, in the post's body (not "Cite this post"). */
+  .post > .body h2 { counter-increment: section; counter-reset: subsection; }
+  .post > .body h3 { counter-increment: subsection; }
+  .post > .body h2::before { content: counter(section); }
+  .post > .body h3::before { content: counter(section) "." counter(subsection); }
+  .post > .body :is(h2, h3)::before { display: inline-block; min-width: 1.6em; margin-right: 0.6em; font-variant-numeric: tabular-nums; }
+
+  .prose ul, .prose ol { padding-left: 1.4em; }
+  .prose li + li { margin-top: 0.2em; }
+  .prose a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 0.5pt;
+    text-decoration-color: color-mix(in srgb, var(--fg) 45%, transparent);
+    text-underline-offset: 1.5pt;
+  }
+  .prose blockquote { padding-left: 10pt; border-left: 1.5pt solid var(--rule); color: var(--soft); }
+  .prose hr { margin-block: 1.4em; border-top-width: 0.5pt; }
+
+  /* Code: wrapped, as paper can't scroll. */
+  .prose code { font-size: 0.84em; }
+  .prose pre {
+    padding: 6pt 8pt;
+    overflow: visible;
+    border: 0.5pt solid var(--rule);
+    font-size: 7.75pt;
+    line-height: 1.4;
+    text-align: left;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .prose pre code { font-size: inherit; }
+
+  /* Tables, as booktabs sets them: rules above, under the header and below. */
+  .prose .table-scroll { overflow: visible; }
+  .prose table { border-top: 1pt solid var(--fg); border-bottom: 1pt solid var(--fg); font-size: var(--print-small); line-height: 1.35; text-align: left; }
+  .prose thead { display: table-header-group; }
+  .prose tr { break-inside: avoid; }
+  .prose th, .prose td { padding: 3pt 8pt 3pt 0; border-bottom: 0; }
+  .prose th {
+    border-bottom: 0.5pt solid var(--fg);
+    font: 600 var(--print-small) / 1.3 var(--print-serif);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--fg);
+    vertical-align: bottom;
+  }
+
+  /* Images, galleries and captions. */
+  .prose img { border-width: 0.5pt; break-inside: avoid; }
+  .prose figure { break-inside: avoid; }
+  .prose figcaption { margin-top: 4pt; font-size: var(--print-small); line-height: 1.4; text-align: left; }
+  html:root .prose .callout { padding: 8pt 10pt; border: 0.5pt solid var(--rule); border-left: 1.5pt solid var(--accent); background: none; text-align: left; break-inside: avoid; }
+  .prose .footnotes { font-size: var(--print-small); }
+  .print-only { font-size: var(--print-small); color: var(--soft); }
+
+  /* ---- Figures (figure/figure.css) ------------------------------------ */
+
+  /* figure.css loads after this file, hence the html:root on every rule.
+     Figures keep the screen's sans; the title moves under the frame, as the
+     caption's first line, and the caption is set like the text. */
+  /* Inline-level, so Chrome keeps a figure whole and moves it to the next
+     page when it doesn't fit (one taller than a page is sliced across pages).
+     With break-inside: avoid it leaves the frame's top edge behind instead. */
+  html:root .fig { display: inline-flex; flex-direction: column; width: 100%; vertical-align: top; text-align: left; }
+  html:root .prose > .fig { margin-block: 1.5em; }
+  html:root .fig[data-width="wide"] { width: auto; margin-inline: 0; }
+  html:root .fig-frame { order: 1; border-width: 0.5pt; font-family: var(--font-sans); }
+  html:root .fig-head { order: 2; display: block; margin: 5pt 0 0; }
+  html:root .fig figcaption { order: 3; max-width: none; margin-top: 1pt; font-family: var(--print-serif); }
+  html:root .fig-title { font: 400 var(--print-small) / 1.4 var(--print-serif); letter-spacing: 0; text-transform: none; text-align: left; }
+  html:root .fig-num::before { content: "Figure " counter(fig) ":"; margin-right: 0.45em; font-weight: 600; color: var(--fg); }
+  html:root .fig-body { padding: 10pt; overflow: visible; }
+  /* Wide diagrams scale to the column rather than scroll inside it. */
+  html:root .fig .d-svg { min-width: 0 !important; }
+  html:root .fig-status { min-height: 0; padding: 4pt 10pt; font-size: 8pt; }
+  /* Of a figure's variant buttons, only the one shown, as its label. */
+  html:root .fig-toolbar { margin-bottom: 8pt; }
+  html:root .fig-seg button:not([aria-pressed="true"]) { display: none; }
+  /* Chart marks fully grown, whether or not they scrolled into view. */
+  html:root .fig [data-grow] :is(.ch-bar, .ch-colbar, .ch-ci, .ch-pt, .ch-val, .ch-colval, .ch-whisker) { transform: none !important; opacity: 1 !important; }
+  html:root .ch-row:hover, html:root .ch-col:hover { background: none; }
+
+  /* ---- The end of the post -------------------------------------------- */
+
+  .post-footer { display: block; margin-top: 2em; padding-top: 0; border-top: 0; }
+  html:root .citation { break-inside: avoid; text-align: left; }
+  /* Citation's scoped rules carry an attribute per compound, so these win
+     with !important. */
+  html:root .citation h2.eyebrow {
+    margin-bottom: 0.45em !important;
+    font: 600 12.5pt / 1.3 var(--print-serif) !important;
+    letter-spacing: 0 !important;
+    text-transform: none;
+    color: var(--fg);
+  }
+  html:root .citation blockquote { font-size: var(--print-text); }
+  html:root .citation .or { font-size: 9pt !important; }
+  html:root .citation .download { display: none; }
+}
