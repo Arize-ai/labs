@@ -127,9 +127,10 @@ async function launchBrowser() {
  * @param {Browser} browser
  * @param {string} url the page
  * @param {string} origin requests elsewhere are blocked
+ * @param {string | undefined} site the site's public origin, which links to its other pages point at
  * @returns {Promise<{ pdf: Uint8Array, headings: string[] }>}
  */
-async function printPage(browser, url, origin) {
+async function printPage(browser, url, origin, site) {
   // Twice the pixels, so images print from the sharper file in their srcset.
   const context = await browser.newContext({ reducedMotion: "reduce", colorScheme: "light", viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
   try {
@@ -138,7 +139,17 @@ async function printPage(browser, url, origin) {
     await page.emulateMedia({ media: "print" });
     const response = await page.goto(url, { waitUntil: "load" });
     if (!response?.ok()) throw new Error(`${url} answered ${response?.status() ?? "nothing"}`);
-    const headings = await page.evaluate(async () => {
+    const headings = await page.evaluate(async (site) => {
+      // The page is served from a local server, so a link to another of the
+      // site's pages would leave the PDF pointing at it. Point it at the site
+      // (links within the page stay, as the PDF's internal links).
+      if (site) {
+        for (const a of document.querySelectorAll("a[href]")) {
+          const href = new URL(/** @type {HTMLAnchorElement} */ (a).href);
+          if (href.origin !== location.origin || href.pathname === location.pathname) continue;
+          /** @type {HTMLAnchorElement} */ (a).href = new URL(href.pathname + href.search + href.hash, site).href;
+        }
+      }
       // Lazy images below the fold haven't loaded; paper needs all of them.
       for (const img of document.images) img.loading = "eager";
       await Promise.all([...document.images].map((img) => img.decode().catch(() => {})));
@@ -150,7 +161,7 @@ async function printPage(browser, url, origin) {
       );
       await document.fonts.ready;
       return Array.from(document.querySelectorAll('h1, h2, h3, h4, h5, h6, [role="heading"]'), (h) => (h.textContent ?? "").replace(/\s+/g, " ").trim());
-    });
+    }, site);
     const pdf = await page.pdf({ format: "Letter", printBackground: true, tagged: true, outline: true });
     return { pdf, headings };
   } finally {
@@ -223,9 +234,17 @@ async function serveBuild(root, base) {
   const isFile = (file) => stat(file).then((s) => s.isFile(), () => false);
   const server = createServer(async (req, res) => {
     const { pathname } = new URL(req.url ?? "/", "http://localhost");
-    const rel = decodeURIComponent(pathname).slice(base.length);
-    const file = path.join(root, rel);
-    if (!decodeURIComponent(pathname).startsWith(base) || !file.startsWith(root)) {
+    /** @type {string} */
+    let decoded;
+    try {
+      decoded = decodeURIComponent(pathname);
+    } catch {
+      // A malformed escape: answer it rather than crash the build.
+      res.writeHead(400).end();
+      return;
+    }
+    const file = path.join(root, decoded.slice(base.length));
+    if (!decoded.startsWith(base) || !file.startsWith(root)) {
       res.writeHead(404).end();
       return;
     }
@@ -244,6 +263,29 @@ async function serveBuild(root, base) {
     origin: `http://127.0.0.1:${address.port}`,
     close: () => new Promise((resolve) => server.close(() => resolve())),
   };
+}
+
+/**
+ * Whether the dev server answers requests for `host`, as Vite's host check
+ * decides: localhost, an IP address, the configured host or one of
+ * `server.allowedHosts`. The PDF middleware runs ahead of that check, so it
+ * checks for itself before it fetches and prints from the Host it was given.
+ * @param {string | undefined} host the request's Host header
+ * @param {{ allowedHosts: string[] | true, host?: string | boolean }} options the dev server's `server` config
+ */
+function devHostAllowed(host, options) {
+  if (!host) return false;
+  if (options.allowedHosts === true) return true;
+  /** @type {string} */
+  let hostname;
+  try {
+    hostname = new URL(`http://${host}`).hostname;
+  } catch {
+    return false;
+  }
+  if (hostname === "localhost" || hostname.endsWith(".localhost") || hostname.startsWith("[") || /^\d+(?:\.\d+){3}$/.test(hostname)) return true;
+  if (typeof options.host === "string" && hostname === options.host) return true;
+  return options.allowedHosts.some((a) => (a.startsWith(".") ? hostname === a.slice(1) || hostname.endsWith(a) : hostname === a));
 }
 
 /** @param {URL} dir */
@@ -273,12 +315,15 @@ async function eachLimited(items, limit, task) {
 export default function postPdf() {
   /** @type {string} */
   let base = "/";
+  /** @type {string | undefined} */
+  let site;
   const off = process.env.SITE_PDF === "false";
   return {
     name: "post-pdf",
     hooks: {
       "astro:config:done": ({ config }) => {
         base = config.base.endsWith("/") ? config.base : `${config.base}/`;
+        site = config.site;
       },
 
       "astro:server:setup": ({ server, logger }) => {
@@ -288,7 +333,7 @@ export default function postPdf() {
         server.middlewares.use(async (req, res, next) => {
           // Astro strips the base path from `req.url`; `originalUrl` keeps it.
           const url = /** @type {{ originalUrl?: string }} */ (req).originalUrl ?? req.url;
-          if (!url) return next();
+          if (!url || !devHostAllowed(req.headers.host, server.config.server)) return next();
           const origin = `http://${req.headers.host}`;
           const { pathname } = new URL(url, origin);
           if (!pathname.startsWith(base) || !pathname.endsWith(".pdf")) return next();
@@ -298,11 +343,14 @@ export default function postPdf() {
             const info = html && pdfInfoOf(html);
             if (!info || new URL(info.pdfUrl).pathname !== pathname) return next();
             browser ??= launchBrowser();
-            const pdf = await withInfo(await printPage(await browser, pageUrl, origin), info);
+            const pdf = await withInfo(await printPage(await browser, pageUrl, origin, site), info);
             res.setHeader("Content-Type", "application/pdf");
             res.end(Buffer.from(pdf));
           } catch (error) {
-            browser = undefined;
+            // Launch again next time only if this browser failed to launch or
+            // has gone; one that's still running is kept rather than leaked.
+            const failed = browser;
+            if (failed && !(await failed.then((b) => b.isConnected(), () => false)) && browser === failed) browser = undefined;
             logger.error(`Could not print ${pathname}: ${error}`);
             next(error);
           }
@@ -338,7 +386,7 @@ export default function postPdf() {
         const server = await serveBuild(fileURLToPath(dir), base);
         try {
           await eachLimited(jobs, CONCURRENCY, async ({ page, out, info }) => {
-            const pdf = await withInfo(await printPage(browser, `${server.origin}${base}${page}`, server.origin), info);
+            const pdf = await withInfo(await printPage(browser, `${server.origin}${base}${page}`, server.origin, site), info);
             await writeFile(new URL(out, dir), pdf);
           });
         } finally {

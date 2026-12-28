@@ -177,6 +177,8 @@ On paper a post is:
    first Appendix or References `##`. After it nothing is numbered, but
    an Appendix's `###`s are lettered `A`, `B`, `C`. The list under
    References is set with hanging indents. Name those sections exactly so.
+   A post whose `##`s number themselves ("Step 1: …") prints no numbers of
+   its own.
 4. **Figures** keep their frame and sans type, at the column's width. The
    title moves under the frame as the caption's first line, `Figure 1:`
    (refer to figures in the text as "Figure 1", which reads on both). A

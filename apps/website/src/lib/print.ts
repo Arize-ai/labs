@@ -21,6 +21,9 @@ export function runningTitle(title: string, max = 64): string {
   return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[\s,.:;–—-]+$/, "")}…`;
 }
 
+/** A heading that carries its own number: "Step 1: …", "Part II", "2. Method". */
+const SELF_NUMBERED = /^(?:(?:step|part|section|chapter|stage|phase)\s+(?:\d+|[ivx]+)\b|\d+(?:\.\d+)*[.):]\s)/i;
+
 /**
  * - The running head: the post's title at the top right of every page but
  *   the first, which has the title block.
@@ -29,11 +32,16 @@ export function runningTitle(title: string, max = 64): string {
  *   there on nothing is numbered, except that the `###`s of an Appendix are
  *   lettered A, B, C, as in a paper. The list under References is set as a
  *   bibliography, with hanging indents.
+ * - A post whose `##`s number themselves ("Step 1: …", "2. Method") keeps
+ *   its own numbers, without print's in front of them.
  */
 export function printCss({ title, headings }: { title: string; headings: MarkdownHeading[] }): string {
   // print.css leaves it off the first page, where `@page :first` outranks this.
   const rules = [`@page { @top-right { content: ${cssString(runningTitle(title))}; } }`];
   const numbered = new Set(outlineOf(headings));
+  if ([...numbered].some((h) => SELF_NUMBERED.test(h.text))) {
+    rules.push(`html:root .post > .body :is(h2, h3)::before { content: none; }`);
+  }
   const back = headings.filter((h) => h.depth === 2 && !numbered.has(h));
   if (back.length) {
     const first = idSelector(back[0].slug);
