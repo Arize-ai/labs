@@ -23,6 +23,7 @@
  * the build fails on CI (`CI` is set) and elsewhere warns and leaves the PDFs
  * out. `SITE_PDF=false` leaves them out on purpose, for a faster build.
  */
+import { createRequire } from "node:module";
 import { createServer } from "node:http";
 import { readdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -103,7 +104,12 @@ export function pdfInfoOf(html) {
  * @returns {Promise<Browser>}
  */
 async function launchBrowser() {
-  const { chromium } = await import("playwright-core");
+  // Loaded on first use, with Node's require rather than import(): in dev,
+  // Astro evaluates this file in Vite's module runner and closes the runner
+  // once the config has loaded, so a later import() here would fail with
+  // "Vite module runner has been closed".
+  /** @type {typeof import("playwright-core")} */
+  const { chromium } = createRequire(import.meta.url)("playwright-core");
   const env = process.env.PDF_BROWSER;
   /** @type {import("playwright-core").LaunchOptions[]} */
   const tries = [...(env ? [{ executablePath: env }] : []), { channel: "chrome" }, { channel: "chromium" }, {}];
