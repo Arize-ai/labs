@@ -1,0 +1,8 @@
+order,model,kind,status,why,caveat,link
+1,Claude Haiku 5.5,General model as judge,Added,"The cheap judge a team would actually use: 33 to 39 times cheaper than Opus 5.5 up to 100k tokens, and about 1.6 times Gemini Decision 2 or Luna on short traces.","Prompts over 100k tokens bill the whole request at five times the rate.",https://www.anthropic.com/pricing
+2,Claude Sonnet 5.5,General model as judge,Added,"The middle tier: half Opus 5.5's price.",,https://www.anthropic.com/pricing
+3,Jev 1.16,Decision model,Optional run,"Newer and half the price of Jev 1.14, which the plan names.","Its snapshot is dated 2026-12-16, two days before this summary.",https://openrouter.ai/typesafe/jev-1.16
+4,Respan Span-01,Decision model,Candidate,"Scores the probability of behaviours you define over a conversation span: the closest in purpose to raven-1.","OpenRouter lists no context window for it. Check on a few traces first.",https://openrouter.ai/respan/span-01
+5,Respan Span-02,Decision model,Candidate,"Open-weight, 131k-token window.","General decisions, not built for traces.",https://openrouter.ai/respan/span-02
+6,"Atla Selene, Patronus Glider, Prometheus 2",Judge models,Candidate,"Built and marketed for evaluation.","Published results are on general judging, not agent traces. They write text, so each needs its own integration.",https://www.preprints.org/manuscript/202611.0934
+7,Galileo Luna-2 (Splunk),Judge model,Candidate,"A small evaluator built for agent observability.","No independent results found; sold with Splunk's product.",https://futureagi.com/blog/best-llm-judge-models-2026/

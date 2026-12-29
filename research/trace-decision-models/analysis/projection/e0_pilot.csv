@@ -1,0 +1,2 @@
+run,positive_pairs,hit_rate,sd_hit,sd_correct,empty_evidence_on_positives,errors
+raven-1,30,0.7,0.4661,0.3051,0.0333,0

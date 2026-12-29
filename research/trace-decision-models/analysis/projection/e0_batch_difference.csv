@@ -1,0 +1,5 @@
+run,condition,versus,metric,pairs,difference,low,high,sd_of_differences,rule_triggered
+raven-1,e0-base,e0-batch1,decisive_recall,24,-0.0069,-0.0625,0.0417,0.1251,False
+raven-1,e0-base,e0-batch1,correct,24,0.0,0.0,0.0,0.0,False
+raven-1,e0-batch10,e0-batch1,decisive_recall,24,-0.0347,-0.1042,0.0,0.1202,False
+raven-1,e0-batch10,e0-batch1,correct,24,0.0,0.0,0.0,0.0,False
