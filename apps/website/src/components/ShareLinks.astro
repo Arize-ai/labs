@@ -1,19 +1,110 @@
 ---
-/** Share buttons for a post: the X and LinkedIn share pages for its URL. */
-import SocialLinks from "./SocialLinks.astro";
+/**
+ * A post's Share button: a chip like the PDF download beside it that opens a
+ * menu of share pages for the post's URL, plus email. One chip keeps the meta
+ * line to one line however many networks there are.
+ *
+ * Built on <details>, so the menu opens and closes without JavaScript; the
+ * script adds what a menu should do: close on Escape, on a click outside and
+ * after a pick, and open toward the page if it would run off the left edge.
+ * The links load nothing from the other sites until clicked.
+ *
+ * Bluesky's and Threads' composers take one text field, so the title and URL
+ * go in it together; a mailto body needs %20, not URLSearchParams' "+".
+ */
+import { SOCIAL_ICONS, type SocialIcon } from "../lib/social-icons";
 
 export interface Props {
   title: string;
 }
 const { title } = Astro.props;
 const url = new URL(Astro.url.pathname, Astro.site).href;
+const q = (params: Record<string, string>) => new URLSearchParams(params).toString();
+const enc = encodeURIComponent;
+
+const links: { icon: SocialIcon; name: string; href: string }[] = [
+  { icon: "x", name: "X", href: `https://x.com/intent/post?${q({ url, text: title })}` },
+  { icon: "bluesky", name: "Bluesky", href: `https://bsky.app/intent/compose?text=${enc(`${title} ${url}`)}` },
+  { icon: "threads", name: "Threads", href: `https://www.threads.com/intent/post?text=${enc(`${title} ${url}`)}` },
+  { icon: "linkedin", name: "LinkedIn", href: `https://www.linkedin.com/sharing/share-offsite/?${q({ url })}` },
+  { icon: "reddit", name: "Reddit", href: `https://www.reddit.com/submit?${q({ url, title })}` },
+  { icon: "hackernews", name: "Hacker News", href: `https://news.ycombinator.com/submitlink?${q({ u: url, t: title })}` },
+  { icon: "email", name: "Email", href: `mailto:?subject=${enc(title)}&body=${enc(url)}` },
+];
 ---
 
-<SocialLinks
-  markdown={false}
-  label="Share"
-  links={[
-    { network: "x", name: "Share on X", href: `https://x.com/intent/post?${new URLSearchParams({ url, text: title })}` },
-    { network: "linkedin", name: "Share on LinkedIn", href: `https://www.linkedin.com/sharing/share-offsite/?${new URLSearchParams({ url })}` },
-  ]}
-/>
+<details class="share-menu" data-markdown-ignore>
+  <summary class="chip" title="Share this post">
+    <svg class="glyph" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V2.5M4.75 5.75 8 2.5l3.25 3.25M3 9v4.25h10V9" /></svg>
+    <span>Share</span>
+  </summary>
+  <ul class="menu" aria-label="Share this post">
+    {links.map((link) => (
+      <li>
+        <a
+          href={link.href}
+          target={link.href.startsWith("mailto:") ? undefined : "_blank"}
+          rel="noopener noreferrer"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={SOCIAL_ICONS[link.icon]} /></svg>
+          <span>{link.name}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</details>
+
+<script>
+  const menus = document.querySelectorAll<HTMLDetailsElement>(".share-menu");
+  const closeAll = (except?: Element) => menus.forEach((menu) => menu !== except && (menu.open = false));
+
+  menus.forEach((menu) => {
+    menu.addEventListener("toggle", () => {
+      if (!menu.open) return;
+      closeAll(menu);
+      // Opens leftward from the chip's right edge; flip if that runs off-screen.
+      menu.classList.remove("align-start");
+      const list = menu.querySelector(".menu");
+      if (list && list.getBoundingClientRect().left < 8) menu.classList.add("align-start");
+    });
+    menu.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => (menu.open = false)));
+  });
+
+  document.addEventListener("click", (event) => {
+    const target = event.target as Element | null;
+    closeAll(target?.closest(".share-menu") ?? undefined);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    const open = [...menus].find((menu) => menu.open);
+    if (!open) return;
+    open.open = false;
+    open.querySelector("summary")?.focus();
+  });
+</script>
+
+<style>
+  .share-menu { position: relative; display: inline-block; }
+
+  /* Square-edged, sized and drawn like the PDF chip beside it. */
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 var(--space-2);
+    border: 1px solid var(--rule); color: var(--fg); cursor: pointer; list-style: none; user-select: none;
+  }
+  .chip::-webkit-details-marker { display: none; }
+  .chip:hover, .chip:focus-visible, [open] > .chip { border-color: var(--fg); background: var(--fg); color: var(--bg); }
+  .glyph { flex: none; width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+  .menu {
+    position: absolute; z-index: 20; top: calc(100% + var(--space-1)); right: 0;
+    min-width: 184px; margin: 0; padding: var(--space-1) 0; list-style: none;
+    background: var(--bg); border: 1px solid var(--fg);
+  }
+  .align-start .menu { right: auto; left: 0; }
+  .menu a {
+    display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3);
+    color: var(--fg); text-decoration: none; white-space: nowrap;
+  }
+  .menu a:hover, .menu a:focus-visible { background: var(--fg); color: var(--bg); }
+  .menu svg { flex: none; width: 13px; height: 13px; fill: currentColor; }
+</style>

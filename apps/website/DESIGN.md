@@ -54,8 +54,10 @@ In order, top to bottom:
    column.
 4. **Meta line** (optional, `meta` slot). One line of mono caps, `--dim`,
    items spaced by `--space-6` and wrapping on narrow screens. Posts show
-   date (and "Updated" date), author, reading time, the PDF download and
-   share links, in that order. Other pages leave it out unless they have the
+   date (and "Updated" date), author, reading time, then the PDF download
+   and the Share menu, in that order. The two chips sit together at the
+   right end of the line, spaced by `--space-2`, and Share opens a menu of networks rather than a row of
+   icons, so the line stays one line. Other pages leave it out unless they have the
    same kind of facts.
 5. **Extras** (optional, default slot). Navigation that belongs to the
    header, such as the blog's tag list or a "← All posts" link.

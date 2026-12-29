@@ -83,7 +83,7 @@
   :root :is(
     .skip-link, .site-header, .site-footer, .page-markings,
     .lb, .lb-expand, .fig-tip, .fig-controls, .code-copy,
-    .pdf-link, .social-links,
+    .pdf-link, .social-links, .share-menu,
     .post > .post-hero, .post > .page-header, .post > .cover.art, .post > .outline,
     .post-footer .tags, iframe
   ) { display: none !important; }
