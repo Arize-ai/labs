@@ -1,7 +1,9 @@
 ---
 import reliability from "../../../../../../research/decision-model-calibration/analysis/reliability.json";
+import refresh from "../../../../../../research/decision-model-calibration/refresh-2026-12-23/metrics.json";
 import Figure from "../../figure/Figure.astro";
 
+const { comparison = false } = Astro.props as { comparison?: boolean };
 // Bins with fewer answers than this are left out: their intervals span most of the chart.
 const MIN_BIN = 15;
 // Each axis starts at the last tick below its data, so every edge of the plot is a labelled grid
@@ -21,10 +23,10 @@ const models = [
 ] as const;
 
 const benchmarks = [
-  { id: "proofwriter", label: "ProofWriter", detail: "540 answers" },
-  { id: "judgebench", label: "JudgeBench", detail: "1,240 answers" },
-  { id: "halubench", label: "HaluBench", detail: "all 2,580 answers" },
-  { id: "halubench_excluding_disputed_labels", label: "HaluBench", detail: "202 disputed items left out" },
+  { id: "proofwriter", label: "ProofWriter", refreshed: "ProofWriter", detail: "540 answers" },
+  { id: "judgebench", label: "JudgeBench", refreshed: "JudgeBench", detail: "1,240 answers" },
+  { id: "halubench", label: "HaluBench", refreshed: "HaluBench", detail: "all 2,580 answers" },
+  { id: "halubench_excluding_disputed_labels", label: "HaluBench", refreshed: "HaluBench, disputed excluded", detail: "202 disputed items left out" },
 ] as const;
 
 // What a perfectly calibrated model would score on the same confidences, as a range over the three models.
@@ -35,12 +37,17 @@ const baseline = (series: { base: number }[]) => {
 };
 
 
-const panels = benchmarks.map(({ id, label, detail }) => ({
+const panels = benchmarks.map(({ id, label, refreshed, detail }) => ({
   id,
   label,
   detail,
-  series: models.map(({ id: model, label: modelLabel, tone }) => {
-    const result = reliability.samples[id].models[model];
+  series: (comparison
+    ? [
+        { label: "Gemini 1", tone: "ring", result: refresh[refreshed].gemini.before },
+        { label: "Gemini 2", tone: "accent", result: refresh[refreshed].gemini.after },
+      ]
+    : models.map(({ id: model, label, tone }) => ({ label, tone, result: reliability.samples[id].models[model] }))
+  ).map(({ label: modelLabel, tone, result }) => {
     const points = result.bins
       .filter((bin) => bin.n >= MIN_BIN && bin.accuracy !== null && bin.mean_confidence !== null)
       .map((bin) => {
@@ -68,8 +75,8 @@ const panels = benchmarks.map(({ id, label, detail }) => ({
 }));
 ---
 
-<Figure title="Accuracy at each confidence level, on every benchmark">
-  <div class="rel-wrap">
+<Figure title={comparison ? "Gemini's accuracy at each confidence level, before and after" : "Accuracy at each confidence level, on every benchmark"}>
+  <div class="rel-wrap" data-comparison={comparison ? "" : undefined}>
   <div class="rel-grid">
     {panels.map(({ label, detail, series }) => (
       <section class="rel-panel" aria-label={`${label}, ${detail}`}>
@@ -111,11 +118,17 @@ const panels = benchmarks.map(({ id, label, detail }) => ({
   </div>
   </div>
   <Fragment slot="caption">
-    Each panel plots accuracy against mean confidence for bins of answers on one benchmark. The plot uses
-    narrower bins at the high end. Vertical lines mark 95% confidence intervals. On the dashed diagonal,
-    accuracy equals confidence. Points below it are overconfident. The calibration error above each panel uses
-    10 equal-width bins and is reported in percentage points. The baseline shows the error expected from chance
-    alone. Hover over or focus a point for its confidence, accuracy, and number of answers.
+    {comparison ? <>
+      Gemini Decision 2 moved farther below the diagonal on ProofWriter and closer to it on HaluBench with all
+      labels counted. Points below the diagonal are overconfident. Bars show 95% confidence intervals. Hover over
+      or focus a point for confidence, accuracy, and the number of answers in the bin.
+    </> : <>
+      Each panel plots accuracy against mean confidence for bins of answers on one benchmark. The plot uses
+      narrower bins at the high end. Vertical lines mark 95% confidence intervals. On the dashed diagonal,
+      accuracy equals confidence. Points below it are overconfident. The calibration error above each panel uses
+      10 equal-width bins and is reported in percentage points. The baseline shows the error expected from chance
+      alone. Hover over or focus a point for its confidence, accuracy, and number of answers.
+    </>}
   </Fragment>
 </Figure>
 
@@ -142,6 +155,7 @@ const panels = benchmarks.map(({ id, label, detail }) => ({
   .rel-y span { position: absolute; right: var(--space-2); transform: translateY(50%); }
   .rel-y span, .rel-x span { font-size: var(--rel-quiet); color: var(--dim); }
   .rel-plot { grid-row: 1; grid-column: 2; position: relative; aspect-ratio: 1; }
+  .rel-wrap[data-comparison] .rel-plot { aspect-ratio: 5 / 3; }
   .rel-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .rel-hline, .rel-vline { position: absolute; background: var(--fig-line); }
   .rel-hline { left: 0; right: 0; height: 1px; }
@@ -184,6 +198,7 @@ const panels = benchmarks.map(({ id, label, detail }) => ({
   @container (min-width: 480px) and (max-width: 899.98px) {
     .rel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .rel-plot { aspect-ratio: 5 / 3; }
+    .rel-wrap[data-comparison] .rel-plot { aspect-ratio: 2; }
     .rel-panel:nth-child(even) .rel-y { display: none; }
     .rel-panel:nth-child(-n + 2) .rel-x { display: none; }
   }
@@ -191,6 +206,7 @@ const panels = benchmarks.map(({ id, label, detail }) => ({
      headings, errors and plots line up across the row, and each panel lists its errors as a small table. */
   @container (min-width: 900px) {
     .rel-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .rel-wrap[data-comparison] .rel-plot { aspect-ratio: 1; }
     .rel-panel { grid-row: span 3; grid-template-rows: subgrid; }
     .rel-comma { display: none; }
     .rel-detail { display: block; }

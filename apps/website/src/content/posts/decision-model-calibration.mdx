@@ -16,6 +16,8 @@ import ConfidentShare from "../../components/figures/decision-model-calibration/
 import ReliabilityCurves from "../../components/figures/decision-model-calibration/ReliabilityCurves.astro";
 import ModelAccuracy from "../../components/figures/decision-model-calibration/ModelAccuracy.astro";
 
+**December 23 update.** I reran the study with Jev 1.16 and Gemini Decision 2. Gemini got more answers right on every benchmark, but its 95% cutoff let more wrong answers through on ProofWriter. [Read the follow-up](/blog/decision-model-calibration-followup/).
+
 Decision models are up to 200 times faster and 440 times cheaper than traditional LLMs on classification tasks ([TypeSafe, 2026](https://typesafe.ai/blog/introducing-system-one-models-and-jev)). I'm especially excited about the claim that their probabilities are well-calibrated, meaning that when a model gives an answer a probability of 90%, it's right about 90% of the time. If true, this would make decision models especially appealing for evaluation workflows. You could use a decision model as a first pass and forward only low-confidence responses to a more expensive judge, like a human or a reasoning model.
 
 But LLMs are historically bad at self-reported confidence ([Xiong et al., 2024](https://arxiv.org/abs/2306.13063)). By now I'm sure we have all experienced an LLM being confidently wrong. So can decision models be confidently wrong too, or are they built different?

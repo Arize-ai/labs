@@ -1,5 +1,6 @@
 """Measures calibration across the full range of confidence, for decision models and LLMs on the same items."""
 
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -33,13 +34,13 @@ NUM_SIMULATIONS = 2000
 SEED = 20261209
 
 
-def load_answers(datasets: list[str], model: str) -> pd.DataFrame | None:
+def load_answers(datasets: list[str], model: str, *, root: Path = runs.RESULTS) -> pd.DataFrame | None:
     """Returns the model's main-run rows on every dataset of a sample, or None when a run is missing."""
-    if not all(runs.exists(dataset, model) for dataset in datasets):
+    if not all(runs.path_of(dataset, model, root=root).exists() for dataset in datasets):
         return None
     frames = []
     for dataset in datasets:
-        frame = runs.load(dataset, model)
+        frame = runs.load(dataset, model, root=root)
         frame["cluster"] = cluster_of(dataset=dataset, frame=frame)
         frames.append(frame)
     return pd.concat(frames, ignore_index=True)

@@ -1,0 +1,48 @@
+---
+import refresh from "../../../../../../research/decision-model-calibration/refresh-2026-12-23/metrics.json";
+import Figure from "../../figure/Figure.astro";
+import BarTable from "./BarTable.astro";
+
+const benchmarks = ["ProofWriter", "JudgeBench", "HaluBench"] as const;
+const versions = [
+  { label: "Jev 1.14", model: "jev", run: "before" },
+  { label: "Jev 1.16", model: "jev", run: "after" },
+  { label: "Gemini 1", model: "gemini", run: "before" },
+  { label: "Gemini 2", model: "gemini", run: "after" },
+] as const;
+const references = [
+  { label: "Luna", model: "luna" },
+  { label: "Opus 5.5", model: "opus-5.5" },
+  { label: "Sol 6.1", model: "sol-6.1" },
+] as const;
+const groups = [
+  { title: "Model versions", versions },
+  { title: "Published reference runs", versions: references.map((model) => ({ ...model, run: "before" as const })) },
+];
+const sections = groups.map(({ title, versions }) => ({
+  title,
+  heat: true,
+  rows: versions.map(({ label, model, run }) => ({
+    label,
+    cells: benchmarks.map((benchmark) => {
+      const result = run === "after" ? refresh[benchmark][model].after : refresh[benchmark][model].before;
+      const display = `${(100 * result.accuracy).toFixed(1)}%`;
+      return {
+        value: result.accuracy,
+        display,
+        tint: Math.round((Math.max(result.accuracy - 0.6, 0) / 0.4) * 60),
+        tip: `${label}, ${benchmark}\n${display} accuracy\n${result.n.toLocaleString("en-US")} answers`,
+      };
+    }),
+  })),
+}));
+---
+
+<Figure title="Accuracy before and after the model updates">
+  <BarTable columns={[...benchmarks]} sections={sections} labelWidth="7rem" />
+  <Fragment slot="caption">
+    Both updates improved accuracy on all three benchmarks. The deeper the orange, the higher the accuracy.
+    Gemini Decision 2 passed the published Sol 6.1 run on HaluBench, which counts all 2,580 items here.
+    Hover over or focus a cell for the number of answers.
+  </Fragment>
+</Figure>

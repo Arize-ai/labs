@@ -27,6 +27,31 @@ Arize Labs publishes its original results under CC BY 4.0. The benchmark
 datasets have their own licenses. See the [dataset card][dataset-card] for
 details.
 
+## December 23 model refresh
+
+The [refresh metrics](refresh-2026-12-23/metrics.json) compare the published
+runs with `jev-1.16.0` and `gemini-decision-2` on the same 4,360 items. The
+[model version notes](refresh-2026-12-23/model-versions.md) describe the two
+releases and the GPT-6 Luna reference. The refresh uses the original prompts
+and the same 202 disputed HaluBench labels.
+
+To repeat the model calls, build the samples with `make datasets`, then run
+the following commands with the corresponding API keys in your environment.
+The runner stores the new answers under `data/refresh-2026-12-23/results/`
+and can resume from answers already saved there.
+
+```sh
+JEV_DECISION_MODEL=jev-1.16.0 PYTHONPATH=. \
+  uv run --frozen python refresh-2026-12-23/run.py jev
+GEMINI_DECISION_MODEL=gemini-decision-2 PYTHONPATH=. \
+  uv run --frozen python refresh-2026-12-23/run.py gemini
+```
+
+With the published answers in `results/` and the refresh answers in
+`data/refresh-2026-12-23/results/`, run
+`uv run --frozen python -m src.study.refresh` to rebuild the refresh metrics
+and [cross-model accuracy comparisons](refresh-2026-12-23/accuracy-comparisons.json).
+
 [published-results]: https://huggingface.co/datasets/arize-ai/labs-decision-model-calibration/resolve/324c815183c8485b48dc9d1ac64669dfcba0c0e8/decision-model-calibration-results.zip
 [dataset-card]: https://huggingface.co/datasets/arize-ai/labs-decision-model-calibration
 
