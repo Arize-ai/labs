@@ -1,0 +1,97 @@
+---
+import Figure from "../../figure/Figure.astro";
+
+// Left: a closed LLM's hidden distribution over its whole vocabulary (schematic, many bars).
+const vocab = [22, 38, 64, 100, 54, 30, 18, 12];
+
+// Right: a decision model's distribution over the four options from the earlier example.
+const options = [
+  { label: "log it", value: 82, correct: true },
+  { label: "phone alert", value: 10, correct: false },
+  { label: "wake resident", value: 5, correct: false },
+  { label: "floodlights on", value: 3, correct: false },
+];
+---
+
+<Figure title="Where the probabilities live">
+  <div class="wp">
+    <section class="wp-panel">
+      <p class="eyebrow">A closed LLM</p>
+      <div class="wp-stage">
+        <div class="wp-cloud">
+          <span class="d-tag">hidden inside the API</span>
+          <div class="wp-bars wp-hidden" aria-hidden="true">
+            {vocab.map((h) => (
+              <span class="wp-bar" style={`height: ${h}%`}></span>
+            ))}
+          </div>
+          <span class="wp-lock" aria-hidden="true">🔒</span>
+        </div>
+        <span class="wp-arrow" aria-hidden="true"></span>
+        <div class="wp-out wp-token">“log it”</div>
+      </div>
+      <p class="wp-note">You get the chosen token. The distribution it came from never leaves the server.</p>
+    </section>
+
+    <section class="wp-panel">
+      <p class="eyebrow">A decision model</p>
+      <div class="wp-stage">
+        <div class="wp-cloud wp-open">
+          <span class="d-tag">returned to you</span>
+          <div class="wp-bars">
+            {options.map((o) => (
+              <span class="wp-bar" data-correct={o.correct ? "" : undefined} style={`height: ${o.value}%`}></span>
+            ))}
+          </div>
+        </div>
+        <span class="wp-arrow" aria-hidden="true"></span>
+        <div class="wp-out wp-dist" aria-label="a probability for each option, highlighting the correct one">
+          <div class="wp-cols">
+            {options.map((o) => (
+              <div class="wp-col">
+                <span class="wp-coltrack"><span class="wp-colbar" data-correct={o.correct ? "" : undefined} style={`height: ${o.value}%`}></span></span>
+                <span class="wp-collabel" data-correct={o.correct ? "" : undefined}>{o.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <p class="wp-note">You get a probability for every option. That is all perplexity needs.</p>
+    </section>
+  </div>
+  <Fragment slot="caption">
+    Perplexity is built from the probability the model assigned to the right answer. A closed chat model hides
+    that number and hands back only the token it sampled, so there is nothing to score. A decision model returns
+    the whole distribution, so the probability on the correct option is right there to read.
+  </Fragment>
+</Figure>
+
+<style>
+  .wp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }
+  .wp-panel { display: grid; gap: var(--space-2); align-content: start; }
+  .wp-panel .eyebrow { margin: 0; }
+  .wp-stage { display: grid; justify-items: center; gap: var(--space-2); }
+  .wp-cloud { position: relative; width: 100%; border: 1px dashed var(--fig-line-strong); border-radius: var(--radius-sm, 4px); background: var(--fig-ground); padding: var(--space-3); }
+  .wp-cloud.wp-open { border-style: solid; }
+  .wp-cloud .d-tag { display: block; color: var(--dim); margin-bottom: var(--space-2); }
+  .wp-bars { display: flex; align-items: flex-end; gap: 4px; height: 56px; }
+  .wp-bar { flex: 1; background: var(--fig-line-strong); border-radius: 2px 2px 0 0; }
+  .wp-bar[data-correct] { background: var(--accent); }
+  .wp-hidden { opacity: 0.28; filter: blur(0.5px); }
+  .wp-hidden .wp-bar { background: var(--dim); }
+  .wp-lock { position: absolute; inset: 0; top: var(--space-5); display: grid; place-items: center; font-size: 20px; }
+  .wp-arrow { width: 1px; height: 16px; background: var(--fig-line-strong); position: relative; }
+  .wp-arrow::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 6px; height: 6px; border-right: 1px solid var(--fig-line-strong); border-bottom: 1px solid var(--fig-line-strong); transform: translateX(-50%) rotate(45deg); }
+  .wp-out { width: 100%; }
+  .wp-token { border: 1px solid var(--fig-line-strong); border-radius: var(--radius-sm, 4px); background: var(--bg); padding: var(--space-2) var(--space-4); text-align: center; font-size: 13px; color: var(--fg); }
+  .wp-dist { border: 1px solid var(--rule); border-radius: var(--radius-sm, 4px); background: var(--bg); padding: var(--space-3); }
+  .wp-cols { display: flex; align-items: flex-end; gap: var(--space-2); }
+  .wp-col { flex: 1; display: grid; justify-items: center; gap: 4px; min-width: 0; }
+  .wp-coltrack { width: 100%; height: 52px; display: flex; align-items: flex-end; }
+  .wp-colbar { width: 100%; background: var(--fig-line-strong); border-radius: 2px 2px 0 0; }
+  .wp-colbar[data-correct] { background: var(--accent); }
+  .wp-collabel { font-size: 10px; line-height: 1.15; color: var(--soft); text-align: center; hyphens: auto; }
+  .wp-collabel[data-correct] { color: var(--accent); font-weight: 600; }
+  .wp-note { font-size: 12px; color: var(--soft); margin: 0; }
+  @media (max-width: 560px) { .wp { grid-template-columns: minmax(0, 1fr); } }
+</style>

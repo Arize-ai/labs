@@ -1,0 +1,149 @@
+{
+  "models": [
+    "gemini-decision-1",
+    "jev-1.14.0",
+    "gpt-6-luna"
+  ],
+  "sources": [
+    {
+      "source": "DROP",
+      "questions": 1000,
+      "models": {
+        "gemini-decision-1": {
+          "accuracy": 75.4,
+          "perplexity": 1.688,
+          "confident_and_wrong": 4.6
+        },
+        "jev-1.14.0": {
+          "accuracy": 70.0,
+          "perplexity": 2.01,
+          "confident_and_wrong": 10.5
+        },
+        "gpt-6-luna": {
+          "accuracy": 68.4,
+          "perplexity": 2.044,
+          "confident_and_wrong": 8.0
+        }
+      }
+    },
+    {
+      "source": "FinanceBench",
+      "questions": 1000,
+      "models": {
+        "gemini-decision-1": {
+          "accuracy": 64.9,
+          "perplexity": 2.303,
+          "confident_and_wrong": 15.1
+        },
+        "jev-1.14.0": {
+          "accuracy": 62.9,
+          "perplexity": 2.189,
+          "confident_and_wrong": 8.1
+        },
+        "gpt-6-luna": {
+          "accuracy": 60.8,
+          "perplexity": 2.561,
+          "confident_and_wrong": 14.3
+        }
+      }
+    },
+    {
+      "source": "RAGTruth",
+      "questions": 900,
+      "models": {
+        "gemini-decision-1": {
+          "accuracy": 85.4,
+          "perplexity": 1.408,
+          "confident_and_wrong": 1.2
+        },
+        "jev-1.14.0": {
+          "accuracy": 76.4,
+          "perplexity": 1.777,
+          "confident_and_wrong": 7.7
+        },
+        "gpt-6-luna": {
+          "accuracy": 52.4,
+          "perplexity": 3.505,
+          "confident_and_wrong": 21.9
+        }
+      }
+    },
+    {
+      "source": "covidQA",
+      "questions": 1000,
+      "models": {
+        "gemini-decision-1": {
+          "accuracy": 95.8,
+          "perplexity": 1.14,
+          "confident_and_wrong": 1.5
+        },
+        "jev-1.14.0": {
+          "accuracy": 95.7,
+          "perplexity": 1.13,
+          "confident_and_wrong": 1.9
+        },
+        "gpt-6-luna": {
+          "accuracy": 95.3,
+          "perplexity": 1.153,
+          "confident_and_wrong": 1.1
+        }
+      }
+    },
+    {
+      "source": "halueval",
+      "questions": 10000,
+      "models": {
+        "gemini-decision-1": {
+          "accuracy": 88.8,
+          "perplexity": 1.295,
+          "confident_and_wrong": 2.8
+        },
+        "jev-1.14.0": {
+          "accuracy": 86.3,
+          "perplexity": 1.417,
+          "confident_and_wrong": 5.4
+        },
+        "gpt-6-luna": {
+          "accuracy": 90.3,
+          "perplexity": 1.259,
+          "confident_and_wrong": 2.1
+        }
+      }
+    },
+    {
+      "source": "pubmedQA",
+      "questions": 1000,
+      "models": {
+        "gemini-decision-1": {
+          "accuracy": 91.6,
+          "perplexity": 1.236,
+          "confident_and_wrong": 0.9
+        },
+        "jev-1.14.0": {
+          "accuracy": 77.4,
+          "perplexity": 1.711,
+          "confident_and_wrong": 7.7
+        },
+        "gpt-6-luna": {
+          "accuracy": 69.1,
+          "perplexity": 2.229,
+          "confident_and_wrong": 13.7
+        }
+      }
+    }
+  ],
+  "excluding_halueval": {
+    "gemini-decision-1": {
+      "accuracy": 82.6,
+      "perplexity": 1.507
+    },
+    "jev-1.14.0": {
+      "accuracy": 76.5,
+      "perplexity": 1.72
+    },
+    "gpt-6-luna": {
+      "accuracy": 69.6,
+      "perplexity": 2.14
+    }
+  }
+}

@@ -1,0 +1,120 @@
+---
+import overall from "../../../../../../research/decision-models-perplexity/analysis/overall.json";
+import Figure from "../../figure/Figure.astro";
+
+const models = [
+  { id: "gemini-decision-1", label: "Gemini", tone: "ring" },
+  { id: "jev-1.14.0", label: "Jev", tone: "ink" },
+  { id: "gpt-6-luna", label: "Luna", tone: "accent" },
+] as const;
+
+// Each panel has its own scale, starting at 1 (perfect). A bar's length is how far
+// above perfect the model landed; the blind-guess bar is the whole range. Lower is better.
+const benchmarks = [
+  { id: "DecisionBench", label: "DecisionBench", ticks: [1, 2, 3, 4, 5, 6, 7] },
+  { id: "HaluBench", label: "HaluBench", ticks: [1, 1.25, 1.5, 1.75, 2] },
+] as const;
+
+const panels = benchmarks.map(({ id, label, ticks }) => {
+  const blind = overall[id].blind_guess;
+  const at = (v: number) => ((v - 1) / (blind - 1)) * 100;
+  const row = (modelLabel: string, tone: string, value: number, note: string) => ({
+    label: modelLabel,
+    tone,
+    pos: at(value),
+    inside: at(value) > 85,
+    display: value.toFixed(2),
+    tip: `${modelLabel}, ${label}\nPerplexity ${value.toFixed(2)}${note}`,
+  });
+  return {
+    label,
+    questions: overall[id].questions,
+    ticks: ticks.map((t) => ({ value: t, pos: at(t) })),
+    rows: [
+      ...models.map(({ id: model, label: modelLabel, tone }) =>
+        row(modelLabel, tone, overall[id].perplexity[model], ` (blind guess ${blind.toFixed(2)})`)
+      ),
+      row("Blind guess", "blind", blind, `, as unsure as a pick among ${blind.toFixed(1)} options`),
+    ],
+  };
+});
+---
+
+<Figure title="Perplexity, next to a blind guess">
+  <div class="pd">
+    {panels.map(({ label, questions, ticks, rows }) => (
+      <section aria-label={`${label}, ${questions.toLocaleString("en-US")} questions`}>
+        <p class="eyebrow"><b>{label}</b>, {questions.toLocaleString("en-US")} questions</p>
+        <div class="pd-plot">
+          <div class="pd-grid" aria-hidden="true">
+            {ticks.map((t) => <span style={`left: ${t.pos}%`}></span>)}
+          </div>
+          {rows.map((r) => (
+            <div class="pd-row" tabindex="0" data-tip={r.tip} aria-label={r.tip.replaceAll("\n", ", ")}>
+              <span class="pd-label">{r.label}</span>
+              <span class="pd-track">
+                <span class="pd-bar" data-tone={r.tone} style={`width: ${r.pos}%`}></span>
+                <span class="pd-val ch-num" data-inside={r.inside ? "" : undefined} style={`left: ${r.pos}%`}>{r.display}</span>
+              </span>
+            </div>
+          ))}
+          <div class="pd-axis" aria-hidden="true">
+            <span class="pd-label"></span>
+            <span class="pd-ticks">
+              {ticks.map((t) => <span class="ch-num" style={`left: ${t.pos}%`}>{t.value}</span>)}
+            </span>
+          </div>
+        </div>
+      </section>
+    ))}
+  </div>
+  <p class="pd-key">
+    {models.map((m) => <span><i data-tone={m.tone} aria-hidden="true"></i>{m.label}</span>)}
+    <span><i data-tone="blind" aria-hidden="true"></i>Blind guess</span>
+  </p>
+  <Fragment slot="caption">
+    Lower is better, and 1 (the left edge) is perfect. A bar's length is how far above a perfect score the model
+    landed; the dashed grey bar is a blind guess among the same options. All three models are far better than
+    guessing. Each panel has its own scale, because a perplexity is only meaningful next to its blind guess.
+    DecisionBench's is 7.42 and HaluBench's is 2, so the two panels cannot be compared by bar length.
+  </Fragment>
+</Figure>
+
+<style>
+  .pd { --label-w: 4.25rem; display: grid; gap: var(--space-6); font-size: 13.5px; }
+  .pd .eyebrow { margin: 0 0 var(--space-3); }
+  .pd .eyebrow b { color: var(--fg); font-weight: 600; }
+  .pd-plot { position: relative; }
+  .pd-grid { position: absolute; inset: 0 0 1.5rem calc(var(--label-w) + var(--space-3)); pointer-events: none; }
+  .pd-grid span { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--fig-line); }
+  .pd-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--label-w) minmax(0, 1fr);
+    column-gap: var(--space-3);
+    align-items: center;
+    min-height: 40px;
+    outline-offset: -2px;
+  }
+  .pd-row:hover, .pd-row:focus-visible { background: var(--fig-zone); }
+  .pd-label { color: var(--fg); }
+  .pd-track { position: relative; height: 16px; }
+  .pd-bar { position: absolute; top: 0; bottom: 0; left: 0; min-width: 2px; border-radius: 0 2px 2px 0; }
+  .pd-bar[data-tone="ink"] { background: var(--fg); }
+  .pd-bar[data-tone="ring"] { background: var(--fig-ground); box-shadow: inset 0 0 0 1.5px var(--fig-line-strong); }
+  .pd-bar[data-tone="accent"] { background: var(--accent); }
+  .pd-bar[data-tone="blind"] { background: transparent; border: 1px dashed var(--dim); border-left: none; opacity: 0.8; }
+  .pd-val { position: absolute; top: 50%; transform: translate(var(--space-2), -50%); color: var(--soft); white-space: nowrap; }
+  .pd-val[data-inside] { transform: translate(calc(-100% - var(--space-2)), -50%); color: var(--dim); }
+  .pd-axis { display: grid; grid-template-columns: var(--label-w) minmax(0, 1fr); column-gap: var(--space-3); margin-top: var(--space-1); }
+  .pd-ticks { position: relative; height: 1.25rem; }
+  .pd-ticks > span { position: absolute; top: var(--space-1); transform: translateX(-50%); color: var(--dim); white-space: nowrap; }
+  .pd-key { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: var(--space-5) 0 0; font-size: 13px; color: var(--soft); }
+  .pd-key span { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .pd-key i { display: inline-block; width: 18px; height: 10px; border-radius: 0 2px 2px 0; }
+  .pd-key i[data-tone="ink"] { background: var(--fg); }
+  .pd-key i[data-tone="ring"] { background: var(--fig-ground); box-shadow: inset 0 0 0 1.5px var(--fig-line-strong); }
+  .pd-key i[data-tone="accent"] { background: var(--accent); }
+  .pd-key i[data-tone="blind"] { background: transparent; border: 1px dashed var(--dim); }
+  @media (max-width: 560px) { .pd { --label-w: 3.25rem; } }
+</style>

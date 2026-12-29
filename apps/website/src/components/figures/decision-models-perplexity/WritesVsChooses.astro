@@ -1,0 +1,78 @@
+---
+import Figure from "../../figure/Figure.astro";
+
+// An illustrative decision: the home-alert example from the study, with one option
+// clearly ahead. The bar lengths are schematic, not a real model run.
+const options = [
+  { label: "Log event, suppress alert", value: 82, correct: true },
+  { label: "Send a phone alert", value: 10, correct: false },
+  { label: "Wake the resident", value: 5, correct: false },
+  { label: "Turn on the floodlights", value: 3, correct: false },
+];
+---
+
+<Figure title="An LLM writes; a decision model chooses">
+  <div class="wc">
+    <section class="wc-col" aria-label="A large language model writes text">
+      <p class="eyebrow">A large language model <b>writes</b></p>
+      <div class="wc-box"><span class="d-tag">prompt</span><p>Doorbell at 23:45. The resident is asleep and no one is on the camera. What should the system do?</p></div>
+      <span class="wc-arrow" aria-hidden="true"></span>
+      <div class="wc-chip">LLM</div>
+      <span class="wc-arrow" aria-hidden="true"></span>
+      <div class="wc-box wc-text" aria-label="free text out">
+        <span class="d-tag">text out</span>
+        <span class="wc-line" style="width: 92%"></span>
+        <span class="wc-line" style="width: 78%"></span>
+        <span class="wc-line" style="width: 85%"></span>
+        <span class="wc-line" style="width: 40%"></span>
+      </div>
+    </section>
+
+    <section class="wc-col" aria-label="A decision model returns a probability per option">
+      <p class="eyebrow">A decision model <b>chooses</b></p>
+      <div class="wc-box">
+        <span class="d-tag">context + question + options</span>
+        <p>Same situation, and a fixed list of actions to choose from.</p>
+      </div>
+      <span class="wc-arrow" aria-hidden="true"></span>
+      <div class="wc-chip">Decision model</div>
+      <span class="wc-arrow" aria-hidden="true"></span>
+      <div class="wc-box wc-bars" aria-label="a probability for each option">
+        <span class="d-tag">a probability per option</span>
+        {options.map((o) => (
+          <div class="wc-bar-row">
+            <span class="wc-bar-label">{o.label}</span>
+            <span class="wc-bar-track"><span class="wc-bar" data-correct={o.correct ? "" : undefined} style={`width: ${o.value}%`}></span></span>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+  <Fragment slot="caption">
+    Both models read the same situation. The LLM answers in words, which your code has to parse and hope match
+    an allowed action. The decision model returns one number per option, a probability over the list you gave
+    it, and the numbers add up to 1. The bar lengths here are schematic.
+  </Fragment>
+</Figure>
+
+<style>
+  .wc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }
+  .wc-col { display: grid; justify-items: center; gap: var(--space-2); align-content: start; }
+  .wc-col .eyebrow { margin: 0 0 var(--space-1); }
+  .wc-col .eyebrow b { color: var(--fg); font-weight: 600; }
+  .wc-box { width: 100%; border: 1px solid var(--rule); border-radius: var(--radius-sm, 4px); background: var(--fig-ground); padding: var(--space-3); font-size: 13px; color: var(--soft); }
+  .wc-box p { margin: var(--space-1) 0 0; }
+  .wc-box .d-tag { color: var(--dim); }
+  .wc-chip { border: 1px solid var(--fig-line-strong); border-radius: var(--radius-sm, 4px); background: var(--bg); padding: var(--space-1) var(--space-4); font-size: 13px; font-weight: 600; color: var(--fg); }
+  .wc-arrow { width: 1px; height: 16px; background: var(--fig-line-strong); position: relative; }
+  .wc-arrow::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 6px; height: 6px; border-right: 1px solid var(--fig-line-strong); border-bottom: 1px solid var(--fig-line-strong); transform: translateX(-50%) rotate(45deg); }
+  .wc-text { display: grid; gap: 6px; }
+  .wc-line { height: 5px; border-radius: 3px; background: radial-gradient(circle, var(--fig-texture) 0.9px, transparent 1.2px) 0 0 / 3px 3px, var(--fig-ground); box-shadow: inset 0 0 0 1px var(--fig-line); }
+  .wc-bars { display: grid; gap: var(--space-2); }
+  .wc-bar-row { display: grid; grid-template-columns: 1fr; gap: 2px; font-size: 12px; }
+  .wc-bar-label { color: var(--soft); }
+  .wc-bar-track { position: relative; height: 10px; background: var(--fig-line); border-radius: 2px; }
+  .wc-bar { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: var(--fig-line-strong); }
+  .wc-bar[data-correct] { background: var(--accent); }
+  @media (max-width: 560px) { .wc { grid-template-columns: minmax(0, 1fr); } }
+</style>

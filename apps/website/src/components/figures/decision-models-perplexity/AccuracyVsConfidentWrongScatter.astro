@@ -1,0 +1,134 @@
+---
+/**
+ * PROTOTYPE (PR #11 review, mikeldking): the "same accuracy, very different
+ * confident-wrong" point made in a single plot instead of two column charts.
+ * Accuracy on x (full 0-100 scale, so the tie is literal), confident-and-wrong
+ * on y. The three models stack into a near-vertical climb at the right edge.
+ */
+import comparison from "../../../../../../research/decision-models-perplexity/analysis/comparison.json";
+import Figure from "../../figure/Figure.astro";
+
+const models = [
+  { id: "gemini-decision-1", label: "Gemini", tone: "ring" },
+  { id: "jev-1.14.0", label: "Jev", tone: "ink" },
+  { id: "gpt-6-luna", label: "Luna", tone: "accent" },
+] as const;
+
+const data = comparison.DecisionBench;
+
+// viewBox geometry
+const VB = { w: 720, h: 380 };
+const plot = { l: 72, r: 548, t: 34, b: 300 };
+const X_MAX = 100; // accuracy %
+const Y_MAX = 8; // confident-and-wrong %
+
+const px = (acc: number) => plot.l + (acc / X_MAX) * (plot.r - plot.l);
+const py = (cw: number) => plot.b - (cw / Y_MAX) * (plot.b - plot.t);
+
+const points = models.map((m) => {
+  const d = data[m.id];
+  return {
+    ...m,
+    acc: d.accuracy,
+    cw: d.confident_and_wrong,
+    x: px(d.accuracy),
+    y: py(d.confident_and_wrong),
+    tip: `${m.label}\nAccuracy ${d.accuracy}%\nConfident and wrong ${d.confident_and_wrong}%`,
+  };
+});
+
+const xTicks = [0, 25, 50, 75, 100];
+const yTicks = [0, 2, 4, 6, 8];
+
+// Accuracy cluster band + spread.
+const accs = points.map((p) => p.acc);
+const accLo = Math.min(...accs);
+const accHi = Math.max(...accs);
+const accSpread = (accHi - accLo).toFixed(1);
+
+// Confident-wrong ratio (worst / best) between the extremes.
+const cwVals = points.map((p) => p.cw);
+const cwLo = Math.min(...cwVals);
+const cwHi = Math.max(...cwVals);
+const ratio = (cwHi / cwLo).toFixed(1);
+const yHi = py(cwHi);
+const yLoo = py(cwLo);
+---
+
+<Figure title="Right about equally often, wrong very differently">
+  <svg class="avc" viewBox={`0 0 ${VB.w} ${VB.h}`} role="img"
+    aria-label={`Scatter of accuracy against confident-and-wrong rate on DecisionBench. The three models sit within ${accSpread} accuracy points of each other but their confident-and-wrong rates range from ${cwLo}% to ${cwHi}%, a factor of ${ratio}.`}>
+    <!-- axes -->
+    <line class="axis" x1={plot.l} y1={plot.t} x2={plot.l} y2={plot.b} />
+    <line class="axis" x1={plot.l} y1={plot.b} x2={plot.r} y2={plot.b} />
+
+    <!-- y gridlines + ticks -->
+    {yTicks.map((t) => (
+      <g>
+        {t > 0 && <line class="grid" x1={plot.l} y1={py(t)} x2={plot.r} y2={py(t)} />}
+        <text class="tick" x={plot.l - 10} y={py(t)} text-anchor="end" dominant-baseline="middle">{t}%</text>
+      </g>
+    ))}
+    <!-- x ticks -->
+    {xTicks.map((t) => (
+      <text class="tick" x={px(t)} y={plot.b + 20} text-anchor="middle">{t}%</text>
+    ))}
+
+    <!-- accuracy cluster band -->
+    <rect class="band" x={px(accLo) - 6} y={plot.t} width={px(accHi) - px(accLo) + 12} height={plot.b - plot.t} />
+    <text class="band-note" x={(px(accLo) + px(accHi)) / 2} y={plot.b + 38} text-anchor="middle">
+      accuracy: {accSpread} pt spread (a tie)
+    </text>
+
+    <!-- confident-wrong measure, in the empty left space -->
+    <line class="measure" x1={px(accLo) - 22} y1={yHi} x2={px(accLo) - 22} y2={yLoo} />
+    <line class="measure-cap" x1={px(accLo) - 28} y1={yHi} x2={px(accLo) - 16} y2={yHi} />
+    <line class="measure-cap" x1={px(accLo) - 28} y1={yLoo} x2={px(accLo) - 16} y2={yLoo} />
+    <text class="ratio" x={px(accLo) - 38} y={(yHi + yLoo) / 2} text-anchor="end" dominant-baseline="middle">{ratio}×</text>
+    <text class="ratio-note" x={px(accLo) - 38} y={(yHi + yLoo) / 2 + 20} text-anchor="end" dominant-baseline="middle">the confident mistakes</text>
+
+    <!-- points + labels -->
+    {points.map((p) => (
+      <g tabindex="0" data-tip={p.tip} aria-label={p.tip.replaceAll("\n", ", ")}>
+        <circle class="dot" data-tone={p.tone} cx={p.x} cy={p.y} r="7" />
+        <text class="dot-label" x={p.x + 16} y={p.y} dominant-baseline="middle">
+          <tspan class="dot-name">{p.label}</tspan>
+          <tspan class="dot-val" dx="6">{p.cw}% wrong at ≥0.9</tspan>
+        </text>
+      </g>
+    ))}
+
+    <!-- axis titles -->
+    <text class="axis-title" x={(plot.l + plot.r) / 2} y={VB.h - 6} text-anchor="middle">Accuracy</text>
+    <text class="axis-title" x={18} y={(plot.t + plot.b) / 2} text-anchor="middle"
+      transform={`rotate(-90 18 ${(plot.t + plot.b) / 2})`}>Confident and wrong</text>
+  </svg>
+  <Fragment slot="caption">
+    DecisionBench, 22,297 questions. Each model is one point: accuracy across, the share of answers it gave at
+    0.9 confidence or higher that turned out wrong going up. The three sit within {accSpread} accuracy points of
+    each other, a tie, yet Luna makes {ratio} times as many confident mistakes as Gemini. Accuracy counts a
+    hesitant mistake and a confident one the same; perplexity does not.
+  </Fragment>
+</Figure>
+
+<style>
+  .avc { width: 100%; height: auto; display: block; font-size: 13px; }
+  .avc .axis { stroke: var(--fig-line-strong); stroke-width: 1; }
+  .avc .grid { stroke: var(--fig-line); stroke-width: 1; }
+  .avc .band { fill: var(--fig-zone); }
+  .avc .tick { fill: var(--dim); font-size: 12px; }
+  .avc .band-note { fill: var(--soft); font-size: 12px; }
+  .avc .axis-title { fill: var(--soft); font-size: 12px; letter-spacing: 0.02em; }
+  .avc .measure { stroke: var(--fig-line-strong); stroke-width: 1; }
+  .avc .measure-cap { stroke: var(--fig-line-strong); stroke-width: 1; }
+  .avc .ratio { fill: var(--fg); font-size: 20px; font-weight: 600; }
+  .avc .ratio-note { fill: var(--soft); font-size: 11px; }
+  .avc .dot { stroke-width: 1.5; }
+  .avc .dot[data-tone="ring"] { fill: var(--fig-ground); stroke: var(--fig-line-strong); }
+  .avc .dot[data-tone="ink"] { fill: var(--fg); stroke: none; }
+  .avc .dot[data-tone="accent"] { fill: var(--accent); stroke: none; }
+  .avc .dot-name { fill: var(--fg); font-weight: 600; }
+  .avc .dot-val { fill: var(--soft); font-size: 12px; }
+  .avc g[tabindex]:hover .dot, .avc g[tabindex]:focus-visible .dot { stroke: var(--accent); stroke-width: 2.5; }
+  .avc g[tabindex] { outline: none; }
+</style>

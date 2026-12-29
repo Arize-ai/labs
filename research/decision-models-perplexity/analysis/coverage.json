@@ -1,0 +1,42 @@
+{
+  "DecisionBench": {
+    "questions": 22776,
+    "models": {
+      "gemini-decision-1": {
+        "answered": 22768,
+        "refused": 0,
+        "errored": 8
+      },
+      "jev-1.14.0": {
+        "answered": 22525,
+        "refused": 0,
+        "errored": 251
+      },
+      "gpt-6-luna": {
+        "answered": 22556,
+        "refused": 220,
+        "errored": 0
+      }
+    }
+  },
+  "HaluBench": {
+    "questions": 14900,
+    "models": {
+      "gemini-decision-1": {
+        "answered": 14900,
+        "refused": 0,
+        "errored": 0
+      },
+      "jev-1.14.0": {
+        "answered": 14900,
+        "refused": 0,
+        "errored": 0
+      },
+      "gpt-6-luna": {
+        "answered": 14900,
+        "refused": 0,
+        "errored": 0
+      }
+    }
+  }
+}
