@@ -1988,34 +1988,25 @@ Agents · Updated Dec 30, 2026
 
 Also called: Code execution with MCP, code actions.
 
-In AI agents, **code mode** is a way of using tools in which the model writes a program that calls them, instead of calling them one at a time. Cloudflare named it in 2025: its agent framework converts the tools on a Model Context Protocol (MCP) server into a TypeScript API and asks the model to write code against it ([Varda and Pai, 2025](https://blog.cloudflare.com/code-mode/)). Anthropic calls the same pattern code execution with MCP ([Jones and Kelly, 2025](https://www.anthropic.com/engineering/code-execution-with-mcp)).
+In AI agents, **code mode** is a way of using tools in which the model writes a short program that calls them, instead of calling them one at a time. Cloudflare named it in 2025 ([Varda and Pai, 2025](https://blog.cloudflare.com/code-mode/)), and Anthropic calls the same pattern code execution with MCP ([Jones and Kelly, 2025](https://www.anthropic.com/engineering/code-execution-with-mcp)).
 
-With direct tool calling, each call is a round trip through the model. The model emits a call, the harness runs it, and the result is appended to the context, where every later request reads it again, even when the model only needed to pass it on to another tool. In code mode, the tools appear as typed functions, and the model writes one program that uses them. The program runs in a sandbox, intermediate values stay in its memory, and only what it prints or returns enters the context. [Prompt caching](https://labs.arize.com/pr-preview/pr-27/glossary/prompt-caching.md) lowers the price of re-reading context but does not remove the extra requests.
+An agent normally uses tools in a loop. The model asks for one tool call, the agent’s harness runs it, and the result is added to the model’s context before the model decides what to do next. Ten tool calls take ten trips through the model, and every result, however large, stays in the context for every later step.
 
-```ts
-// Direct tool calls: one model request per call, each result added to the context
-listOrders({ status: "late" }) // → every late order, as full JSON
-getCustomer({ id: "c_102" }) // → a customer record
-sendEmail({ to: "…", template: "delay" }) // …then two calls for each other order
+Code mode moves the calls out of the model and into a program. It has three parts:
 
-// Code mode: one program, run in the sandbox
-const orders = await tools.listOrders({ status: "late" });
-for (const order of orders) {
-  const customer = await tools.getCustomer({ id: order.customerId });
-  await tools.sendEmail({ to: customer.email, template: "delay" });
-}
-console.log(`emailed ${orders.length} customers`);
-```
+- **A typed API.** The harness turns each tool’s definition, such as one from a Model Context Protocol (MCP) server, into a function like `tools.getCustomer(id)`, and shows the model those functions.
+- **A program.** The model writes code against that API, with loops, conditions and one tool’s output passed straight to the next.
+- **A sandbox.** The harness runs the program somewhere it can reach the tools and nothing else. Intermediate results stay in the program’s variables, and only what it prints goes back to the model.
 
-**Figure: What the model reads, request by request**
+**Figure: Direct tool calls compared with code mode**
 
-Illustrative token counts for one task: email the customer of each of three late orders. Each row is one request to the model, named for what the model does in it, and its bar is what the model reads. With direct tool calls, every result joins the context and is read again on each later request. In code mode the results stay in the sandbox, and the model reads its program and one printed line. Hover or focus a row for its breakdown.
+The same tools, reached two ways. On the left, every call is a round trip through the model, and every result stays in its context. On the right, the model writes one program; the sandbox makes the calls, and only what the program prints comes back.
 
-Anthropic estimates that copying a two-hour meeting transcript between two tools through the model adds about 50,000 tokens, and reports that letting the agent read only the tool definitions it needs, as files, cut one example from 150,000 tokens to 2,000 ([Jones and Kelly, 2025](https://www.anthropic.com/engineering/code-execution-with-mcp)). On MCP-Bench, code execution reduced tokens, latency and turns for every model and server configuration tested, with comparable task completion in most settings ([Felendler et al., 2026](https://arxiv.org/abs/2602.15945)). The idea predates the name: CodeAct gave agents Python as their action format and, on multi-tool tasks, reached success rates up to 20 points higher than JSON or text actions with up to 30% fewer actions ([Wang et al., 2024](https://arxiv.org/abs/2402.01030)).
+The saving is in what the model no longer has to read. Anthropic estimates that copying a two-hour meeting transcript from one tool to another through the model adds about 50,000 tokens to its context ([Jones and Kelly, 2025](https://www.anthropic.com/engineering/code-execution-with-mcp)). In code mode, the transcript moves between the tools inside the sandbox. Models are also practiced at writing code, which fills their training data, while tool calls appear there far less often ([Varda and Pai, 2025](https://blog.cloudflare.com/code-mode/)). Agents that acted by writing Python succeeded up to 20 points more often on multi-tool tasks than agents that emitted JSON tool calls, and needed up to 30% fewer steps ([Wang et al., 2024](https://arxiv.org/abs/2402.01030)).
 
-The cost is that you execute code a model wrote. Cloudflare runs each program in a V8 isolate with no internet access, reaching tools only through bindings that hold the credentials outside it ([Varda and Pai, 2025](https://blog.cloudflare.com/code-mode/)). Isolation is necessary but not sufficient: Felendler et al. list sixteen classes of attack on code-executing agents, and several of their successful attacks steered the agent into writing harmful code that ran within the sandbox’s limits. A program also fails as a whole. When its assumptions are wrong the model must rewrite it, whereas direct tool calls recover one step at a time ([Felendler et al., 2026](https://arxiv.org/abs/2602.15945)). Debugging is harder as well, since a bug can sit in an intermediate value that never left the sandbox ([our post on code mode](https://labs.arize.com/pr-preview/pr-27/blog/code-mode-why-your-agent-should-code.md) covers these tradeoffs).
+The cost is that you run code a model wrote. Cloudflare runs each program in an isolate cut off from the internet, which reaches the tools only through bindings, and keeps the credentials outside it, so the code can’t leak them ([Varda and Pai, 2025](https://blog.cloudflare.com/code-mode/)). A program also fails as a whole: if it assumes something wrong, the model has to rewrite it, whereas direct calls let it adjust after every step ([Felendler et al., 2026](https://arxiv.org/abs/2602.15945)).
 
-**In practice:** use code mode when an agent has many tools, moves large payloads between them, or repeats a step over many records. With a few tools and short tasks, or when each result should change the plan, direct calls are simpler. Run the code with limits on CPU, memory and time, no network beyond the tool bindings, and credentials outside the sandbox; log each program and its tool calls, and cap the output returned to the model. In [Arize Phoenix](https://labs.arize.com/pr-preview/pr-27/blog/ui-code-mode-in-phoenix.md), replacing 58 UI tools with two, one to search a catalog of operations and one to run a script, cut the tool definitions sent with each playground request from about 14,700 tokens to about 2,300.
+**In practice:** use code mode when an agent has many tools, moves large results between them, or repeats a step over many records. With a few tools and short tasks, or when each result should change the plan, direct calls are simpler. Limit the sandbox’s CPU, memory, time and network, keep credentials outside it, and log each program with the tool calls it made. In [Arize Phoenix](https://labs.arize.com/pr-preview/pr-27/blog/ui-code-mode-in-phoenix.md), replacing 58 UI tools with two, one to search for operations and one to run a script, cut the tool definitions sent with each request from about 14,700 tokens to about 2,300. [Our post on code mode](https://labs.arize.com/pr-preview/pr-27/blog/code-mode-why-your-agent-should-code.md) goes further into the tradeoffs.
 
 ## See also
 
