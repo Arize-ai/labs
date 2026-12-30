@@ -9,7 +9,7 @@ import type { APIContext } from "astro";
 import { getEntry } from "astro:content";
 
 import { FULL_SECTIONS, markdownRouteOf } from "../integrations/llms-txt.mjs";
-import { getPosts, getTeam, memberUrl, postUrl } from "../lib/content";
+import { getPosts, getTeam, getTerms, memberUrl, postUrl, termUrl } from "../lib/content";
 import { withBase } from "../lib/url";
 import { site } from "../site.config";
 
@@ -36,6 +36,7 @@ async function getSections(): Promise<Section[]> {
   const mission = await getEntry("pages", "mission");
   if (!mission) throw new Error("Missing src/content/pages/mission.md");
   const posts = await getPosts();
+  const terms = await getTerms();
   const team = await getTeam();
   return [
     {
@@ -49,6 +50,10 @@ async function getSections(): Promise<Section[]> {
         route: postUrl(post),
         notes: `${post.data.description} (${isoDate(post.data.pubDate)})`,
       })),
+    },
+    {
+      title: "Glossary",
+      links: terms.map((term) => ({ title: term.data.term, route: termUrl(term), notes: term.data.definition })),
     },
     {
       title: "Team",

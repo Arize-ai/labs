@@ -5,6 +5,7 @@ import { withBase } from "./url";
 export type Post = CollectionEntry<"posts">;
 export type Member = CollectionEntry<"team">;
 export type Job = CollectionEntry<"jobs">;
+export type Term = CollectionEntry<"glossary">;
 
 /** Whether draft posts are built: in `astro dev`, and where SITE_DRAFTS is set (pull request previews). */
 const showDrafts = import.meta.env.DEV || SITE_DRAFTS;
@@ -28,6 +29,37 @@ export async function getTeam(): Promise<Member[]> {
 export async function getJobs(): Promise<Job[]> {
   const jobs = await getCollection("jobs");
   return jobs.sort((a, b) => a.data.order - b.data.order);
+}
+
+/** Glossary terms in alphabetical order. */
+export async function getTerms(): Promise<Term[]> {
+  const terms = await getCollection("glossary");
+  return terms.sort((a, b) => a.data.term.localeCompare(b.data.term, "en", { sensitivity: "base" }));
+}
+
+/** The letter a term is listed under; "#" for one that starts with a digit or symbol. */
+export const termLetter = (term: Term) => {
+  const first = term.data.term.charAt(0).toUpperCase();
+  return /[A-Z]/.test(first) ? first : "#";
+};
+
+/** The terms an entry lists as related. Fails the build if one doesn't exist. */
+export async function getRelatedTerms(term: Term): Promise<Term[]> {
+  const terms = await getTerms();
+  return term.data.related.map(({ id }) => {
+    const related = terms.find((t) => t.id === id);
+    if (!related) throw new Error(`Glossary term "${term.id}" lists an unknown related term: "${id}"`);
+    return related;
+  });
+}
+
+/** The posts an entry lists, without drafts where they aren't built. Fails the build if one doesn't exist. */
+export async function getTermPosts(term: Term): Promise<Post[]> {
+  const [all, visible] = await Promise.all([getCollection("posts"), getPosts()]);
+  return term.data.posts.flatMap(({ id }) => {
+    if (!all.some((post) => post.id === id)) throw new Error(`Glossary term "${term.id}" lists an unknown post: "${id}"`);
+    return visible.filter((post) => post.id === id);
+  });
 }
 
 export const tagSlug = (tag: string) =>
@@ -79,3 +111,7 @@ export const postHasPdf = (post: Post) => !post.data.video;
 export const postPdfFilename = (post: Post) => `arize-labs-${post.id}.pdf`;
 export const memberUrl = (member: Member | { id: string }) => withBase(`/team/${member.id}`);
 export const tagUrl = (tag: string) => withBase(`/blog/tags/${tagSlug(tag)}`);
+export const termUrl = (term: Term) => withBase(`/glossary/${term.id}`);
+/** Every glossary entry has a PDF, printed like a post's (src/integrations/post-pdf.mjs). */
+export const termPdfUrl = (term: Term) => withBase(`/glossary/${term.id}.pdf`);
+export const termPdfFilename = (term: Term) => `arize-labs-glossary-${term.id}.pdf`;

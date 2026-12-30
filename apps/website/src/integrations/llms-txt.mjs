@@ -16,7 +16,7 @@
  *   `markdown` prop. The build warns about a page that has one and not the
  *   other.
  * - `llms-full.txt` is every page `llms.txt` lists in `FULL_SECTIONS`, in
- *   full and in its order: the mission and the blog.
+ *   full and in its order: the mission, the blog and the glossary.
  *
  * After `astro build` the copies and `llms-full.txt` are files in the build.
  * Under `astro dev` a middleware draws them on request from the rendered
@@ -48,7 +48,7 @@ export function markdownRouteOf(route) {
  * The sections of `llms.txt` that `llms-full.txt` includes, by their
  * headings.
  */
-export const FULL_SECTIONS = ["About", "Blog"];
+export const FULL_SECTIONS = ["About", "Blog", "Glossary"];
 
 /** The site's title suffix, `Mission · Arize Labs`, dropped from page titles. */
 const TITLE_SUFFIX = /\s+·\s+Arize Labs$/;
@@ -256,6 +256,13 @@ function prepare({ node, page, site }) {
     const links = node.children.flatMap((child) => (child.type === "element" ? [inner(child)] : []));
     return [element("p", [text("Tags: "), ...links.flatMap((link, index) => (index > 0 ? [text(", "), ...link] : link))])];
   }
+  // A formula (see Tex.astro): its LaTeX, `$…$` in a line or `$$…$$` on its own.
+  if (tagName === "math") {
+    const annotation = find(node, (child) => child.tagName === "annotation");
+    const tex = toText(annotation ?? node).trim();
+    // An inline formula stays a span with text in it, so the whitespace around it is kept.
+    return [element(properties.display === "block" ? "x-math" : "span", [text(tex)], { dataTex: tex })];
+  }
   // A figure: its title and caption. What it draws is for the eye.
   if (tagName === "figure" && classes.includes("fig")) {
     const title = find(node, (child) => classesOf(child).includes("fig-title"));
@@ -281,7 +288,15 @@ function prepare({ node, page, site }) {
 }
 
 const toMarkdown = unified()
-  .use(rehypeRemark)
+  .use(rehypeRemark, {
+    // A formula, kept as LaTeX: `$…$`, or `$$…$$` on lines of its own. Written out verbatim, so
+    // its backslashes and underscores aren't escaped.
+    handlers: {
+      "x-math": (_state, node) => ({ type: "html", value: `$$\n${node.properties?.dataTex}\n$$` }),
+      span: (state, node) =>
+        node.properties?.dataTex === undefined ? state.all(node) : { type: "html", value: `$${node.properties.dataTex}$` },
+    },
+  })
   .use(remarkGfm, { tablePipeAlign: false })
   .use(remarkStringify, { bullet: "-", emphasis: "_", fences: true, listItemIndent: "one", rule: "-" });
 

@@ -9,7 +9,7 @@ import { getEntries } from "astro:content";
 import pierreLight from "@pierre/theme/pierre-light";
 import pierreDark from "@pierre/theme/pierre-dark";
 import { citationAuthor, citationBibtex, citationText } from "../lib/citation";
-import type { Post } from "../lib/content";
+import { postPdfFilename, postPdfUrl, type Post } from "../lib/content";
 import PdfLink from "./PdfLink.astro";
 
 export interface Props {
@@ -32,7 +32,7 @@ const themes = { light: pierreLight, dark: pierreDark } as unknown as NonNullabl
   <blockquote><p>{text}</p></blockquote>
   <p class="or">Or in BibTeX:</p>
   <Code code={bibtex} lang="bibtex" themes={themes} />
-  {pdf && <p class="download"><PdfLink post={post} variant="button" /></p>}
+  {pdf && <p class="download"><PdfLink href={postPdfUrl(post)} filename={postPdfFilename(post)} variant="button" /></p>}
 </section>
 
 <style>

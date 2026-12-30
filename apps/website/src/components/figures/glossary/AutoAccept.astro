@@ -1,0 +1,90 @@
+---
+import Figure from "../../figure/Figure.astro";
+import AutoAcceptPanel from "./AutoAcceptPanel.astro";
+import { CUTOFFS, type Cutoff } from "./auto-accept";
+
+const START: Cutoff = 90;
+---
+
+<Figure title="Auto-accepting an LLM judge's confident verdicts">
+  <div class="aa">
+    {/* On screen, one set of bars the cutoff control redraws; on paper, every cutoff in turn (src/styles/print.css). */}
+    <div class="fig-screen-only" data-aa>
+      <div class="fig-toolbar">
+        <span class="eyebrow" id="aa-cut">Auto-accept at confidence ≥</span>
+        <div class="fig-seg" role="group" aria-labelledby="aa-cut">
+          {CUTOFFS.map((c) => <button type="button" data-cut={c} aria-pressed={c === START ? "true" : "false"}>{c}%</button>)}
+        </div>
+      </div>
+      <AutoAcceptPanel cutoff={START} live />
+    </div>
+
+    <div class="fig-print-only aa-print">
+      {CUTOFFS.map((c, i) => (
+        <div class="aa-print-cut">
+          <p class="fig-variant-label">Auto-accept at confidence ≥ {c}%</p>
+          <AutoAcceptPanel cutoff={c} axis={i === CUTOFFS.length - 1} />
+        </div>
+      ))}
+    </div>
+
+    <ul class="fig-legend aa-legend" aria-hidden="true">
+      <li><i class="aa-sw-ok"></i>Accepted, right</li>
+      <li><i class="aa-sw-bad"></i>Accepted, wrong</li>
+      <li><i class="aa-sw-exp"></i>Errors its confidence promised</li>
+      <li><i class="aa-sw-review"></i>Sent to people</li>
+    </ul>
+  </div>
+  <Fragment slot="caption">
+    Illustrative data: two judges give the same confidence scores to 1,000 verdicts, so at any cutoff they accept the same
+    ones and promise the same number of errors. The calibrated judge is right as often as it says. The overconfident judge
+    is right only about 80% of the time even at 95% confidence or higher. Pick a cutoff to compare what gets through.
+  </Fragment>
+</Figure>
+
+<script>
+  import { fmt, outcome, pct, rowTip, type JudgeId } from "./auto-accept";
+
+  // A new cutoff resizes every bar: more or fewer verdicts accepted, and the errors with them.
+  document.querySelectorAll<HTMLElement>("[data-aa]").forEach((root) => {
+    const set = (cutoff: number) => {
+      const o = outcome(cutoff);
+      root.querySelectorAll<HTMLElement>(".aa-row[data-judge]").forEach((row) => {
+        const id = row.dataset.judge as JudgeId;
+        const bar = row.querySelector<HTMLElement>(".aa-bar")!;
+        bar.style.setProperty("--acc", pct(o.accepted));
+        bar.style.setProperty("--bad", pct(o.actual[id]));
+        bar.style.setProperty("--exp", pct(o.expected));
+        row.querySelector("[data-aa-actual]")!.textContent = String(o.actual[id]);
+        const tip = rowTip(cutoff, id);
+        row.dataset.tip = tip;
+        row.setAttribute("aria-label", tip.replaceAll("\n", ", "));
+      });
+      root.querySelector("[data-aa-accepted]")!.textContent = fmt(o.accepted);
+      root.querySelector("[data-aa-expected]")!.textContent = String(o.expected);
+      root.querySelector("[data-aa-calibrated]")!.textContent = String(o.actual.calibrated);
+      root.querySelector("[data-aa-over]")!.textContent = String(o.actual.over);
+      root.querySelectorAll<HTMLButtonElement>("button[data-cut]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.cut) === cutoff)));
+    };
+    root.addEventListener("click", (e) => {
+      const b = (e.target as Element).closest<HTMLButtonElement>("button[data-cut]");
+      if (b?.dataset.cut) set(Number(b.dataset.cut));
+    });
+  });
+</script>
+
+<style>
+  .aa p { margin: 0; }
+  .aa .aa-legend { margin-top: var(--space-5); padding: 0; color: var(--soft); }
+  .aa-legend i { flex: none; display: inline-block; width: 18px; height: 12px; }
+  .aa-sw-ok { background: var(--fg); }
+  .aa-sw-bad { background: var(--accent); }
+  .aa-sw-exp { border: 1.5px dashed var(--fg); }
+  .aa-sw-review { background: repeating-linear-gradient(-45deg, var(--fig-line-strong) 0 1px, transparent 1px 4px); box-shadow: inset 0 0 0 1px var(--fig-line); }
+
+  /* Paper: each cutoff in turn, tighter than on screen. */
+  .aa-print-cut + .aa-print-cut { margin-top: 12pt; padding-top: 10pt; border-top: 0.5pt solid var(--fig-line); }
+  .aa-print :global(.aa-summary) { margin-bottom: 4pt !important; font-size: 10px; line-height: 1.45; }
+  .aa-print :global(.aa-row[data-judge]) { padding-block: 3pt; }
+  .aa-print :global(.aa-bar) { height: 16px; }
+</style>

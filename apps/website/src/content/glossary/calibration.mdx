@@ -1,0 +1,97 @@
+---
+term: Calibration
+definition: The degree to which a model's predicted probabilities match the observed frequency of correct predictions.
+aliases: [Confidence calibration]
+category: Evaluation
+updatedDate: 2026-12-30
+art: calibration
+related: [llm-as-a-judge, inter-annotator-agreement]
+posts: [decision-model-calibration, jev-llm-judge-consistency]
+sources:
+  - authors: Murphy, A. H., and Winkler, R. L.
+    year: 1977
+    title: Reliability of Subjective Probability Forecasts of Precipitation and Temperature
+    venue: Journal of the Royal Statistical Society, Series C (Applied Statistics)
+    url: https://doi.org/10.2307/2346866
+  - authors: Xiong, M., Hu, Z., Lu, X., et al.
+    year: 2024
+    title: "Can LLMs Express Their Uncertainty? An Empirical Evaluation of Confidence Elicitation in LLMs"
+    venue: ICLR 2024
+    url: https://arxiv.org/abs/2306.13063
+  - authors: Tian, K., Mitchell, E., Zhou, A., et al.
+    year: 2023
+    title: "Just Ask for Calibration: Strategies for Eliciting Calibrated Confidence Scores from Language Models Fine-Tuned with Human Feedback"
+    venue: EMNLP 2023
+    url: https://arxiv.org/abs/2305.14975
+  - authors: Murphy, A. H.
+    year: 1973
+    title: A New Vector Partition of the Probability Score
+    venue: Journal of Applied Meteorology
+    url: https://doi.org/10.1175/1520-0450(1973)012%3C0595:ANVPOT%3E2.0.CO;2
+  - authors: Guo, C., Pleiss, G., Sun, Y., and Weinberger, K. Q.
+    year: 2017
+    title: On Calibration of Modern Neural Networks
+    venue: ICML 2017
+    url: https://arxiv.org/abs/1706.04599
+  - authors: Nixon, J., Dusenberry, M., Jerfel, G., et al.
+    year: 2019
+    title: Measuring Calibration in Deep Learning
+    venue: arXiv
+    url: https://arxiv.org/abs/1904.01685
+  - authors: Brier, G. W.
+    year: 1950
+    title: Verification of Forecasts Expressed in Terms of Probability
+    venue: Monthly Weather Review
+    url: https://doi.org/10.1175/1520-0493(1950)078%3C0001:VOFEIT%3E2.0.CO;2
+  - authors: Ovadia, Y., Fertig, E., Ren, J., et al.
+    year: 2019
+    title: "Can You Trust Your Model's Uncertainty? Evaluating Predictive Uncertainty Under Dataset Shift"
+    venue: NeurIPS 2019
+    url: https://arxiv.org/abs/1906.02530
+research:
+  - authors: Kadavath, S., Conerly, T., Askell, A., et al.
+    year: 2022
+    title: Language Models (Mostly) Know What They Know
+    venue: arXiv
+    url: https://arxiv.org/abs/2207.05221
+    note: Finds that large pretrained language models are well calibrated on multiple-choice and true/false questions posed in the right format.
+---
+
+import ForecastCalibration from "../../components/figures/glossary/ForecastCalibration.astro";
+import AutoAccept from "../../components/figures/glossary/AutoAccept.astro";
+import ReliabilityDiagram from "../../components/figures/glossary/ReliabilityDiagram.astro";
+import Tex from "../../components/Tex.astro";
+
+In machine learning, **calibration** is how well a model's confidence matches how often it's actually right. Weather forecasting is the classic example: of all the days a well-calibrated forecaster gives a 70% chance of rain, it rains on about 70%. US weather forecasters' chances of rain come close to this ([Murphy and Winkler, 1977](https://doi.org/10.2307/2346866)).
+
+<ForecastCalibration />
+
+A forecaster, or a model, that's right less often than its confidence suggests is _overconfident_. One that's right more often is _underconfident_. Calibration is separate from accuracy: a model that's right 60% of the time and always says it's 60% sure is perfectly calibrated, just not very accurate.
+
+Calibration matters whenever confidence decides what happens next. A common setup is to accept an [LLM judge's](/glossary/llm-as-a-judge) verdicts automatically when it's confident and send the rest to people. If the judge is overconfident, far more errors get through than its confidence promised. Language models tend to be overconfident when asked how sure they are ([Xiong et al., 2024](https://arxiv.org/abs/2306.13063)), and in [our tests of decision models](/blog/decision-model-calibration), one model was wrong on about 17% of its answers at 95% confidence or higher on two benchmarks.
+
+<AutoAccept />
+
+**In practice:** first decide which confidence you're measuring. An LLM's can be the probability of its answer's tokens, a number it states when asked, or how often the same answer comes back across several samples, and each calibrates differently ([Xiong et al., 2024](https://arxiv.org/abs/2306.13063)). For chat models tuned with human feedback, the stated number is often better calibrated than the token probabilities ([Tian et al., 2023](https://arxiv.org/abs/2305.14975)). Then group the predictions by confidence and check how often each group was right. Plotted, that's a _reliability diagram_. A calibrated model's groups lie on the diagonal, and the average distance from it is the _expected calibration error_ (ECE).
+
+<ReliabilityDiagram />
+
+A low ECE isn't enough. The 60% model above has an ECE of 0, but its confidence is the same for every answer, so it can't pick out the answers to check. The Brier score, the mean squared difference between confidence and outcome, splits into a calibration term and a resolution term, which rewards confidence that separates right answers from wrong ones ([Murphy, 1973](https://doi.org/10.1175/1520-0450(1973)012%3C0595:ANVPOT%3E2.0.CO;2)).
+
+**Formally,** a model that makes prediction <Tex tex={String.raw`\hat{Y}`} /> with confidence <Tex tex={String.raw`\hat{P}`} /> is perfectly calibrated if it's correct with probability <Tex tex="p" /> whenever its confidence is <Tex tex="p" /> ([Guo et al., 2017](https://arxiv.org/abs/1706.04599)):
+
+<Tex block tex={String.raw`\mathbb{P}\left(\hat{Y} = Y \mid \hat{P} = p\right) = p, \quad \forall p \in [0, 1]`} />
+
+To estimate it, sort the <Tex tex="n" /> predictions into <Tex tex="M" /> bins by confidence. For each bin <Tex tex="B_m" />, compare its accuracy with its mean confidence, where <Tex tex={String.raw`\hat{p}_i`} /> is prediction <Tex tex="i" />'s confidence and <Tex tex={String.raw`\mathbf{1}(\cdot)`} /> is 1 when the prediction is correct and 0 otherwise:
+
+<Tex block tex={String.raw`\begin{gathered} \operatorname{acc}(B_m) = \frac{1}{\lvert B_m \rvert} \sum_{i \in B_m} \mathbf{1}(\hat{y}_i = y_i) \\ \operatorname{conf}(B_m) = \frac{1}{\lvert B_m \rvert} \sum_{i \in B_m} \hat{p}_i \end{gathered}`} />
+
+ECE weights each bin's gap by its share of the predictions and sums them. It's 0 for a perfectly calibrated model:
+
+<Tex block tex={String.raw`\operatorname{ECE} = \sum_{m=1}^{M} \frac{\lvert B_m \rvert}{n} \, \bigl\lvert \operatorname{acc}(B_m) - \operatorname{conf}(B_m) \bigr\rvert`} />
+
+The estimate depends on the bins. More bins give a finer but noisier estimate, and overconfident and underconfident predictions in the same bin cancel out. Bins that each hold the same number of predictions, rather than spanning the same width, rank models more consistently as the bin count changes ([Nixon et al., 2019](https://arxiv.org/abs/1904.01685)). The Brier score needs no bins ([Brier, 1950](https://doi.org/10.1175/1520-0493(1950)078%3C0001:VOFEIT%3E2.0.CO;2)):
+
+<Tex block tex={String.raw`\operatorname{BS} = \frac{1}{n} \sum_{i=1}^{n} \bigl(\hat{p}_i - \mathbf{1}(\hat{y}_i = y_i)\bigr)^2`} />
+
+Adjusting a model's scores to match its accuracy is also called calibration. Temperature scaling divides the logits <Tex tex="z" /> by one constant <Tex tex="T" /> fit on labeled held-out data, so <Tex tex={String.raw`\hat{p} = \max_k \operatorname{softmax}(z / T)_k`} />. It never changes which answer is chosen, so accuracy stays the same. Platt scaling and isotonic regression instead fit a logistic curve or a monotone step function from score to accuracy ([Guo et al., 2017](https://arxiv.org/abs/1706.04599)). A fit on one distribution needn't hold on another: as inputs drift from the held-out data, calibration error rises, and post-hoc calibration can make it worse ([Ovadia et al., 2019](https://arxiv.org/abs/1906.02530)).

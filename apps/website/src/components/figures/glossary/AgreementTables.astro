@@ -1,0 +1,167 @@
+---
+import Figure from "../../figure/Figure.astro";
+
+/**
+ * Illustrative data: two annotators label the same 100 items pass or fail, twice over. Both tables
+ * have the same 10 disagreements, so observed agreement is 90% in each; only how common "pass" is
+ * changes. Chance agreement, and with it Cohen's kappa, moves with that prevalence.
+ *
+ * cells[a][b] counts items annotator A labelled a and annotator B labelled b (0 = pass, 1 = fail).
+ */
+const LABELS = ["Pass", "Fail"] as const;
+const TABLES = [
+  { name: "Balanced labels", sub: "Half the items pass", cells: [[45, 5], [5, 45]] },
+  { name: "Skewed labels", sub: "90% of items pass", cells: [[85, 5], [5, 5]] },
+];
+
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+const two = (x: number) => x.toFixed(2);
+
+const panels = TABLES.map((t) => {
+  const n = t.cells.flat().reduce((s, c) => s + c, 0);
+  const rows = t.cells.map((r) => r[0] + r[1]);
+  const cols = [0, 1].map((j) => t.cells[0][j] + t.cells[1][j]);
+  const po = (t.cells[0][0] + t.cells[1][1]) / n;
+  const pe = (rows[0] * cols[0] + rows[1] * cols[1]) / (n * n);
+  const kappa = (po - pe) / (1 - pe);
+  const cells = t.cells.map((r, i) =>
+    r.map((count, j) => {
+      const expected = (rows[i] * cols[j]) / n;
+      const agree = i === j;
+      return {
+        count,
+        expected,
+        agree,
+        tip: `A: ${LABELS[i]}, B: ${LABELS[j]}${agree ? " (agree)" : ""}\n${count} items\nChance expects ${expected} (${rows[i]} × ${cols[j]} / ${n})`,
+      };
+    }),
+  );
+  const barTip = `${t.name}\nObserved agreement ${pct(po)}\nChance agreement ${pct(pe)}\nκ = (${two(po)} − ${two(pe)}) / (1 − ${two(pe)}) = ${two(kappa)}`;
+  return { ...t, n, rows, cols, po, pe, kappa, cells, barTip };
+});
+
+if (panels.some((p) => p.n !== 100 || p.po !== 0.9)) throw new Error("AgreementTables: each table should hold 100 items at 90% agreement");
+---
+
+<Figure title="Same agreement, different kappa">
+  <div class="iaa">
+    {panels.map((p) => (
+      <section class="iaa-panel" aria-label={`${p.name}: observed agreement ${pct(p.po)}, chance agreement ${pct(p.pe)}, kappa ${two(p.kappa)}`}>
+        <p class="iaa-name"><b>{p.name}</b><span>{p.sub}</span></p>
+
+        <div class="iaa-grid" role="table" aria-label={`${p.name}: counts of items by each annotator's label`}>
+          <div role="row" class="iaa-r">
+            <span role="columnheader" class="iaa-corner"></span>
+            {LABELS.map((l) => <span role="columnheader" class="iaa-head">B: {l}</span>)}
+            <span role="columnheader" class="iaa-head iaa-tot">Total</span>
+          </div>
+          {p.cells.map((row, i) => (
+            <div role="row" class="iaa-r">
+              <span role="rowheader" class="iaa-head iaa-rowhead">A: {LABELS[i]}</span>
+              {row.map((c) => (
+                <span
+                  role="cell"
+                  class:list={["iaa-cell fig-hover", { "iaa-agree": c.agree }]}
+                  tabindex="0"
+                  data-tip={c.tip}
+                  aria-label={c.tip.replaceAll("\n", ", ")}
+                >
+                  <b class="ch-num">{c.count}</b>
+                  <span class="ch-num">chance {c.expected}</span>
+                </span>
+              ))}
+              <span role="cell" class="iaa-tot ch-num">{p.rows[i]}</span>
+            </div>
+          ))}
+          <div role="row" class="iaa-r">
+            <span role="rowheader" class="iaa-head iaa-rowhead iaa-tot">Total</span>
+            {p.cols.map((c) => <span role="cell" class="iaa-tot ch-num">{c}</span>)}
+            <span role="cell" class="iaa-tot ch-num">{p.n}</span>
+          </div>
+        </div>
+
+        {/* 0–100% agreement: what chance alone gives (hatch), the agreement beyond it (accent), and
+            the room left to perfect (empty). Kappa is the accent's share of everything past the hatch. */}
+        <div class="iaa-bar-wrap fig-hover" tabindex="0" data-tip={p.barTip} aria-label={p.barTip.replaceAll("\n", ", ")}>
+          <p class="iaa-bar-head ch-num"><span>agreement</span><span>observed {pct(p.po)}</span></p>
+          <div class="iaa-bar" aria-hidden="true" style={`--pe: ${p.pe * 100}%; --po: ${p.po * 100}%`}>
+            <span class="iaa-chance"></span>
+            <span class="iaa-beyond"></span>
+          </div>
+          <p class="iaa-bar-foot ch-num" aria-hidden="true"><span style={`--pe: ${p.pe * 100}%`}>chance {pct(p.pe)}</span></p>
+        </div>
+
+        <p class="iaa-kappa"><span>Cohen's κ</span><b class="ch-num">{two(p.kappa)}</b></p>
+      </section>
+    ))}
+  </div>
+
+  <ul class="fig-legend iaa-legend" aria-hidden="true">
+    <li><i class="iaa-sw-agree"></i>Items both annotators labelled the same</li>
+    <li><i class="sw sw-hatch"></i>Agreement expected by chance</li>
+    <li><i class="sw sw-accent"></i>Agreement beyond chance</li>
+    <li><i class="iaa-sw-room"></i>Room left to perfect agreement</li>
+  </ul>
+
+  <Fragment slot="caption">
+    Illustrative data: annotators A and B label the same 100 items and disagree on 10, in both tables. When 90% of items
+    pass, two annotators who each say "pass" 90% of the time would agree on 82 items by chance alone, so the same
+    90% agreement is only 8 of the 18 points available above chance: κ = 0.44, against 0.80 for balanced labels. Hover over or focus a cell or bar for the
+    arithmetic.
+  </Fragment>
+</Figure>
+
+<style>
+  .iaa { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); }
+  .iaa p { margin: 0; }
+  .iaa-panel { display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
+  .iaa-name { display: grid; font-size: var(--text-small); line-height: 1.35; }
+  .iaa-name b { font-weight: 600; }
+  .iaa-name span { color: var(--soft); }
+
+  /* The 2×2 table: A's label down the side, B's across the top, with totals. */
+  .iaa-grid { display: grid; grid-template-columns: 3.5rem 1fr 1fr 3rem; font-size: 12px; }
+  .iaa-r { display: contents; }
+  .iaa-head { align-self: end; padding: 0 0 var(--space-1); color: var(--soft); font-weight: 600; text-align: center; }
+  .iaa-rowhead { align-self: center; padding: 0 var(--space-2) 0 0; text-align: right; }
+  .iaa-cell {
+    --hover-bleed: 0px;
+    display: grid;
+    justify-items: center;
+    gap: 3px;
+    margin: 0 -1px -1px 0;
+    padding: var(--space-3) var(--space-1);
+    box-shadow: inset 0 0 0 1px var(--fig-line);
+  }
+  .iaa-cell b { font-size: 18px; font-weight: 600; color: var(--fg); }
+  .iaa-cell span { font-size: 10.5px; color: var(--dim); }
+  .iaa-agree { background: var(--fig-accent-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, var(--fig-line)); }
+  .iaa-agree span { color: var(--soft); }
+  .iaa-tot { align-self: center; color: var(--dim); text-align: center; }
+  .iaa-head.iaa-tot { align-self: end; font-weight: 400; }
+  .iaa-rowhead.iaa-tot { align-self: center; text-align: right; }
+  div.iaa-r:last-child > span { padding-top: var(--space-2); }
+
+  /* Agreement on a 0–100% scale. */
+  .iaa-bar-wrap { display: grid; gap: var(--space-1); padding-block: var(--space-1); }
+  .iaa-bar-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--soft); }
+  .iaa-bar-head span:first-child { color: var(--dim); }
+  .iaa-bar { position: relative; height: 18px; box-shadow: inset 0 0 0 1px var(--fig-line-strong); }
+  .iaa-chance { position: absolute; inset-block: 0; left: 0; width: var(--pe); background: repeating-linear-gradient(-45deg, var(--fig-line-strong) 0 1px, transparent 1px 4px); box-shadow: inset 0 0 0 1px var(--fig-line-strong); }
+  .iaa-beyond { position: absolute; inset-block: 0; left: var(--pe); width: calc(var(--po) - var(--pe)); background: var(--accent); }
+  .iaa-bar-foot { position: relative; height: 1rem; font-size: 11px; color: var(--soft); }
+  .iaa-bar-foot span { position: absolute; left: var(--pe); transform: translateX(-100%); padding-right: 2px; white-space: nowrap; }
+
+  .iaa-kappa { display: flex; align-items: baseline; justify-content: space-between; padding-top: var(--space-2); border-top: 1px solid var(--fig-line); font-size: var(--text-small); color: var(--soft); }
+  .iaa-kappa b { font-size: 20px; font-weight: 600; color: var(--fg); }
+
+  .iaa-legend { margin-top: var(--space-5); }
+  .iaa-legend i { flex: none; display: inline-block; width: 18px; height: 12px; }
+  .iaa-sw-agree { background: var(--fig-accent-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, var(--fig-line)); }
+  .iaa-sw-room { box-shadow: inset 0 0 0 1px var(--fig-line-strong); }
+
+  /* Phones: one table above the other. */
+  @media (max-width: 560px) {
+    .iaa { grid-template-columns: minmax(0, 1fr); gap: var(--space-7); }
+  }
+</style>

@@ -1,0 +1,136 @@
+---
+import Figure from "../../figure/Figure.astro";
+
+/**
+ * Illustrative data: one task ("email the customer of every late order", three late orders) done
+ * with direct tool calls and with code mode. Each row is one model request, and its bar is what the
+ * model reads on that request. The tool definitions cost the same in both, so the difference is
+ * only in where the tool results go: into the context, or into the sandbox.
+ */
+const DEFS = 2_500;
+const PROMPT = 300;
+type Step = { does: string; tokens: number };
+/** What each tool call adds to the context once its result comes back (the call plus its result). */
+const DIRECT: Step[] = [
+  { does: "listOrders", tokens: 3_000 },
+  { does: "getCustomer", tokens: 800 },
+  { does: "sendEmail", tokens: 100 },
+  { does: "getCustomer", tokens: 800 },
+  { does: "sendEmail", tokens: 100 },
+  { does: "getCustomer", tokens: 800 },
+  { does: "sendEmail", tokens: 100 },
+];
+/** In code mode the model writes one program; only the program and its one printed line come back. */
+const CODE: Step[] = [{ does: "writes program", tokens: 300 }];
+
+const SCALE = 10_000;
+const num = (n: number) => n.toLocaleString("en-US");
+const pct = (n: number) => `${(100 * n) / SCALE}%`;
+
+function rows(steps: Step[], mode: string) {
+  let earlier = 0;
+  const out = [...steps.map((s) => s.does), "answers"].map((does, i) => {
+    const total = DEFS + PROMPT + earlier;
+    const tip = [
+      `${mode}, request ${i + 1}: the model ${does === "answers" ? "answers" : does === "writes program" ? "writes a program, which runs in the sandbox" : `calls ${does}`}`,
+      `Tool definitions ${num(DEFS)}`,
+      `Prompt ${num(PROMPT)}`,
+      `Earlier calls and results ${num(earlier)}`,
+      `Reads ${num(total)} tokens`,
+    ].join("\n");
+    const row = { n: i + 1, does, earlier, total, tip };
+    if (i < steps.length) earlier += steps[i].tokens;
+    return row;
+  });
+  return { rows: out, sum: out.reduce((a, r) => a + r.total, 0) };
+}
+
+const groups = [
+  { name: "Direct tool calls", seg: "dots", ...rows(DIRECT, "Direct tool calls") },
+  { name: "Code mode", seg: "accent", ...rows(CODE, "Code mode") },
+];
+const [direct, code] = groups;
+if (direct.rows.length !== 8 || code.rows.length !== 2) throw new Error("CodeModeContext: expected 8 and 2 requests");
+const ticks = [0, 5_000, 10_000];
+---
+
+<Figure title="What the model reads, request by request">
+  <div class="cmc">
+    {groups.map((g) => (
+      <section class="cmc-group" aria-label={`${g.name}: ${g.rows.length} model requests, ${num(g.sum)} input tokens in all`}>
+        <p class="cmc-head"><b>{g.name}</b><span class="ch-num">{g.rows.length} requests · {num(g.sum)} tokens read</span></p>
+        {g.rows.map((r) => (
+          <div class="cmc-row fig-hover" tabindex="0" data-tip={r.tip} aria-label={r.tip.replaceAll("\n", ", ")}>
+            <p class="cmc-name"><span class="ch-num">{r.n}</span>{r.does}</p>
+            <div class="cmc-bar" aria-hidden="true">
+              <span class="cmc-defs" style={`width: ${pct(DEFS)}`}></span>
+              <span class="cmc-prompt" style={`width: ${pct(PROMPT)}`}></span>
+              {r.earlier > 0 && <span class:list={["cmc-earlier", `cmc-${g.seg}`]} style={`width: ${pct(r.earlier)}`}></span>}
+            </div>
+            <p class="cmc-num ch-num" aria-hidden="true">{num(r.total)}</p>
+          </div>
+        ))}
+      </section>
+    ))}
+    <p class="cmc-row cmc-axis" aria-hidden="true">
+      <span></span>
+      <span class="cmc-ticks">{ticks.map((t) => <span class="ch-num" style={`left: ${pct(t)}`}>{num(t)}</span>)}</span>
+      <span></span>
+    </p>
+
+    <ul class="fig-legend" aria-hidden="true">
+      <li><i class="sw sw-hatch"></i>Tool definitions</li>
+      <li><i class="sw sw-ink"></i>Prompt</li>
+      <li><i class="sw sw-dots"></i>Tool calls and results</li>
+      <li><i class="sw cmc-sw-accent"></i>Program and its printed output</li>
+    </ul>
+  </div>
+  <Fragment slot="caption">
+    Illustrative token counts for one task: email the customer of each of three late orders. Each row is one request to
+    the model, named for what the model does in it, and its bar is what the model reads. With direct tool calls, every
+    result joins the context and is read again on each later request. In code mode the results stay in the
+    sandbox, and the model reads its program and one printed line. Hover or focus a row for its breakdown.
+  </Fragment>
+</Figure>
+
+<style>
+  .cmc { --cols: 8.5rem minmax(0, 1fr) 3.5rem; container-type: inline-size; }
+  .cmc p { margin: 0; }
+
+  .cmc-group + .cmc-group { margin-top: var(--space-5); }
+  .cmc-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-4); margin-bottom: var(--space-2) !important; padding-bottom: var(--space-2); border-bottom: 1px solid var(--fig-line); font-size: var(--text-small); }
+  .cmc-head b { font-weight: 600; }
+  .cmc-head .ch-num { color: var(--soft); }
+
+  .cmc-row { display: grid; grid-template-columns: var(--cols); align-items: center; gap: var(--space-4); }
+  .cmc-row:not(.cmc-axis) { padding-block: 3px; }
+  .cmc-name { display: flex; align-items: baseline; gap: var(--space-2); min-width: 0; font: 400 12px / 1.3 var(--font-mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cmc-name .ch-num { width: 1.1em; color: var(--dim); }
+  .cmc-num { text-align: right; color: var(--soft); }
+
+  /* One bar per request on a shared scale: what the model reads, left to right in context order. */
+  .cmc-bar { display: flex; height: 16px; }
+  .cmc-bar > span { flex: none; height: 100%; }
+  .cmc-bar > span + span { box-shadow: inset 2px 0 0 var(--fig-ground); }
+  .cmc-defs { background: repeating-linear-gradient(-45deg, var(--fig-line-strong) 0 1px, transparent 1px 4px); outline: 1px solid var(--fig-line); outline-offset: -1px; }
+  .cmc-prompt { background: var(--fg); }
+  .cmc-dots { background: radial-gradient(circle, var(--fig-texture) 0.9px, transparent 1.2px) 0 0 / 3px 3px; outline: 1px solid var(--fig-line); outline-offset: -1px; }
+  .cmc-accent { background: var(--accent); }
+  .cmc-sw-accent { background: var(--accent); }
+
+  .cmc-axis { margin-top: var(--space-2); }
+  .cmc-ticks { position: relative; height: 1rem; }
+  .cmc-ticks span { position: absolute; transform: translateX(-50%); font-size: 11px; color: var(--dim); }
+  .cmc-ticks span:first-child { transform: none; }
+  .cmc-ticks span:last-child { transform: translateX(-100%); }
+
+  /* On phones the label and count share a line, and the bar gets the full width under them. */
+  @container (max-width: 480px) {
+    .cmc-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name num" "bar bar"; row-gap: 2px; }
+    .cmc-axis { grid-template-areas: "bar bar"; }
+    .cmc-axis > span:not(.cmc-ticks) { display: none; }
+    .cmc-name { grid-area: name; }
+    .cmc-num { grid-area: num; }
+    .cmc-bar, .cmc-ticks { grid-area: bar; }
+  }
+</style>

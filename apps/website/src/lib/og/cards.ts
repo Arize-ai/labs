@@ -6,20 +6,25 @@
  *   image, or (video posts) the video's poster. A post's `ogImage` replaces
  *   the generated card.
  * - Team members: name and role, with their headshot.
+ * - Glossary terms: the term and its category.
  * - Pages listed in PAGES: their title and intro.
  * - Everything else (tag pages, 404): the site card.
  */
 import { getEntries, getEntry } from "astro:content";
 import { stripBase, withBase } from "../url";
-import { getPosts, getTeam, postArtSeed, readingMinutes, type Member, type Post } from "../content";
+import { getPosts, getTeam, getTerms, postArtSeed, readingMinutes, type Member, type Post, type Term } from "../content";
 import { site } from "../../site.config";
 import { OG_HEIGHT, OG_WIDTH, cardFormat, type Card } from "./render";
 
 const date = (d: Date) => d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
 
+/** The glossary's intro, on its page and its card. */
+export const GLOSSARY_INTRO = "Terms from AI engineering and evaluation, explained in plain language with the research behind them.";
+
 /** Interior pages with a card of their own, keyed by path. Keep the copy in step with the page's title block. */
 const PAGES: Record<string, () => Promise<Omit<Card, "panel" | "alt"> & { art?: Card["panel"] }>> = {
   blog: async () => ({ eyebrow: ["Blog"], title: "Blog", subtitle: "News, writing and resources about the open-source projects." }),
+  glossary: async () => ({ eyebrow: ["Glossary"], title: "Glossary", subtitle: GLOSSARY_INTRO }),
   team: async () => ({ eyebrow: ["Team"], title: "Team", subtitle: "The engineers, researchers and designers behind Arize Labs." }),
   mission: async () => {
     const page = await getEntry("pages", "mission");
@@ -71,6 +76,11 @@ export function memberSocialImage(member: Member): SocialImage {
   return generated(`team/${member.id}`, memberPanel(member), `${name}, ${role} at ${site.name}`);
 }
 
+/** The social image for a glossary term's page. */
+export function termSocialImage(term: Term): SocialImage {
+  return generated(`glossary/${term.id}`, termPanel(term), `${term.data.term} · ${site.name} glossary`);
+}
+
 function generated(key: string, panel: Card["panel"], alt: string): SocialImage {
   const format = cardFormat({ panel });
   return { url: withBase(`/og/${cardFile(key, format)}`), width: OG_WIDTH, height: OG_HEIGHT, type: MIME[format], alt };
@@ -84,6 +94,10 @@ function postPanel(post: Post): Card["panel"] {
 function memberPanel(member: Member): Card["panel"] {
   const { avatar } = member.data;
   return avatar ? { image: avatar, grayscale: true } : { art: "mark", seed: member.id };
+}
+
+function termPanel(term: Term): Card["panel"] {
+  return { art: term.data.art, seed: term.id };
 }
 
 function postAlt(post: Post) {
@@ -130,6 +144,13 @@ export async function getCards(): Promise<{ file: string; card: Card }[]> {
     cards.push({
       key: `team/${member.id}`,
       card: { eyebrow: ["Team"], title: name, subtitle: role, panel: memberPanel(member), alt: `${name}, ${role} at ${site.name}` },
+    });
+  }
+  for (const term of await getTerms()) {
+    const { term: title, category } = term.data;
+    cards.push({
+      key: `glossary/${term.id}`,
+      card: { eyebrow: ["Glossary", category], title, panel: termPanel(term), alt: `${title} · ${site.name} glossary` },
     });
   }
   return cards.map(({ key, card }) => ({ file: cardFile(key, cardFormat(card)), card }));

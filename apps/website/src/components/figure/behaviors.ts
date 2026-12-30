@@ -5,7 +5,9 @@
  *   on hover and on keyboard focus. The first line is the heading.
  * - Variants. A [data-variants] container holds [data-variant="id"] panels;
  *   a control inside the same figure ([data-variant-control], buttons with
- *   data-v or a <select>) picks which one shows.
+ *   data-v or a <select>) picks which one shows. Each panel is labelled
+ *   with its option (data-variant-label, "Provider: Anthropic"), as print
+ *   shows them all, one after another (src/styles/print.css).
  * - Entrances. [data-grow] elements (chart marks) start collapsed and grow
  *   when they scroll into view, and again when their variant is picked.
  *   Without JavaScript or with reduced motion they are simply drawn.
@@ -90,6 +92,22 @@ function wireVariants(fig: HTMLElement) {
   const sets = fig.querySelectorAll<HTMLElement>("[data-variants]");
   const controls = fig.querySelectorAll<HTMLElement>("[data-variant-control]");
   if (!sets.length || !controls.length) return;
+  // Each option's name, for the label paper prints over its panel.
+  const names = new Map<string, string>();
+  controls.forEach((c) => {
+    const label = c.querySelector(".eyebrow")?.textContent?.trim();
+    c.querySelectorAll<HTMLElement>("button[data-v], option").forEach((o) => {
+      const v = o instanceof HTMLOptionElement ? o.value : o.dataset.v!;
+      const text = (o.textContent ?? "").replace(/\s+/g, " ").trim();
+      names.set(v, label ? `${label}: ${text}` : text);
+    });
+  });
+  sets.forEach((set) =>
+    set.querySelectorAll<HTMLElement>(":scope > [data-variant]").forEach((panel) => {
+      const name = names.get(panel.dataset.variant ?? "");
+      if (name) panel.dataset.variantLabel = name;
+    }),
+  );
   const pick = (v: string) => {
     sets.forEach((set) =>
       set.querySelectorAll<HTMLElement>(":scope > [data-variant]").forEach((panel) => {

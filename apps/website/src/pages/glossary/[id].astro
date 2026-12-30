@@ -1,0 +1,157 @@
+---
+import type { GetStaticPaths } from "astro";
+import { render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import FormattedDate from "../../components/FormattedDate.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import PdfLink from "../../components/PdfLink.astro";
+import WorkList from "../../components/WorkList.astro";
+import { getRelatedTerms, getTermPosts, getTerms, postUrl, termPdfFilename, termPdfUrl, termUrl, type Term } from "../../lib/content";
+import { printCss } from "../../lib/print";
+import { termSocialImage } from "../../lib/og/cards";
+import { withBase } from "../../lib/url";
+import { site } from "../../site.config";
+
+export const getStaticPaths = (async () => {
+  const terms = await getTerms();
+  return terms.map((term, i) => ({
+    params: { id: term.id },
+    props: { term, previous: terms[i - 1], next: terms[i + 1] },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  term: Term;
+  previous?: Term;
+  next?: Term;
+}
+const { term, previous, next } = Astro.props;
+const { term: name, definition, aliases, category, updatedDate, sources, research } = term.data;
+const { Content } = await render(term);
+const [related, posts] = await Promise.all([getRelatedTerms(term), getTermPosts(term)]);
+
+const abs = (url: string) => new URL(url, Astro.site).href;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "DefinedTerm",
+  name,
+  description: definition,
+  url: abs(termUrl(term)),
+  ...(aliases.length ? { alternateName: aliases } : {}),
+  inDefinedTermSet: { "@type": "DefinedTermSet", name: "Arize Labs glossary", url: abs(withBase("/glossary")) },
+};
+
+// Each entry has a PDF, like a post. Google Scholar's tags describe it, and
+// citation_pdf_url tells src/integrations/post-pdf.mjs to print the page.
+const url = abs(termUrl(term));
+const pdf = abs(termPdfUrl(term));
+const ymd = (d: Date) => d.toISOString().slice(0, 10).replaceAll("-", "/");
+const scholar: [string, string][] = [
+  ["citation_title", name],
+  ["citation_publication_date", ymd(updatedDate)],
+  ["citation_online_date", ymd(updatedDate)],
+  ["citation_journal_title", site.name],
+  ["citation_publisher", site.parent.name],
+  ["citation_abstract", definition],
+  ["citation_language", site.locale],
+  ["citation_abstract_html_url", url],
+  ["citation_keywords", [category, ...aliases].join("; ")],
+  ["citation_pdf_url", pdf],
+];
+---
+
+<BaseLayout title={name} description={definition} image={termSocialImage(term)} jsonLd={jsonLd} markdown>
+  <Fragment slot="head">
+    {scholar.map(([name, content]) => <meta name={name} content={content} />)}
+    <link rel="alternate" type="application/pdf" href={pdf} title="PDF" />
+    <style is:inline set:html={printCss({ title: name, headings: [] })} />
+  </Fragment>
+
+  <article class="glossary-term" data-markdown>
+    <!-- The title block on paper (src/styles/print.css), as PaperFront sets a post's. -->
+    <header class="paper-front" data-markdown-ignore>
+      <p class="paper-masthead">
+        <span>{site.name} · Glossary</span>
+        <a href={url}>{url.replace(/^https?:\/\//, "")}</a>
+      </p>
+      <p class="paper-title" role="heading" aria-level="1">{name}</p>
+      <p class="paper-dates">{category} · Updated <FormattedDate date={updatedDate} /></p>
+      <section class="paper-abstract" aria-label="Definition">
+        <p class="paper-abstract-title">Definition</p>
+        <p>{definition}</p>
+      </section>
+    </header>
+
+    <PageHeader heading={name} intro={definition} width="prose">
+      <Fragment slot="meta">
+        <a href={withBase("/glossary")} data-markdown-ignore>← Glossary</a>
+        <span>{category}</span>
+        <span>Updated <FormattedDate date={updatedDate} /></span>
+        <span class="actions"><PdfLink href={termPdfUrl(term)} filename={termPdfFilename(term)} what="entry" /></span>
+      </Fragment>
+    </PageHeader>
+
+    <div class="prose reading-column">
+      {aliases.length > 0 && <p class="aliases">Also called: {aliases.join(", ")}.</p>}
+      <Content />
+
+      {related.length + posts.length > 0 && (
+        <section aria-labelledby="see-also">
+          <h2 id="see-also">See also</h2>
+          {related.length > 0 && (
+            <div class="links">
+              <p class="eyebrow">Terms</p>
+              <ul>{related.map((t) => <li><a href={termUrl(t)}>{t.data.term}</a></li>)}</ul>
+            </div>
+          )}
+          {posts.length > 0 && (
+            <div class="links">
+              <p class="eyebrow">Blog</p>
+              <ul>{posts.map((post) => <li><a href={postUrl(post)}>{post.data.title}</a></li>)}</ul>
+            </div>
+          )}
+        </section>
+      )}
+      {research.length > 0 && (
+        <section aria-labelledby="related-research">
+          <h2 id="related-research">Related research</h2>
+          <WorkList works={research} />
+        </section>
+      )}
+      <section aria-labelledby="references">
+        <h2 id="references">References</h2>
+        <WorkList works={sources} />
+      </section>
+    </div>
+  </article>
+
+  <nav class="reading-column neighbors" aria-label="Neighboring terms">
+    {previous && <a href={termUrl(previous)} rel="prev"><span class="eyebrow">← Previous</span>{previous.data.term}</a>}
+    {next && <a class="next" href={termUrl(next)} rel="next"><span class="eyebrow">Next →</span>{next.data.term}</a>}
+  </nav>
+</BaseLayout>
+
+<style>
+  .aliases { color: var(--soft); }
+  /* The PDF chip at the right end of the meta line, as on a post. */
+  .actions { display: inline-flex; margin-left: auto; }
+  section > :global(* + *) { margin-top: var(--space-4); }
+  section { margin-top: var(--space-7); }
+  section > h2 { margin-top: 0; font-size: var(--text-h3); }
+
+  /* "See also": a mono label beside each group of links. */
+  .links { display: grid; grid-template-columns: var(--space-8) minmax(0, 1fr); align-items: baseline; font-size: var(--text-body); line-height: 1.5; }
+  .links ul { display: grid; gap: var(--space-2); padding: 0; list-style: none; }
+
+  .neighbors {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-5);
+    margin-top: var(--space-8);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--rule);
+  }
+  .neighbors a { display: grid; gap: var(--space-2); font: 600 var(--text-h4) / 1.3 var(--font-sans); text-decoration: none; }
+  .neighbors a:hover { color: var(--accent); }
+  .next { margin-left: auto; text-align: right; }
+</style>

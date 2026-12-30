@@ -1,0 +1,99 @@
+---
+/**
+ * What both judges let through at one cutoff, for AutoAccept: the live one,
+ * which its script redraws for each cutoff, or, on paper, one per cutoff.
+ */
+import { JUDGES, TOTAL, fmt, outcome, pct, rowTip, type Cutoff, type JudgeId } from "./auto-accept";
+
+export interface Props {
+  cutoff: Cutoff;
+  /** The interactive one: hover targets, and the summary read out as it changes. */
+  live?: boolean;
+  /** The axis under the bars. */
+  axis?: boolean;
+}
+const { cutoff, live = false, axis = true } = Astro.props;
+const o = outcome(cutoff);
+const ids = Object.keys(JUDGES) as JudgeId[];
+const ticks = [0, 250, 500, 750, 1000];
+---
+
+<div class="aa-panel">
+  <p class="aa-summary" aria-live={live ? "polite" : undefined}>
+    Both judges auto-accept <b data-aa-accepted>{fmt(o.accepted)}</b> of {fmt(TOTAL)} verdicts, and their confidence promises
+    about <b data-aa-expected>{o.expected}</b> errors among them. The calibrated judge lets <b data-aa-calibrated>{o.actual.calibrated}</b> through;
+    the overconfident one lets <b class="aa-hot" data-aa-over>{o.actual.over}</b> through.
+  </p>
+
+  {/* Each bar is all 1,000 verdicts: accepted and right, accepted and wrong (the errors that get
+      through), and sent to people. The dashed box, at the end of the accepted part, is how many
+      errors the judge's confidence promised. */}
+  <div class="aa-rows">
+    {ids.map((id) => (
+      <div
+        class:list={["aa-row", { "fig-hover": live }]}
+        data-judge={id}
+        tabindex={live ? "0" : undefined}
+        data-tip={live ? rowTip(cutoff, id) : undefined}
+        aria-label={live ? rowTip(cutoff, id).replaceAll("\n", ", ") : undefined}
+      >
+        <p class="aa-name">{JUDGES[id].label}</p>
+        <div class="aa-bar" aria-hidden="true" style={`--acc: ${pct(o.accepted)}; --bad: ${pct(o.actual[id])}; --exp: ${pct(o.expected)}`}>
+          <span class="aa-ok"></span>
+          <span class="aa-bad"></span>
+          <span class="aa-review"></span>
+          <span class="aa-exp"></span>
+        </div>
+        <p class="aa-num ch-num" aria-hidden="true"><b data-aa-actual>{o.actual[id]}</b> errors</p>
+      </div>
+    ))}
+    {axis && (
+      <p class="aa-row aa-axis" aria-hidden="true">
+        <span></span>
+        <span class="aa-ticks">{ticks.map((t) => <span class="ch-num" style={`left: ${pct(t)}`}>{fmt(t)}</span>)}</span>
+        <span></span>
+      </p>
+    )}
+  </div>
+</div>
+
+<style>
+  .aa-panel { --cols: 9.5rem minmax(0, 1fr) 6.5rem; --ease: cubic-bezier(0.3, 0.7, 0.2, 1); container-type: inline-size; }
+  .aa-panel p { margin: 0; }
+  .aa-summary { max-width: 40rem; margin-bottom: var(--space-5) !important; font-size: var(--text-small); line-height: 1.55; color: var(--soft); }
+  .aa-summary b { font-variant-numeric: tabular-nums; color: var(--fg); }
+  .aa-summary .aa-hot { color: var(--accent); }
+
+  .aa-rows { display: grid; gap: var(--space-1); }
+  .aa-row { display: grid; grid-template-columns: var(--cols); align-items: center; gap: var(--space-4); }
+  .aa-row[data-judge] { padding-block: var(--space-3); }
+  .aa-name { font-size: var(--text-small); font-weight: 600; }
+  .aa-num { text-align: right; white-space: nowrap; font-size: 12px; color: var(--soft); }
+  .aa-num b { font-size: 15px; font-weight: 700; color: var(--fg); }
+  .aa-row[data-judge="over"] .aa-num b { color: var(--accent); }
+
+  /* The bar: every segment is placed from the accepted share, so a new cutoff slides them together. */
+  .aa-bar { position: relative; height: 26px; }
+  .aa-bar > span { position: absolute; top: 0; bottom: 0; transition: left 450ms var(--ease), width 450ms var(--ease); }
+  .aa-ok { left: 0; width: calc(var(--acc) - var(--bad)); background: var(--fg); }
+  .aa-bad { left: calc(var(--acc) - var(--bad)); width: var(--bad); background: var(--accent); box-shadow: inset 2px 0 0 var(--fig-ground); }
+  .aa-review { left: var(--acc); right: 0; width: calc(100% - var(--acc)); background: repeating-linear-gradient(-45deg, var(--fig-line-strong) 0 1px, transparent 1px 5px); box-shadow: inset 2px 0 0 var(--fig-ground), inset 0 0 0 1px var(--fig-line); }
+  .aa-exp { left: calc(var(--acc) - var(--exp)); width: var(--exp); top: -4px !important; bottom: -4px !important; border: 1.5px dashed var(--fg); }
+
+  .aa-ticks { position: relative; height: 1rem; }
+  .aa-ticks span { position: absolute; transform: translateX(-50%); font-size: 11px; color: var(--dim); }
+  .aa-ticks span:first-child { transform: none; }
+  .aa-ticks span:last-child { transform: translateX(-100%); }
+
+  @container (max-width: 480px) {
+    .aa-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name num" "bar bar"; row-gap: var(--space-2); }
+    .aa-axis { grid-template-areas: "bar bar"; }
+    .aa-axis > span:not(.aa-ticks) { display: none; }
+    .aa-name { grid-area: name; }
+    .aa-num { grid-area: num; }
+    .aa-bar, .aa-ticks { grid-area: bar; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .aa-bar > span { transition: none; }
+  }
+</style>

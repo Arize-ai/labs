@@ -1,12 +1,13 @@
 // @ts-check
 /**
- * A PDF of every post, for reading offline and citing: the post's page
- * printed by Chrome with the print stylesheet (src/styles/print.css), which
- * sets it like a preprint. It is served at the post's URL plus `.pdf`
- * (`/blog/a-post` → `/blog/a-post.pdf`) and linked from the post (PdfLink).
+ * A PDF of every post and glossary entry, for reading offline and citing:
+ * the page printed by Chrome with the print stylesheet (src/styles/print.css),
+ * which sets it like a preprint. It is served at the page's URL plus `.pdf`
+ * (`/blog/a-post` → `/blog/a-post.pdf`) and linked from the page (PdfLink).
  *
  * - A page gets a PDF when its <head> names one in `citation_pdf_url`
- *   (PostLayout writes it, with Google Scholar's other `citation_*` tags).
+ *   (PostLayout and the glossary's term page write it, with Google
+ *   Scholar's other `citation_*` tags).
  *   The PDF's title, authors, abstract and keywords come from those tags.
  * - It's printed on US Letter with the page's own @page margins, with
  *   backgrounds (figures draw with them), as a tagged PDF with bookmarks
@@ -399,7 +400,7 @@ export default function postPdf() {
           await server.close();
           await browser.close();
         }
-        logger.info(`Printed ${jobs.length} post PDFs in ${((Date.now() - started) / 1000).toFixed(1)}s`);
+        logger.info(`Printed ${jobs.length} PDFs in ${((Date.now() - started) / 1000).toFixed(1)}s`);
       },
     },
   };
