@@ -77,11 +77,19 @@ its **Checks** tab. A failed build or deploy posts no comment.
   match a team member's filename without the extension. A post written as a
   paper can also set `abstract`, the abstract its PDF opens with.
 
+- To add a glossary term, create `src/content/glossary/TERM.md` (or `.mdx`
+  for figures). The filename is its URL, `/glossary/TERM`. Set `term`, `definition`, `category`,
+  `updatedDate` and `sources`, then write the explanation in the body. Link
+  each source where the text relies on it, and put further reading in
+  `research` with a `note`. `related` and `posts` take filenames without the
+  extension; the build fails if one doesn't exist.
+
 Every post but a video post gets a PDF at `/blog/SLUG.pdf`, printed by
 Google Chrome at the end of `build` (see "Print and PDF" in the design
 guide). Without Chrome, run `pnpm exec playwright-core install chromium`, or
 set `PDF_BROWSER` to a Chrome or Chromium binary. Set `SITE_PDF=false` to
 build without PDFs. Under `dev`, `/blog/SLUG.pdf` prints the post on request.
+Glossary terms get one too, at `/glossary/TERM.pdf`.
 
 A post without a `cover` image gets generated cover art. Set `art` to pick
 a style or a drawing from [`src/components/art/drawings`](src/components/art/drawings/README.md),

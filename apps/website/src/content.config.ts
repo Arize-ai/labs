@@ -5,6 +5,8 @@ import { ART_NAMES } from "./components/art/cover-art";
 import { careers } from "./careers.config";
 import { greenhouseLoader, jobSchema } from "./lib/greenhouse";
 
+const GLOSSARY_CATEGORIES = ["Agents", "Annotation", "Evaluation", "Inference", "Observability"] as const;
+
 const team = defineCollection({
   loader: glob({ pattern: "**/*.{md,yaml}", base: "./src/content/team" }),
   schema: ({ image }) =>
@@ -111,4 +113,41 @@ const jobs = defineCollection({
   schema: jobSchema,
 });
 
-export const collections = { team, posts, pages, jobs };
+/** A work an entry cites or recommends. Leave out `year` for documentation that is kept up to date. */
+const work = z.object({
+  /** As the reference lists them: "Guo, C., Pleiss, G., et al." */
+  authors: z.string(),
+  year: z.number().int().optional(),
+  title: z.string(),
+  /** Where it was published: a conference, a journal, a blog. */
+  venue: z.string(),
+  url: z.url(),
+});
+
+/** Glossary terms, one file each. The filename is the term's URL: /glossary/<filename>. */
+const glossary = defineCollection({
+  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/glossary" }),
+  schema: z.object({
+    term: z.string(),
+    /** One plain sentence: the entry on the index, and the standfirst on the term's page. */
+    definition: z.string(),
+    /** Other names for the same thing. */
+    aliases: z.array(z.string()).default([]),
+    category: z.enum(GLOSSARY_CATEGORIES),
+    /** When the entry was last checked against its sources. */
+    updatedDate: z.coerce.date(),
+    /** The drawing on the term's social card, by name, as for a post. Picked from the filename if omitted. */
+    art: z
+      .string()
+      .refine((name) => ART_NAMES.includes(name), { message: `\`art\` must be one of: ${ART_NAMES.join(", ")}` })
+      .optional(),
+    related: z.array(reference("glossary")).default([]),
+    posts: z.array(reference("posts")).default([]),
+    /** Works the entry cites. Link each one where the text relies on it. */
+    sources: z.array(work).min(1),
+    /** Further reading the entry doesn't cite, with a line on what each work adds. */
+    research: z.array(work.extend({ note: z.string() })).default([]),
+  }),
+});
+
+export const collections = { team, posts, pages, jobs, glossary };

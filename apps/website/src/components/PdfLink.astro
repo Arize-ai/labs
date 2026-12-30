@@ -1,28 +1,31 @@
 ---
 /**
- * Download a post as a PDF: the post typeset like a paper by the print
- * stylesheet (src/styles/print.css) and printed at build time by
- * src/integrations/post-pdf.mjs. A plain link, so it works without
- * JavaScript; `download` saves it under a readable name.
+ * Download a page as a PDF (a post, or a glossary entry): the page typeset
+ * like a paper by the print stylesheet (src/styles/print.css) and printed at
+ * build time by src/integrations/post-pdf.mjs. A plain link, so it works
+ * without JavaScript; `download` saves it under a readable name.
  *
  *   compact  the meta line's square-edged chip, sized like the share buttons
  *   button   a labelled button, as under "Cite this post"
  */
-import { postPdfFilename, postPdfUrl, type Post } from "../lib/content";
-
 export interface Props {
-  post: Post;
+  /** The PDF's URL: postPdfUrl or termPdfUrl. */
+  href: string;
+  /** The name it's saved as: postPdfFilename or termPdfFilename. */
+  filename: string;
+  /** What it is, for the tooltip: "post" or "entry". */
+  what?: string;
   variant?: "compact" | "button";
 }
-const { post, variant = "compact" } = Astro.props;
+const { href, filename, what = "post", variant = "compact" } = Astro.props;
 ---
 
 <a
   class:list={["pdf-link", variant === "button" ? "button" : "chip"]}
-  href={postPdfUrl(post)}
-  download={postPdfFilename(post)}
+  href={href}
+  download={filename}
   type="application/pdf"
-  title="Download this post as a PDF"
+  title={`Download this ${what} as a PDF`}
   aria-label={variant === "compact" ? "Download PDF" : undefined}
   data-markdown-ignore
 >

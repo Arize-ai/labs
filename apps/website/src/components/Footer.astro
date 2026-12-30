@@ -25,6 +25,7 @@ legal.push({ label: "Privacy", href: "https://arize.com/privacy-policy/" });
     </a>
     <ul class="links">
       {site.nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+      <li><a href={withBase("/glossary")}>Glossary</a></li>
       <li><a href={withBase("/brand")}>Brand</a></li>
       <li><a href={withBase("/credits")}>Credits</a></li>
       <li><a href={withBase("/rss.xml")}>RSS</a></li>

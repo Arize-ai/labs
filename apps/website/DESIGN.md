@@ -25,8 +25,8 @@ Every page is one of three types. Pick the type first; it decides the layout.
 | Type | Width | Layout | Pages |
 |---|---|---|---|
 | Landing | Full bleed and content column | `BaseLayout` + `sections/*` | `/` |
-| Index | Content column, 1084px | `PageLayout` | blog, tags, team, brand, 404 |
-| Reading | Reading column, 720px, centred | `PostLayout`, or `PageLayout width="prose"` | posts, mission, credits |
+| Index | Content column, 1084px | `PageLayout` | blog, tags, team, glossary, brand, 404 |
+| Reading | Reading column, 720px, centred | `PostLayout`, or `PageLayout width="prose"` | posts, glossary terms, mission, credits |
 
 A **reading page** is mostly running text. It looks like a blog post: the
 title block and the body share one centred 720px column, both left-aligned.
@@ -155,6 +155,33 @@ The post's `<head>` also carries Google Scholar's `citation_*` tags (title,
 authors as "Family, Given", dates, abstract, keywords and the PDF), which
 Zotero and other reference managers read when a reader saves the page.
 
+## Glossary
+
+`/glossary` lists every term from A to Z: the term, its definition and its
+category in one ruled row, under a bar of letters that stays below the site
+header (on phones it's two rows and scrolls away).
+
+Each term's page is a reading page. The definition is the intro, and the meta
+line links back to the glossary and gives the category and the date the entry
+was last checked, with the `PDF` button at its right end. After the body
+come "See also" (related terms and posts), related research and references,
+all from the frontmatter. Like a post, each term has a Markdown copy at its
+URL plus `.md`, in `llms.txt` and `llms-full.txt`, and a PDF (see "Print and
+PDF").
+
+Explain the term in full, for an engineer new to it, in about 350 to 550
+words with no headings: a plain-language opening, how it works, why it
+matters (with numbers from the sources), then "**In practice:**" on what to
+do, and any formal definition last ("**Formally,**"). Bold lead-ins stand in
+for headings. Detail, not padding: cut any sentence the reader wouldn't miss. Cite claims inline as posts do ("[Guo et al., 2017](…)"), list only
+cited works under `sources`, and suggest one or two more in `research`.
+A term that is easier shown than told can use figures, as posts do, from
+`src/components/figures/glossary/` (calibration has three). Open a term with a
+plain-language sentence, as Wikipedia does, before any formal definition.
+Write formulas in LaTeX with `<Tex tex="…" />` (`src/components/Tex.astro`;
+add `block` for a display formula). They render to MathML at build time, and
+the Markdown copy keeps the LaTeX.
+
 ## Print and PDF
 
 Every post can be read on paper. The print stylesheet,
@@ -162,7 +189,10 @@ Every post can be read on paper. The print stylesheet,
 [`post-pdf.mjs`](./src/integrations/post-pdf.mjs) prints it to a PDF with
 Chrome at build time, at the post's URL plus `.pdf`. The `PDF` button in the
 meta line and "Download PDF" under the citation link to it. Video posts have
-no PDF.
+no PDF. Glossary terms print the same way, at `/glossary/<term>.pdf`: the
+title block has the term, its category and date, and the definition in the
+abstract's place; the body prints unnumbered, with its references as a
+bibliography.
 
 On paper a post is:
 
@@ -185,8 +215,14 @@ On paper a post is:
    title moves under the frame as the caption's first line, `Figure 1:`
    (refer to figures in the text as "Figure 1", which reads on both). A
    figure never splits across pages unless it's taller than one. Animated
-   figures print their finished state, charts fully grown, and a figure with
-   variants prints the one selected, with that button as its label.
+   figures print their finished state, charts fully grown. A figure with
+   variants prints every one, each under its option's name ("Provider:
+   Anthropic") in place of the control: one after another, or two to a row
+   from four up. A hand-built figure that redraws one chart for each choice
+   does the same with a print copy per choice: wrap the live chart and its
+   control in `.fig-screen-only`, put the copies in `.fig-print-only`, and
+   label each with a `.fig-variant-label` (the glossary's `AutoAccept` and
+   `ReliabilityDiagram`).
 5. **Tables** are set as booktabs: a rule above, under the header and
    below, with no rules between rows. **Code** wraps rather than scrolls.
 6. **Cite this post**, without the PDF button.

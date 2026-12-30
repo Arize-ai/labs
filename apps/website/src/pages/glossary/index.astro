@@ -1,0 +1,118 @@
+---
+import PageLayout from "../../layouts/PageLayout.astro";
+import { getTerms, termLetter, termUrl, type Term } from "../../lib/content";
+import { GLOSSARY_INTRO } from "../../lib/og/cards";
+import { withBase } from "../../lib/url";
+
+const terms = await getTerms();
+const groups = new Map<string, Term[]>();
+for (const term of terms) {
+  const letter = termLetter(term);
+  groups.set(letter, [...(groups.get(letter) ?? []), term]);
+}
+const letters = [...(groups.has("#") ? ["#"] : []), ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+const anchor = (letter: string) => `letter-${letter === "#" ? "other" : letter.toLowerCase()}`;
+
+const abs = (url: string) => new URL(url, Astro.site).href;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "DefinedTermSet",
+  name: "Arize Labs glossary",
+  description: GLOSSARY_INTRO,
+  url: abs(withBase("/glossary")),
+  hasDefinedTerm: terms.map((term) => ({
+    "@type": "DefinedTerm",
+    name: term.data.term,
+    description: term.data.definition,
+    url: abs(termUrl(term)),
+  })),
+};
+---
+
+<PageLayout heading="Glossary" intro={GLOSSARY_INTRO} jsonLd={jsonLd} markdown>
+  <div class="glossary" data-markdown>
+    <nav class="letters" aria-label="Glossary by letter" data-markdown-ignore>
+      <ul>
+        {letters.map((letter) => (
+          <li>{groups.has(letter) ? <a href={`#${anchor(letter)}`}>{letter}</a> : <span aria-hidden="true">{letter}</span>}</li>
+        ))}
+      </ul>
+    </nav>
+
+    {letters.filter((letter) => groups.has(letter)).map((letter) => (
+      <section class="group" id={anchor(letter)} aria-labelledby={`${anchor(letter)}-heading`}>
+        <h2 id={`${anchor(letter)}-heading`}>{letter}</h2>
+        <ul class="terms">
+          {groups.get(letter)!.map((term) => (
+            <li class="entry">
+              <h3><a href={termUrl(term)}>{term.data.term}</a></h3>
+              <p class="definition">{term.data.definition}</p>
+              <p class="category eyebrow" data-markdown-ignore>{term.data.category}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</PageLayout>
+
+<style>
+  ul { padding: 0; list-style: none; }
+
+  /* The letters stay under the site header while the list scrolls. */
+  .letters { position: sticky; top: var(--header-height); z-index: 5; background: var(--bg); border-block: 1px solid var(--rule); }
+  .letters ul { display: flex; justify-content: space-between; }
+  .letters li > * {
+    display: block;
+    padding: var(--space-3) var(--space-2);
+    color: var(--dim);
+    font: 500 var(--text-small) / 1 var(--font-mono);
+    text-decoration: none;
+  }
+  .letters span { opacity: 0.4; }
+  .letters li > a { color: var(--fg); }
+  .letters li > a:hover { color: var(--accent); }
+  .letters a:focus-visible { outline-offset: -2px; }
+
+  .group {
+    display: grid;
+    grid-template-columns: var(--space-9) minmax(0, 1fr);
+    border-bottom: 1px solid var(--rule);
+    /* Clears the letters: 40px, less the 8px the page already leaves. */
+    scroll-margin-top: var(--space-6);
+  }
+  .group:last-child { border-bottom: 0; }
+  h2 { padding-top: var(--space-5); color: var(--dim); font: 600 var(--text-feature) / 1 var(--font-sans); letter-spacing: var(--tracking-tight); }
+
+  /* One entry: term, definition, category. The term's link covers the row. */
+  .entry {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 4fr) minmax(0, 1fr);
+    gap: var(--space-2) var(--space-6);
+    align-items: baseline;
+    padding: var(--space-5) 0;
+  }
+  .entry + .entry { border-top: 1px solid var(--rule); }
+  h3 { font: 600 var(--text-h3) / 1.25 var(--font-sans); }
+  h3 a { text-decoration: none; }
+  h3 a::after { content: ""; position: absolute; inset: 0; }
+  h3 a:focus-visible { outline: none; }
+  .entry:has(a:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .entry:hover h3 a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .definition { color: var(--soft); }
+  .category { text-align: right; }
+
+  @media (max-width: 840px) {
+    .group { grid-template-columns: var(--space-7) minmax(0, 1fr); }
+    .entry { grid-template-columns: minmax(0, 1fr); }
+    .category { text-align: left; }
+  }
+  /* Two rows of letters on phones, which scroll away with the page. */
+  @media (max-width: 720px) {
+    .letters { position: static; }
+    .letters ul { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); }
+    .letters li > * { padding-inline: 0; text-align: center; }
+    .group { scroll-margin-top: 0; }
+  }
+</style>

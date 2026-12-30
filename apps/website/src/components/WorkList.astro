@@ -1,0 +1,23 @@
+---
+/** A list of works on a glossary page: the ones it cites, or further reading with a note on each. */
+import type { Term } from "../lib/content";
+
+export interface Props {
+  works: (Term["data"]["sources"][number] & { note?: string })[];
+}
+const { works } = Astro.props;
+---
+
+<ul class="works">
+  {works.map(({ authors, year, title, venue, url, note }) => (
+    <li>
+      {authors}{year ? ` (${year}). ` : authors.endsWith(".") ? " " : ". "}<a href={url}>{title}</a>{/[?!.]$/.test(title) ? " " : ". "}{venue}.
+      {note && " "}{note && <span class="note">{note}</span>}
+    </li>
+  ))}
+</ul>
+
+<style>
+  .works { display: grid; gap: var(--space-4); font-size: var(--text-body); line-height: 1.5; }
+  .note { display: block; color: var(--soft); }
+</style>

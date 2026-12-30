@@ -1,0 +1,182 @@
+---
+/**
+ * One model's reliability diagram and the table it's drawn from, for
+ * ReliabilityDiagram: the live one, which its script redraws for each model,
+ * or, on paper, one per model.
+ */
+import Tex from "../../Tex.astro";
+import { BANDS, MODELS, PER_ROW, SLOTS, accuracy, bandTip, calibrationError, gaps, isCorrect, mid, signed, type ModelId } from "./calibration-models";
+
+export interface Props {
+  model: ModelId;
+  /** The interactive one: hover targets, and the side read out as it changes. */
+  live?: boolean;
+  /** The note on the weights under the table. */
+  note?: boolean;
+}
+const { model, live = false, note = true } = Astro.props;
+const ticks = [0, 20, 40, 60, 80, 100];
+const g = gaps(model);
+const acc = accuracy(model);
+---
+
+<div class="rd-panel">
+  <div class="rd-body">
+    <div class="rd-chart">
+      <p class="rd-ytitle" aria-hidden="true">Accuracy</p>
+      <div class="rd-y" aria-hidden="true">{ticks.map((t) => <span class="ch-num" style={`bottom: ${t}%`}>{t}%</span>)}</div>
+      <div class="rd-plot" role="group" aria-label="Accuracy against confidence, in five confidence bins">
+        {ticks.slice(1, -1).map((t) => <span class="rd-hline" style={`bottom: ${t}%`} aria-hidden="true"></span>)}
+
+        {/* Where a band is overconfident (below the diagonal) or underconfident (above it), stronger
+            the further from the line. */}
+        <div class="rd-zones" aria-hidden="true"><span class="rd-zone-over"></span><span class="rd-zone-under"></span></div>
+        <div class="rd-bins" aria-hidden="true">
+          {BANDS.slice(1).map((b) => <span class="rd-vline" style={`left: ${b}%`}></span>)}
+        </div>
+        <div class="rd-gaps" aria-hidden="true">
+          {BANDS.map((b, band) => (
+            <span class="rd-gap" data-band={band} style={`left: ${b}%; --mid: ${mid(band)}%; --acc: ${mid(band) + g[band]}%`}></span>
+          ))}
+        </div>
+        {/* Each bin is a stack of 20 fixed slots, two to a row, correct predictions filling it from the
+            bottom, so the filled height is the bin's accuracy. Switching models fills or empties rows in order. */}
+        <div class="rd-dots" aria-hidden="true">
+          {BANDS.map((_, band) =>
+            SLOTS.map((slot) => (
+              <span
+                class="rd-dot"
+                data-band={band}
+                data-slot={slot}
+                data-right={isCorrect(model, band, slot) ? "" : undefined}
+                style={`--sx: ${BANDS[band] + ((slot % PER_ROW) + 0.5) * 10}%; --sy: ${(Math.floor(slot / PER_ROW) + 0.5) * 10}%; --fill: ${Math.floor(slot / PER_ROW) * 45}ms`}
+              ></span>
+            )),
+          )}
+        </div>
+        {/* The diagonal goes over the cells: it's what every bin is read against. */}
+        <svg class="rd-diag" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <line class="rd-diag-halo" x1="0" y1="100" x2="100" y2="0" />
+          <line x1="0" y1="100" x2="100" y2="0" />
+        </svg>
+        <div class="rd-marks" aria-hidden="true">
+          {BANDS.map((b, band) => <span class="rd-share" data-band={band} style={`left: ${b}%; --acc: ${mid(band) + g[band]}%`}></span>)}
+        </div>
+        {live && BANDS.map((b, band) => (
+          <span class="rd-col fig-hover" data-band={band} style={`left: ${b}%`} tabindex="0" data-tip={bandTip(model, band)} aria-label={bandTip(model, band).replaceAll("\n", ", ")}></span>
+        ))}
+      </div>
+      <div class="rd-x" aria-hidden="true">{ticks.map((t) => <span class="ch-num" style={`left: ${t}%`}>{t}%</span>)}</div>
+      <p class="rd-xtitle" aria-hidden="true">Confidence</p>
+    </div>
+
+    {/* How the error is computed, bin by bin: the numbers the plot draws. */}
+    <div class="rd-side" aria-live={live ? "polite" : undefined}>
+      <p class="rd-verdict"><b data-rd-verdict>{MODELS[model].label}.</b> <span data-rd-say>{MODELS[model].say}</span></p>
+      <table class="rd-table">
+        <caption>Per-bin calculation, in %</caption>
+        <thead>
+          <tr><th scope="col">Bin</th><th scope="col">conf</th><th scope="col">acc</th><th scope="col">gap</th></tr>
+        </thead>
+        <tbody>
+          {BANDS.map((b, band) => (
+            <tr data-band={band}>
+              <th scope="row">{b}–{b + 20}</th>
+              <td>{mid(band)}</td>
+              <td data-rd-acc>{acc[band]}</td>
+              <td data-rd-gap>{signed(g[band])}</td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr><th scope="row" colspan="3">ECE, the mean |gap|</th><td data-rd-ece>{calibrationError(model)}</td></tr>
+        </tfoot>
+      </table>
+      {note && <p class="rd-weights">gap = acc − conf. Every bin holds 20 of the 100 predictions, so each weight <Tex tex={String.raw`\lvert B_m \rvert / n`} /> is 1/5.</p>}
+    </div>
+  </div>
+</div>
+
+<style>
+  .rd-panel { --y-w: 2.75rem; --ease: cubic-bezier(0.3, 0.7, 0.2, 1); container-type: inline-size; }
+  .rd-panel p { margin: 0; }
+  .rd-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+
+  /* The axes: a title, tick labels and tick marks on each, with the y title turned to run up the axis. */
+  .rd-chart { display: grid; grid-template-columns: auto var(--y-w) minmax(0, 1fr); max-width: 27rem; }
+  .rd-ytitle { grid-row: 1; grid-column: 1; align-self: center; margin-right: var(--space-2); writing-mode: vertical-rl; transform: rotate(180deg); }
+  .rd-ytitle, .rd-xtitle { font-size: 12px; font-weight: 500; color: var(--soft); }
+  .rd-y { grid-row: 1; grid-column: 2; position: relative; }
+  .rd-y span, .rd-x span { position: absolute; font-size: 11px; color: var(--dim); }
+  .rd-y span { right: 10px; transform: translateY(50%); }
+  .rd-x span { top: 10px; transform: translateX(-50%); }
+  .rd-y span::after, .rd-x span::before { content: ""; position: absolute; background: var(--fig-line-strong); }
+  .rd-y span::after { left: calc(100% + 5px); top: 50%; width: 5px; height: 1px; }
+  .rd-x span::before { top: -10px; left: 50%; width: 1px; height: 5px; }
+  .rd-plot { grid-row: 1; grid-column: 3; position: relative; aspect-ratio: 1; border: 0 solid var(--fig-line-strong); border-width: 0 0 1px 1px; }
+  .rd-hline { position: absolute; left: 0; right: 0; height: 1px; background: var(--fig-line); }
+  .rd-x { grid-row: 2; grid-column: 3; position: relative; height: 1.75rem; }
+  .rd-xtitle { grid-row: 3; grid-column: 3; text-align: center; }
+
+  .rd-zones > span { position: absolute; inset: 0; }
+  .rd-zone-over { background: linear-gradient(to bottom right, transparent 50%, color-mix(in srgb, var(--accent) 24%, transparent)); }
+  .rd-zone-under { background: linear-gradient(to top left, transparent 50%, color-mix(in srgb, var(--fg) 12%, transparent)); }
+  .rd-vline { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--fig-line-strong); opacity: 0.6; }
+  .rd-diag { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .rd-diag line { stroke: var(--fg); stroke-width: 1.5; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
+  /* A ground-colored outline keeps the dashes readable where they cross filled cells. */
+  .rd-diag .rd-diag-halo { stroke: var(--fig-ground); stroke-width: 4.5; stroke-dasharray: none; }
+
+  /* One prediction: a square cell of the 10 × 10 grid, with a gap around it. */
+  .rd-dot {
+    position: absolute;
+    left: var(--sx);
+    bottom: var(--sy);
+    width: calc(10% - 6px);
+    aspect-ratio: 1;
+    border-radius: 2px;
+    transform: translate(-50%, 50%);
+    background: var(--fig-ground);
+    box-shadow: inset 0 0 0 1.5px var(--fig-line-strong);
+    transition: background-color 200ms var(--fill), box-shadow 200ms var(--fill);
+  }
+  .rd-dot[data-right] { background: var(--fg); box-shadow: inset 0 0 0 1.5px var(--fg); }
+
+  /* The share of a band that was right, and its gap from the diagonal. */
+  .rd-share { position: absolute; bottom: var(--acc); width: 20%; height: 2px; margin-bottom: -1px; background: var(--fg); transition: bottom 500ms var(--ease); }
+  .rd-gap {
+    position: absolute;
+    bottom: min(var(--acc), var(--mid));
+    width: 20%;
+    height: max(var(--acc) - var(--mid), var(--mid) - var(--acc));
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+    transition: bottom 500ms var(--ease), height 500ms var(--ease);
+  }
+  .rd-col { --hover-bleed: 0px; position: absolute; top: 0; bottom: 0; width: 20%; cursor: default; }
+
+  .rd-side { display: grid; align-content: start; gap: var(--space-4); }
+  .rd-verdict { font-size: var(--text-small); line-height: 1.5; color: var(--soft); }
+  .rd-verdict b { font-weight: 600; color: var(--fg); }
+
+  .rd-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .rd-table caption { margin-bottom: var(--space-2); text-align: left; font: 500 var(--text-micro) / 1.4 var(--font-mono); letter-spacing: var(--tracking-micro); text-transform: uppercase; color: var(--dim); }
+  .rd-table th, .rd-table td { padding: 4px var(--space-2); border-bottom: 1px solid var(--rule); text-align: right; text-transform: none; letter-spacing: 0; white-space: nowrap; vertical-align: baseline; }
+  .rd-table :is(th, td):first-child { padding-left: 0; text-align: left; }
+  .rd-table :is(th, td):last-child { padding-right: 0; }
+  .rd-table thead th { font: 500 11px / 1.4 var(--font-mono); color: var(--dim); }
+  .rd-table tbody th { font-weight: 400; color: var(--soft); }
+  .rd-table td { font-family: var(--font-mono); color: var(--fg); }
+  .rd-table tbody tr { transition: background-color 150ms; }
+  .rd-table tbody tr[data-hot] { background: var(--fig-zone); }
+  .rd-table tfoot th { padding-top: var(--space-3); font: 600 13px / 1.4 var(--font-sans); color: var(--fg); border-bottom: 0; }
+  .rd-table tfoot td { padding-top: var(--space-3); font-weight: 700; font-size: 15px; border-bottom: 0; }
+  .rd-weights { font-size: 12px; line-height: 1.5; color: var(--dim); }
+
+  @container (min-width: 560px) {
+    .rd-body { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rd-dot, .rd-share, .rd-gap { transition: none !important; }
+  }
+</style>

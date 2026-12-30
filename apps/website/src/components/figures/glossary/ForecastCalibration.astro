@@ -1,0 +1,149 @@
+---
+import Figure from "../../figure/Figure.astro";
+
+/**
+ * Illustrative data: 20 days with rain on 14 of them, and three forecasters who each gave one
+ * chance of rain for all 20. Only the stated chance differs, so the figure is about calibration
+ * alone: how far each forecast is from how often it rained.
+ */
+const RAIN = [1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 1, 0];
+const DAYS = RAIN.length;
+const RAINED = RAIN.filter(Boolean).length;
+const ACTUAL = (100 * RAINED) / DAYS;
+if (DAYS !== 20 || RAINED !== 14) throw new Error("ForecastCalibration: expected rain on 14 of 20 days");
+
+const forecasters = [
+  { name: "Forecaster A", says: 70, verdict: "Calibrated" },
+  { name: "Forecaster B", says: 90, verdict: "Overconfident" },
+  { name: "Forecaster C", says: 50, verdict: "Underconfident" },
+].map((f) => {
+  const expected = (f.says * DAYS) / 100;
+  return {
+    ...f,
+    expected,
+    tip: `${f.name}: ${f.verdict}\nSaid ${f.says}% chance of rain, every day\nSo expected rain on ${expected} of ${DAYS} days\nIt rained on ${RAINED} (${ACTUAL}%)`,
+  };
+});
+const drop = "M8 1.5C8 1.5 3 7.4 3 10.3a5 5 0 0 0 10 0C13 7.4 8 1.5 8 1.5Z";
+---
+
+<Figure title="Three forecasts for the same 20 days">
+  <div class="fc">
+    <p class="fc-days-head"><b>20 days</b> it rained on {RAINED}</p>
+    <ol class="fc-days" aria-label={`20 days; it rained on ${RAINED}`}>
+      {RAIN.map((rain) => (
+        <li data-rain={rain ? "" : undefined}>
+          {rain ? <svg viewBox="0 0 16 16" aria-hidden="true"><path d={drop} /></svg> : null}
+        </li>
+      ))}
+    </ol>
+
+    {/* One row per forecaster, on a shared 0–100% scale. The ink bar, the same in every row, is how
+        often it rained; the accent line is the forecast; the band between them is the miss. */}
+    <div class="fc-scale">
+      <p class="fc-row fc-row-head" aria-hidden="true">
+        <span></span>
+        <span class="fc-track-head"><span class="ch-num" style={`left: ${ACTUAL}%`}>it rained {ACTUAL}%</span></span>
+        <span></span>
+      </p>
+      {forecasters.map((f) => (
+        <div class="fc-row fig-hover" tabindex="0" data-tip={f.tip} aria-label={f.tip.replaceAll("\n", ", ")}>
+          <p class="fc-name"><b>{f.name}</b><span>{f.verdict}</span></p>
+          <div class="fc-track" aria-hidden="true" style={`--says: ${f.says}%; --actual: ${ACTUAL}%`}>
+            <span class="fc-gap"></span>
+            <span class="fc-fill"></span>
+            <span class="fc-says"><span class="ch-num">says {f.says}%</span></span>
+          </div>
+          <p class="fc-count ch-num" aria-hidden="true">expects <b>{f.expected}</b><br />got <b>{RAINED}</b></p>
+        </div>
+      ))}
+      <p class="fc-row fc-axis" aria-hidden="true">
+        <span></span>
+        <span class="fc-ticks">{[0, 50, 100].map((t) => <span class="ch-num" style={`left: ${t}%`}>{t}%</span>)}</span>
+        <span></span>
+      </p>
+    </div>
+
+    <ul class="fig-legend fc-legend" aria-hidden="true">
+      <li><i class="fc-sw-rain"><svg viewBox="0 0 16 16"><path d={drop} /></svg></i>Rainy day</li>
+      <li><i class="fc-sw-dry"></i>Dry day</li>
+      <li><i class="fc-sw-fill"></i>Share of days with rain</li>
+      <li><i class="fc-sw-says"></i>Forecast</li>
+      <li><i class="fc-sw-gap"></i>Miss</li>
+    </ul>
+  </div>
+  <Fragment slot="caption">
+    Illustrative data: three forecasters each give one chance of rain for the same 20 days, and it rains on 14 (70%).
+    Only Forecaster A's forecast matches how often it rained. Swap the forecaster for a model and rain for a correct
+    answer, and this is calibration.
+  </Fragment>
+</Figure>
+
+<style>
+  .fc { --cols: 9rem minmax(0, 1fr) 5.5rem; container-type: inline-size; }
+  .fc p, .fc ol { margin: 0; }
+
+  .fc-days-head { margin-bottom: var(--space-3) !important; font-size: var(--text-small); color: var(--soft); }
+  .fc-days-head b { margin-right: var(--space-1); color: var(--fg); }
+  .fc-days { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 4px; max-width: 36rem; padding: 0; list-style: none; }
+  .fc-days li { display: grid; place-items: center; aspect-ratio: 1; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--fig-line); }
+  .fc-days li[data-rain] { background: var(--fig-zone); box-shadow: inset 0 0 0 1px var(--fig-line-strong); }
+  .fc-days svg { width: 62%; height: 62%; fill: var(--fg); }
+
+  .fc-scale { display: grid; gap: var(--space-2); margin-top: var(--space-6); }
+  .fc-row { display: grid; grid-template-columns: var(--cols); align-items: center; gap: var(--space-4); }
+  .fc-row:not(.fc-row-head, .fc-axis) { padding-block: var(--space-3); }
+  .fc-name { display: grid; font-size: var(--text-small); line-height: 1.35; }
+  .fc-name b { font-weight: 600; }
+  .fc-name span { color: var(--soft); }
+  .fc-count { font-size: 12px; line-height: 1.5; color: var(--soft); text-align: right; }
+  .fc-count b { color: var(--fg); font-weight: 700; }
+
+  /* The scale: rain share in ink, the forecast as an accent line, the miss between them. */
+  .fc-track { position: relative; height: 22px; margin-top: var(--space-4); box-shadow: inset 0 0 0 1px var(--fig-line); }
+  .fc-fill { position: absolute; left: 0; top: 6px; bottom: 6px; width: var(--actual); background: var(--fg); }
+  .fc-gap {
+    position: absolute;
+    inset-block: 0;
+    left: min(var(--says), var(--actual));
+    width: max(var(--says) - var(--actual), var(--actual) - var(--says));
+    background: color-mix(in srgb, var(--accent) 24%, transparent);
+  }
+  /* A dashed guide at the rain share, the same in every row; together the rows' guides make one line
+     down from the "it rained" label. */
+  .fc-track::before { content: ""; position: absolute; left: var(--actual); top: -36px; bottom: -14px; border-left: 1px dashed var(--fig-line-strong); }
+  .fc-says { position: absolute; left: var(--says); top: -5px; bottom: -5px; width: 2px; margin-left: -1px; background: var(--accent); }
+  .fc-says span { position: absolute; bottom: calc(100% + 2px); left: 50%; transform: translateX(-50%); padding-inline: 3px; white-space: nowrap; font-size: 11px; color: var(--fg); background: var(--fig-ground); }
+
+  .fc-track-head, .fc-ticks { position: relative; height: 1rem; }
+  .fc-track-head span, .fc-ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; font-size: 11px; }
+  /* The label sits over the top of the guide line, which starts just under it. */
+  .fc-row-head { position: relative; z-index: 1; }
+  .fc-track-head span { padding: 0 3px 2px; color: var(--soft); background: var(--fig-ground); }
+  .fc-ticks span { color: var(--dim); }
+  .fc-ticks span:first-child { transform: none; }
+  .fc-ticks span:last-child { transform: translateX(-100%); }
+
+  .fc .fc-legend { margin-top: var(--space-5); padding: 0; color: var(--soft); }
+  .fc-legend i { flex: none; display: inline-grid; place-items: center; width: 18px; height: 12px; }
+  .fc-sw-rain, .fc-sw-dry { width: 14px !important; height: 14px !important; border-radius: 3px; }
+  .fc-sw-rain { background: var(--fig-zone); box-shadow: inset 0 0 0 1px var(--fig-line-strong); }
+  .fc-sw-rain svg { width: 9px; height: 9px; fill: var(--fg); }
+  .fc-sw-dry { box-shadow: inset 0 0 0 1px var(--fig-line); }
+  .fc-sw-fill { height: 8px !important; background: var(--fg); }
+  .fc-sw-says { width: 2px !important; height: 14px !important; background: var(--accent); }
+  .fc-sw-gap { background: color-mix(in srgb, var(--accent) 24%, transparent); }
+
+  /* On phones the name and counts share a line, and the scale gets the full width under them. */
+  @container (max-width: 480px) {
+    .fc-days { gap: 3px; }
+    .fc-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name count" "track track"; row-gap: var(--space-1); }
+    .fc-row-head, .fc-axis { grid-template-areas: ". ." "track track"; row-gap: 0; }
+    .fc-row-head > span:not(.fc-track-head), .fc-axis > span:not(.fc-ticks) { display: none; }
+    .fc-name { grid-area: name; }
+    .fc-count { grid-area: count; }
+    .fc-track, .fc-track-head, .fc-ticks { grid-area: track; }
+    /* Each row holds its name above the scale here, so the guide reaches further up to meet the row above. */
+    .fc-track::before { top: -94px; }
+  }
+</style>

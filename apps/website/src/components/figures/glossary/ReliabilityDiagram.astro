@@ -1,0 +1,135 @@
+---
+import Figure from "../../figure/Figure.astro";
+import Tex from "../../Tex.astro";
+import ReliabilityPanel from "./ReliabilityPanel.astro";
+import { MODELS, type ModelId } from "./calibration-models";
+
+const START: ModelId = "over";
+const ids = Object.keys(MODELS) as ModelId[];
+---
+
+<Figure title="Reliability diagram">
+  <div class="rd">
+    {/* On screen, one diagram the toggle redraws; on paper, all three side by side (src/styles/print.css). */}
+    <div class="fig-screen-only" data-rd>
+      <div class="fig-toolbar">
+        <span class="eyebrow" id="rd-model">Model</span>
+        <div class="fig-seg" role="group" aria-labelledby="rd-model">
+          {ids.map((id) => (
+            <button type="button" data-model={id} aria-label={MODELS[id].label} aria-pressed={id === START ? "true" : "false"}>
+              {/* On a phone, "Overconfident" and "Underconfident" shorten to "Over" and "Under". */}
+              {MODELS[id].label.endsWith("confident") ? <>{MODELS[id].label.replace("confident", "")}<span class="rd-long">confident</span></> : MODELS[id].label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <ReliabilityPanel model={START} live />
+    </div>
+
+    <div class="fig-print-only rd-print">
+      <div class="rd-print-grid">
+        {ids.map((id) => (
+          <div>
+            <p class="fig-variant-label">Model: {MODELS[id].label}</p>
+            <ReliabilityPanel model={id} note={false} />
+          </div>
+        ))}
+      </div>
+      <p class="rd-print-note">gap = acc − conf. Every bin holds 20 of the 100 predictions, so each weight <Tex tex={String.raw`\lvert B_m \rvert / n`} /> is 1/5.</p>
+    </div>
+
+    <ul class="fig-legend rd-legend">
+      <li><i class="rd-sw-right"></i>Correct</li>
+      <li><i class="rd-sw-wrong"></i>Incorrect</li>
+      <li><i class="rd-sw-share"></i>Bin accuracy</li>
+      <li><i class="rd-sw-diag"></i>Perfect calibration</li>
+      <li><i class="rd-sw-gap"></i>Calibration gap</li>
+      <li><i class="rd-sw-over"></i>Overconfident region</li>
+      <li><i class="rd-sw-under"></i>Underconfident region</li>
+    </ul>
+  </div>
+  <Fragment slot="caption">
+    Illustrative data: 100 predictions in five equal-width confidence bins of 20. Each square is one prediction, and
+    each row of two is 10 percentage points of accuracy. Switch models to see each bin fill to its accuracy, and hover over or focus a bin
+    for its statistics.
+  </Fragment>
+</Figure>
+
+<script>
+  import { MODELS, accuracy, bandTip, calibrationError, gaps, isCorrect, mid, signed, type ModelId } from "./calibration-models";
+
+  // Switching models fills or empties each bin's slots, and moves its accuracy line and gap to match.
+  document.querySelectorAll<HTMLElement>("[data-rd]").forEach((root) => {
+    const set = (model: ModelId) => {
+      const g = gaps(model);
+      root.querySelectorAll<HTMLElement>(".rd-dot").forEach((dot) => {
+        dot.toggleAttribute("data-right", isCorrect(model, Number(dot.dataset.band), Number(dot.dataset.slot)));
+      });
+      root.querySelectorAll<HTMLElement>(".rd-share, .rd-gap").forEach((el) => {
+        const band = Number(el.dataset.band);
+        el.style.setProperty("--acc", `${mid(band) + g[band]}%`);
+      });
+      root.querySelectorAll<HTMLElement>(".rd-col").forEach((col) => {
+        const tip = bandTip(model, Number(col.dataset.band));
+        col.dataset.tip = tip;
+        col.setAttribute("aria-label", tip.replaceAll("\n", ", "));
+      });
+      root.querySelectorAll<HTMLButtonElement>("button[data-model]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.model === model)));
+      const acc = accuracy(model);
+      root.querySelectorAll<HTMLElement>(".rd-table tbody tr").forEach((row, band) => {
+        row.querySelector("[data-rd-acc]")!.textContent = String(acc[band]);
+        row.querySelector("[data-rd-gap]")!.textContent = signed(g[band]);
+      });
+      root.querySelector("[data-rd-verdict]")!.textContent = `${MODELS[model].label}.`;
+      root.querySelector("[data-rd-say]")!.textContent = MODELS[model].say;
+      root.querySelector("[data-rd-ece]")!.textContent = String(calibrationError(model));
+      root.dataset.model = model;
+    };
+    root.addEventListener("click", (e) => {
+      const b = (e.target as Element).closest<HTMLButtonElement>("button[data-model]");
+      if (b?.dataset.model) set(b.dataset.model as ModelId);
+    });
+    // Pointing at a bin in the plot picks out its row in the table.
+    const hot = (band?: string) =>
+      root.querySelectorAll<HTMLElement>(".rd-table tbody tr").forEach((row) => row.toggleAttribute("data-hot", row.dataset.band === band));
+    root.querySelectorAll<HTMLElement>(".rd-col").forEach((col) => {
+      col.addEventListener("pointerenter", () => hot(col.dataset.band));
+      col.addEventListener("focus", () => hot(col.dataset.band));
+      col.addEventListener("pointerleave", () => hot());
+      col.addEventListener("blur", () => hot());
+    });
+  });
+</script>
+
+<style>
+  .rd { container-type: inline-size; }
+  .rd p, .rd ul { margin: 0; }
+
+  .rd .rd-legend { margin-top: var(--space-6); padding: 0; color: var(--soft); }
+  .rd-legend i { flex: none; display: inline-block; width: 18px; height: 12px; }
+  .rd-sw-right, .rd-sw-wrong { width: 11px !important; height: 11px !important; border-radius: 2px; }
+  .rd-sw-right { background: var(--fg); }
+  .rd-sw-wrong { box-shadow: inset 0 0 0 1.5px var(--fig-line-strong); }
+  .rd-sw-share { height: 2px !important; background: var(--fg); }
+  .rd-sw-diag { height: 0 !important; border-top: 1.5px dashed var(--fg); }
+  .rd-sw-gap { background: color-mix(in srgb, var(--accent) 22%, transparent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .rd-sw-over { background: linear-gradient(to right, transparent, color-mix(in srgb, var(--accent) 40%, transparent)); }
+  .rd-sw-under { background: linear-gradient(to right, transparent, color-mix(in srgb, var(--fg) 22%, transparent)); }
+
+  /* Paper: the three models as small multiples, each with its verdict over its table. */
+  .rd-print-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14pt; }
+  .rd-print :global(.rd-panel) { padding-top: 8pt; }
+  .rd-print :global(.rd-body) { gap: 8pt; }
+  .rd-print :global(:is(.rd-x, .rd-y) span) { font-size: 8px; }
+  .rd-print :global(.rd-verdict) { font-size: 10px; line-height: 1.4; }
+  .rd-print :global(.rd-table) { font-size: 10px; }
+  .rd-print :global(.rd-table tfoot :is(th, td)) { font-size: 11px; }
+  .rd-print :global(.rd-table th), .rd-print :global(.rd-table td) { padding: 2px 3px; }
+  .rd-print-note { margin-top: 10pt !important; font-size: 10px; line-height: 1.5; color: var(--dim); }
+
+  @container (max-width: 400px) {
+    .rd .fig-seg { flex: 1; }
+    .rd .fig-seg button { flex: 1; padding-inline: var(--space-2); }
+    .rd-long { display: none; }
+  }
+</style>

@@ -1,0 +1,25 @@
+---
+/**
+ * A formula, written in LaTeX and rendered at build time to MathML, which browsers draw natively; no
+ * script or font ships with it. `block` sets it on a line of its own. The Markdown copy keeps the LaTeX:
+ * see the math rule in src/integrations/llms-txt.mjs.
+ */
+import temml from "temml";
+
+interface Props {
+  tex: string;
+  block?: boolean;
+}
+
+const { tex, block = false } = Astro.props;
+const html = temml.renderToString(tex, { displayMode: block, annotate: true, throwOnError: true });
+---
+
+{block ? <div class="tex-block" set:html={html} /> : <Fragment set:html={html} />}
+
+<style>
+  /* A wide formula scrolls inside the column rather than widening the page. */
+  .tex-block { margin: var(--space-5) 0; overflow-x: auto; overflow-y: hidden; padding-block: var(--space-1); }
+  :global(math) { font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", math; font-size: 1.08em; }
+  :global(math[display="block"]) { margin: 0; }
+</style>
