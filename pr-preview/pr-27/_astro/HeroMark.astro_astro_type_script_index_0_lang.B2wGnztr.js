@@ -1,0 +1,1 @@
+import{r as e}from"./hero-mark.XHV78zHr.js";for(let t of document.querySelectorAll(`[data-hero-mark]`)){let n=t.parentElement,r=t.querySelector(`canvas`),i=()=>t.dataset.fallback=``;e(n,r,i)||i()}
