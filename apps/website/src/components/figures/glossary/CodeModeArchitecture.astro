@@ -1,0 +1,54 @@
+---
+import Figure from "../../figure/Figure.astro";
+import Diagram from "../../figure/diagram/Diagram.astro";
+import Zone from "../../figure/diagram/Zone.astro";
+import Node from "../../figure/diagram/Node.astro";
+import Wire from "../../figure/diagram/Wire.astro";
+import Code from "../../figure/diagram/Code.astro";
+
+/** The same three tools on both sides; only the path to them changes. */
+const TOOLS = ["listOrders", "getCustomer", "sendEmail"];
+const TOOL_Y = 380;
+const PROGRAM = [
+  "const orders = await «tools».listOrders({ late: true });",
+  "for (const o of orders) {",
+  "  const c = await «tools».getCustomer(o.customerId);",
+  '  await «tools».sendEmail(c.email, "delay");',
+  "}",
+  "console.log(`emailed ${orders.length} customers`);",
+];
+---
+
+<Figure title="Direct tool calls compared with code mode" width="wide" ground="dots">
+  <Diagram
+    id="code-mode-architecture"
+    height={448}
+    label="Two ways for a model to use the same three tools: listOrders, getCustomer and sendEmail. With direct tool calls, the model calls each tool itself, one request at a time, and every result comes back into its context. In code mode, the model sends one program to a sandbox. The program calls the tools through a typed API generated from their definitions, and only what it prints comes back to the model."
+  >
+    <!-- Direct tool calls -->
+    <Zone x={0} y={0} w={506} h={448} tag="Direct tool calls" note="one model request per call" />
+    <Node x={173} y={52} w={160} h={64} title="Model" lines={["reads every result"]} center />
+    <Wire points={[[223, 116], [223, 240], [91, 240], [91, TOOL_Y]]} arrow="both" />
+    <Wire points={[[253, 116], [253, TOOL_Y]]} arrow="both" label="call, then result" labelAt={[253, 310]} />
+    <Wire points={[[283, 116], [283, 240], [415, 240], [415, TOOL_Y]]} arrow="both" />
+    {TOOLS.map((t, i) => <Node x={16 + i * 162} y={TOOL_Y} w={150} h={52} tag="Tool" lines={[t]} mono center />)}
+
+    <!-- Code mode -->
+    <Zone x={526} y={0} w={506} h={448} tag="Code mode" note="one program, run in a sandbox" />
+    <Node x={699} y={52} w={160} h={64} title="Model" lines={["reads only the output"]} center />
+    <Wire points={[[759, 116], [759, 176]]} radius={0} />
+    <text class="d-mono d-dim" x={751} y={150} text-anchor="end">program</text>
+    <Wire points={[[799, 176], [799, 116]]} radius={0} tone="accent" />
+    <text class="d-mono d-accent" x={807} y={150}>output</text>
+    <Zone x={542} y={176} w={474} h={172} tag="Sandbox" note="no network, no credentials" edge="dashed" fill="tint" />
+    <Code x={558} y={214} w={442} lines={PROGRAM} lineHeight={15} />
+    <text class="d-sub" x={558} y={334}>tools.* is generated from the tools' definitions</text>
+    {[617, 779, 941].map((x) => <Wire points={[[x, 348], [x, TOOL_Y]]} arrow="both" radius={0} />)}
+    {TOOLS.map((t, i) => <Node x={542 + i * 162} y={TOOL_Y} w={150} h={52} tag="Tool" lines={[t]} mono center />)}
+  </Diagram>
+  <Fragment slot="caption">
+    The same tools, reached two ways. On the left, every call is a round trip through the model, and every result
+    stays in its context. On the right, the model writes one program; the sandbox makes the calls, and only what the
+    program prints comes back.
+  </Fragment>
+</Figure>
